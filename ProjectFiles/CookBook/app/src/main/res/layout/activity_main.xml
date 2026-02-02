@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/myLabel1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="CookBook+"
+        android:textSize="24sp"
+        android:layout_marginTop="10dp" />
+
+    <TextView
+        android:id="@+id/myLabel2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Please enter a recipe:"
+        android:textSize="18sp"
+        android:layout_marginTop="270dp" />
+
+    <EditText
+        android:id="@+id/myInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="300dp"
+        android:autofillHints="name"
+        android:hint="Type here..."
+        android:inputType="textPersonName" />
+
+</RelativeLayout>
