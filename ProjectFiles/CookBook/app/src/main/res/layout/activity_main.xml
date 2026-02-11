@@ -1,35 +1,77 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout
+<androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"  android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
     <TextView
         android:id="@+id/myLabel1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="60dp"
+        android:background="@drawable/rounded_background"
+        android:paddingHorizontal="90dp"
+        android:paddingVertical="10dp"
         android:text="CookBook+"
-        android:textSize="24sp"
-        android:layout_marginTop="10dp" />
+        android:textColor="#FFFFFF"
+        android:textSize="38sp"
+        android:textStyle="bold"
+
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/myLabel2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Please enter a recipe:"
-        android:textSize="18sp"
-        android:layout_marginTop="270dp" />
+        android:layout_marginTop="184dp"
+        android:text="All Items"
+        android:textSize="30sp"
+        android:textStyle="bold"
 
-    <EditText
-        android:id="@+id/myInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="300dp"
-        android:autofillHints="name"
-        android:hint="Type here..."
-        android:inputType="textPersonName" />
+        app:layout_constraintHorizontal_bias="0.096"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-</RelativeLayout>
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_add"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginEnd="28dp"
+        android:layout_marginBottom="140dp"
+
+        android:scaleType="center"
+        app:backgroundTint="#4CAF50"
+
+        app:fabCustomSize="80dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+
+        app:maxImageSize="60dp"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle"
+
+        app:srcCompat="@drawable/baseline_add_24"
+        app:tint="#FFFFFF" />
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/btn_search_tag"
+        android:layout_width="357dp"
+        android:layout_height="75dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginBottom="36dp"
+
+        android:text="search by tag"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="34sp"
+
+        app:backgroundTint="#4CAF50"
+        app:layout_constraintBottom_toBottomOf="parent"
+
+        app:layout_constraintStart_toStartOf="parent"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Pill" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
