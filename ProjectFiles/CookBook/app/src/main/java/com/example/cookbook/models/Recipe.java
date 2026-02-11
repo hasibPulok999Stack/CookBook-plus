@@ -1,7 +1,5 @@
 package com.example.cookbook.models;
 
-import java.util.*;
-
 public class Recipe {
 
     private static int idCounter = 1;
@@ -11,17 +9,23 @@ public class Recipe {
     private String ingredients;
     private String instructions;
     private int cookingTime;
-    private String recipeImageLocation;
     private Boolean isFavorite;
 
-    public Recipe(String name, String ingredients, String instructions, int cookingTime, String recipeImageLocation) {
-        this.id = idCounter++;
+    public Recipe(String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
+        this(idCounter++, name, ingredients, instructions, cookingTime, isFavorite);
+    }
+
+    public Recipe(int id, String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
+        this.id = id;
         this.name = name;
         this.ingredients = ingredients;
         this.instructions = instructions;
         this.cookingTime = cookingTime;
-        this.recipeImageLocation = recipeImageLocation;
-        this.isFavorite = false;
+        this.isFavorite = isFavorite;
+
+        if (id >= idCounter) {
+            idCounter = id + 1;
+        }
     }
 
     public int getId() {
@@ -44,36 +48,8 @@ public class Recipe {
         return cookingTime;
     }
 
-    public String getRecipeImageLocation() {
-        return recipeImageLocation;
-    }
-
     public Boolean getIsFavorite() {
         return isFavorite;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setIngredients(String ingredients) {
-        this.ingredients = ingredients;
-    }
-
-    public void setInstructions(String instructions) {
-        this.instructions = instructions;
-    }
-
-    public void setCookingTime(int cookingTime) {
-        this.cookingTime = cookingTime;
-    }
-
-    public void setRecipeImageLocation(String recipeImageLocation) {
-        this.recipeImageLocation = recipeImageLocation;
-    }
-
-    public void setIsFavorite(Boolean isFavorite) {
-        this.isFavorite = isFavorite;
     }
 
     @Override
@@ -84,7 +60,6 @@ public class Recipe {
                 ", ingredients='" + ingredients + '\'' +
                 ", instructions='" + instructions + '\'' +
                 ", cookingTime=" + cookingTime +
-                ", recipeImageLocation='" + recipeImageLocation + '\'' +
                 ", isFavorite=" + isFavorite +
                 '}';
     }

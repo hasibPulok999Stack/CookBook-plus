@@ -14,24 +14,24 @@ public class StubPersistance implements RecipeDataAccess {
 
         // Add some sample recipes
         recipes.add(new Recipe("Spaghetti Bolognese", "Spaghetti, Ground Beef, Tomato Sauce",
-                "Cook spaghetti. Brown beef. Combine with sauce.", 30, "spaghetti.jpg"));
+                "Cook spaghetti. Brown beef. Combine with sauce.", 30, false));
         recipes.add(new Recipe("Chicken Curry", "Chicken, Curry Powder, Coconut Milk",
-                "Cook chicken. Add curry powder. Stir in coconut milk.", 40, "chicken_curry.jpg"));
+                "Cook chicken. Add curry powder. Stir in coconut milk.", 40, false));
         recipes.add(new Recipe("Grilled Cheese Sandwich", "Bread, Cheese, Butter",
-                "Butter bread. Place cheese between slices. Grill until golden.", 10, "grilled_cheese.jpg"));
+                "Butter bread. Place cheese between slices. Grill until golden.", 10, false));
     }
 
     public List<Recipe> getAllRecipes() {
-        return recipes;
+        return new ArrayList<>(recipes);
     }
 
     public Recipe addRecipe(Recipe recipe) {
         int index = recipes.indexOf(recipe);
         if (index >= 0) {
             return null;
-        } else
+        }
 
-            recipes.add(recipe);
+        recipes.add(recipe);
         return recipe;
     }
 
@@ -45,14 +45,14 @@ public class StubPersistance implements RecipeDataAccess {
         return recipe;
     }
 
-    public Recipe updateRecipe(Recipe oldRecipe, Recipe newRecipe) {
-        int index = recipes.indexOf(oldRecipe);
-        if (index < 0) {
-            return null;
+    public Recipe updateRecipe(Recipe newRecipe) {
+        for (int i = 0; i < recipes.size(); i++) {
+            if (recipes.get(i).getId() == newRecipe.getId()) {
+                recipes.set(i, newRecipe);
+                return newRecipe;
+            }
         }
-
-        recipes.set(index, newRecipe);
-        return newRecipe;
+        return null;
     }
 
     public Recipe getRecipeById(int id) {
