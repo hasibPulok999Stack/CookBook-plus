@@ -30,7 +30,7 @@ public class HandlerTest {
         assertNotNull(recipes);
         assertTrue(recipes.size() > 0);
 
-        System.out.println("Finished testGetAllRecipes");
+        System.out.println("Finished testGetAllRecipes\n");
     }
 
     @Test
@@ -42,7 +42,7 @@ public class HandlerTest {
 
         assertEquals(firstRecipe.getId(), foundRecipe.getId());
 
-        System.out.println("Finished testGetRecipeById");
+        System.out.println("Finished testGetRecipeById\n");
     }
 
     @Test
@@ -62,7 +62,7 @@ public class HandlerTest {
         assertNotNull(addedRecipe);
         assertEquals("Test Recipe", addedRecipe.getName());
 
-        System.out.println("Finished testAddRecipe");
+        System.out.println("Finished testAddRecipe\n");
     }
 
     @Test(expected = RecipeValidationException.class)
@@ -79,7 +79,7 @@ public class HandlerTest {
 
         handler.addRecipe(invalidRecipe);
 
-        System.out.println("Finished testAddRecipe_InvalidName");
+        System.out.println("Finished testAddRecipe_InvalidName\n");
     }
 
     @Test
@@ -101,7 +101,7 @@ public class HandlerTest {
 
         assertEquals("Updated Name", result.getName());
 
-        System.out.println("Finished testUpdateRecipe");
+        System.out.println("Finished testUpdateRecipe\n");
     }
 
     @Test(expected = RecipeValidationException.class)
@@ -121,7 +121,7 @@ public class HandlerTest {
 
         handler.updateRecipe(invalidRecipe);
 
-        System.out.println("Finished testUpdateRecipe_InvalidCookingTime");
+        System.out.println("Finished testUpdateRecipe_InvalidCookingTime\n");
     }
 }
 
