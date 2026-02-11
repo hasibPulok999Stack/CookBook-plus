@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.example.cookbook.models.Recipe;
 
-public class StubPersistance {
+public class StubPersistance implements RecipeDataAccess {
     private List<Recipe> recipes;
 
     public StubPersistance() {
