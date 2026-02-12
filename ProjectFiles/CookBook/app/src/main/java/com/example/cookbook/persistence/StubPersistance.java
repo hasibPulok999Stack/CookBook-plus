@@ -6,19 +6,17 @@ import java.util.List;
 import com.example.cookbook.models.Recipe;
 
 public class StubPersistance implements RecipeDataAccess {
-    private List<Recipe> recipes;
+    private static List<Recipe> recipes = new ArrayList<>();
 
     public StubPersistance() {
-
-        this.recipes = new ArrayList<>();
-
-        // Add some sample recipes
-        recipes.add(new Recipe("Spaghetti Bolognese", "Spaghetti, Ground Beef, Tomato Sauce",
-                "Cook spaghetti. Brown beef. Combine with sauce.", 30, false));
-        recipes.add(new Recipe("Chicken Curry", "Chicken, Curry Powder, Coconut Milk",
-                "Cook chicken. Add curry powder. Stir in coconut milk.", 40, false));
-        recipes.add(new Recipe("Grilled Cheese Sandwich", "Bread, Cheese, Butter",
-                "Butter bread. Place cheese between slices. Grill until golden.", 10, false));
+        if (recipes.isEmpty()) {
+            recipes.add(new Recipe("Spaghetti Bolognese", "Spaghetti, Ground Beef, Tomato Sauce",
+                    "Cook spaghetti. Brown beef. Combine with sauce.", 30, false));
+            recipes.add(new Recipe("Chicken Curry", "Chicken, Curry Powder, Coconut Milk",
+                    "Cook chicken. Add curry powder. Stir in coconut milk.", 40, false));
+            recipes.add(new Recipe("Grilled Cheese Sandwich", "Bread, Cheese, Butter",
+                    "Butter bread. Place cheese between slices. Grill until golden.", 10, false));
+        }
     }
 
     public List<Recipe> getAllRecipes() {
