@@ -65,8 +65,8 @@ public class HandlerTest {
         System.out.println("Finished testAddRecipe\n");
     }
 
-    @Test(expected = RecipeValidationException.class)
-    public void testAddRecipe_InvalidName() throws Exception {
+    @Test
+    public void testAddRecipe_InvalidName() {
         System.out.println("\nStarting testAddRecipe_InvalidName");
 
         Recipe invalidRecipe = new Recipe(
@@ -77,7 +77,9 @@ public class HandlerTest {
                 false
         );
 
-        handler.addRecipe(invalidRecipe);
+        assertThrows(RecipeValidationException.class, () -> {
+            handler.addRecipe(invalidRecipe);
+        });
 
         System.out.println("Finished testAddRecipe_InvalidName\n");
     }
@@ -104,8 +106,8 @@ public class HandlerTest {
         System.out.println("Finished testUpdateRecipe\n");
     }
 
-    @Test(expected = RecipeValidationException.class)
-    public void testUpdateRecipe_InvalidCookingTime() throws Exception {
+    @Test
+    public void testUpdateRecipe_InvalidCookingTime() {
         System.out.println("\nStarting testUpdateRecipe_InvalidCookingTime");
 
         Recipe recipe = handler.getAllRecipes().get(0);
@@ -119,7 +121,9 @@ public class HandlerTest {
                 recipe.getIsFavorite()
         );
 
-        handler.updateRecipe(invalidRecipe);
+        assertThrows(RecipeValidationException.class, () -> {
+                    handler.updateRecipe(invalidRecipe);
+        });
 
         System.out.println("Finished testUpdateRecipe_InvalidCookingTime\n");
     }
