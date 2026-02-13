@@ -16,6 +16,7 @@ For more detailed information about the project, please refer to:
 - [Feature Documentation](Docs/Feature-document.md) - Complete feature list and development roadmap
 - [Work Agreement](Docs/work-agreement.pdf) - Team responsibilities and commitments
 - [Architecture Document](Docs/architecture-document.md) - System architecture and design decisions
+- [Coding standards](https://google.github.io/styleguide/javaguide.html) - Java coding style guide used for this project
 
 ---
 
@@ -25,10 +26,14 @@ For more detailed information about the project, please refer to:
 
 In Iteration 1, we successfully implemented the core functionality of CookBook+:
 
-- **Add Recipe** - Create and save recipes with basic details (name, ingredients, instructions)
-- **View Recipe** - Display the full details of saved recipes
-- **Edit Recipe** - Modify existing recipe information
-- **Delete Recipe** - Remove recipes from the collection
+- **Add Recipe** - Create and save recipes with basic details (name, ingredients, instructions)\
+    This has been coded but not yet added to the UI, so it is not yet accessible to users.
+- **View Recipe** - Display the full details of saved recipes\
+    Fully implemented and accessible through the UI, allowing users to view their recipe collection.
+- **Edit Recipe** - Modify existing recipe information\
+    This has been coded but not yet added to the UI, so it is not yet accessible to users.
+- **Delete Recipe** - Remove recipes from the collection\
+    This has been coded but not yet added to the UI, so it is not yet accessible to users.
 
 ### Project Structure
 
@@ -90,6 +95,8 @@ Improvements identified for future iterations:
 cd ProjectFiles/CookBook
 ./gradlew build
 ```
+
+If you are using Android Studio, open the `CookBook` folder as a project and let it sync the Gradle files.
 
 ### Running Tests
 
