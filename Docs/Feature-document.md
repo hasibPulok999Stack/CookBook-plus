@@ -46,7 +46,7 @@
 
 ### 7. Recipe tags
 
-- Description: Allow recipes to have tags like vegan, chicken, lunch, etc. 
+- Description: Allow recipes to have tags like vegan, chicken, lunch, etc.
 - Iteration 2
 - Priority: Medium
 - Estimate: 4 Days
