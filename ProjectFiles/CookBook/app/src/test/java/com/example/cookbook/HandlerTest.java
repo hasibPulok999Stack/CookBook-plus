@@ -66,6 +66,70 @@ public class HandlerTest {
     }
 
     @Test
+    public void testAddRecipe_NullRecipe() {
+        System.out.println("\nStarting testAddRecipe_NullRecipe");
+
+        assertThrows(RecipeValidationException.class, () -> {
+            handler.addRecipe(null);
+        });
+
+        System.out.println("Finished testAddRecipe_NullRecipe\n");
+    }
+
+    @Test
+    public void testAddRecipe_NullRecipeErrorMessage() {
+        System.out.println("\nStarting testAddRecipe_NullRecipeErrorMessage");
+
+        RecipeValidationException exception = assertThrows(RecipeValidationException.class, () -> {
+            handler.addRecipe(null);
+        });
+
+        assertEquals("Recipe cannot be null", exception.getMessage());
+
+        System.out.println("Finished testAddRecipe_NullRecipeErrorMessage\n");
+    }
+
+    @Test
+    public void testAddRecipe_NullName() {
+        System.out.println("\nStarting testAddRecipe_NullName");
+
+        Recipe invalidRecipe = new Recipe(
+                null,               // Null name
+                "Egg, Milk",
+                "Mix and cook",
+                15,
+                false
+        );
+
+        assertThrows(RecipeValidationException.class, () -> {
+            handler.addRecipe(invalidRecipe);
+        });
+
+        System.out.println("Finished testAddRecipe_NullName");
+    }
+
+    @Test
+    public void testAddRecipe_NullNameErrorMessage() {
+        System.out.println("\nStarting testAddRecipe_NullNameErrorMessage");
+
+        Recipe invalidRecipe = new Recipe(
+                null,               // Null name
+                "Egg, Milk",
+                "Mix and cook",
+                15,
+                false
+        );
+
+        RecipeValidationException exception = assertThrows(RecipeValidationException.class, () -> {
+            handler.addRecipe(invalidRecipe);
+        });
+
+        assertEquals("Name cannot be null or empty", exception.getMessage());
+        System.out.println("Finished testAddRecipe_NullNameErrorMessage\n");
+    }
+
+
+    @Test
     public void testAddRecipe_InvalidName() {
         System.out.println("\nStarting testAddRecipe_InvalidName");
 
