@@ -66,4 +66,17 @@ public class Handler {
         }
         return updatedRecipe;
     }
+
+    public void deleteAllRecipes() {
+        List<Recipe> recipes = dataAccess.getAllRecipes();
+        if (recipes == null) {
+            throw new IllegalStateException("Recipe list cannot be null");
+        }
+
+        if (recipes.isEmpty()) {
+            throw new IllegalStateException("No recipes to delete");
+        }
+
+        dataAccess.deleteAllRecipes();
+    }
 }

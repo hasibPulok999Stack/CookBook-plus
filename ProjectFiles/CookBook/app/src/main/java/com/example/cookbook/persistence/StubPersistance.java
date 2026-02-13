@@ -43,6 +43,11 @@ public class StubPersistance implements RecipeDataAccess {
         return recipe;
     }
 
+    public void deleteAllRecipes() {
+        recipes.clear();
+    }
+
+
     public Recipe updateRecipe(Recipe newRecipe) {
         for (int i = 0; i < recipes.size(); i++) {
             if (recipes.get(i).getId() == newRecipe.getId()) {

@@ -9,6 +9,7 @@ public interface RecipeDataAccess {
     List<Recipe> getAllRecipes();
     Recipe addRecipe(Recipe recipe);
     Recipe deleteRecipe(Recipe recipe);
+    void deleteAllRecipes();
     Recipe updateRecipe(Recipe newRecipe);
     Recipe getRecipeById(int id);
 }
