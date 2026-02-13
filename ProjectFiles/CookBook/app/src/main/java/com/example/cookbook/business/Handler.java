@@ -11,6 +11,7 @@ public class Handler {
     private final RecipeDataAccess dataAccess;
     private final Validator validator;
 
+    // Constructor with dependency injection for both data access and validator
     public Handler(RecipeDataAccess dataAccess, Validator validator) {
         if (dataAccess == null) {
             throw new IllegalArgumentException("dataAccess cannot be null");
@@ -22,6 +23,8 @@ public class Handler {
         this.validator = validator;
     }
 
+    // Constructor with dependency injection for data access only (validator is
+    // created internally)
     public Handler(RecipeDataAccess dataAccess) {
         if (dataAccess == null) {
             throw new IllegalArgumentException("dataAccess cannot be null");
@@ -30,6 +33,7 @@ public class Handler {
         this.dataAccess = dataAccess;
     }
 
+    // methods for handling recipe operations with validation and error handling
     public List<Recipe> getAllRecipes() {
         List<Recipe> recipes = dataAccess.getAllRecipes();
         if (recipes == null) {
@@ -38,6 +42,7 @@ public class Handler {
         return new ArrayList<>(recipes);
     }
 
+    // Method to get a recipe by its ID with validation and error handling
     public Recipe getRecipeById(int id) {
         if (id <= 0) {
             throw new IllegalArgumentException("Invalid recipe id: " + id);
@@ -49,6 +54,7 @@ public class Handler {
         return recipe;
     }
 
+    // Method to add a recipe with validation and error handling
     public Recipe addRecipe(Recipe recipe) throws RecipeValidationException {
         validator.validate(recipe);
         Recipe addedRecipe = dataAccess.addRecipe(recipe);
@@ -58,6 +64,7 @@ public class Handler {
         return addedRecipe;
     }
 
+    // Method to update a recipe with validation and error handling
     public Recipe updateRecipe(Recipe recipe) throws RecipeValidationException {
         validator.validate(recipe);
         Recipe updatedRecipe = dataAccess.updateRecipe(recipe);
@@ -67,6 +74,7 @@ public class Handler {
         return updatedRecipe;
     }
 
+    // Method to delete a recipe with validation and error handling
     public Recipe deleteRecipe(Recipe recipe) throws RecipeValidationException {
         validator.validate(recipe);
         Recipe deletedRecipe = dataAccess.deleteRecipe(recipe);
@@ -76,6 +84,7 @@ public class Handler {
         return deletedRecipe;
     }
 
+    // Method to delete all recipes with validation and error handling
     public void deleteAllRecipes() {
         List<Recipe> recipes = dataAccess.getAllRecipes();
         if (recipes == null) {
