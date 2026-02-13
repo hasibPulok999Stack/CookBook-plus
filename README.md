@@ -14,6 +14,8 @@ For more detailed information about the project, please refer to:
 
 - [Vision Statement](Docs/vision-statements.md) - Project vision and long-term goals
 - [Feature Documentation](Docs/Feature-document.md) - Complete feature list and development roadmap
+- [Work Agreement](Docs/work-agreement.pdf) - Team responsibilities and commitments
+- [Architecture Document](Docs/architecture-document.md) - System architecture and design decisions
 
 ---
 
@@ -30,7 +32,7 @@ In Iteration 1, we successfully implemented the core functionality of CookBook+:
 
 ### Project Structure
 
-The app is built with Android and follows a clean architecture pattern:
+The app is built with Android and follows this architecture pattern:
 
 ```cmd
 ProjectFiles/CookBook/
@@ -97,15 +99,3 @@ cd ProjectFiles/CookBook
 ```
 
 ---
-
-## Work Agreement
-
-For details on team responsibilities and commitments, see the [Work Agreement](Docs/work-agreement.pdf).
-
----
-
-## Project Vision
-
-CookBook+ is designed for people who cook their own food and want a better way to manage recipes and ingredients compared to traditional cookbooks or online cooking websites. The app provides personalization through user accounts, ingredient tracking, and recipe recommendations tailored to available ingredients.
-
-For detailed information about the project's vision and goals, see the [Vision Statement](Docs/vision-statements.md).
