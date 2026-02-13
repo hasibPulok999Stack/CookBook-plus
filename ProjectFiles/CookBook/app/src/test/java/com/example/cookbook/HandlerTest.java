@@ -422,5 +422,100 @@ public class HandlerTest {
 
         System.out.println("Finished testUpdateRecipe_InvalidCookingTime\n");
     }
+
+    @Test
+    public void testDeleteRecipe_Valid() throws Exception {
+        System.out.println("\nStarting testDeleteRecipe_Valid");
+
+        Recipe recipe = handler.getAllRecipes().get(0);
+
+        Recipe deleted = handler.deleteRecipe(recipe);
+
+        assertNotNull(deleted);
+        assertEquals(recipe.getId(), deleted.getId());
+
+        System.out.println("Finished testDeleteRecipe_Valid\n");
+    }
+
+    @Test
+    public void testDeleteRecipe_NotFound() {
+        System.out.println("\nStarting testDeleteRecipe_NotFound");
+
+        Recipe recipe = new Recipe(
+                "Fake Recipe",
+                "Fake Ingredients",
+                "Fake Instructions",
+                15,
+                false
+        );
+
+       assertThrows(RecipeValidationException.class, () -> {
+            handler.deleteRecipe(recipe);
+        });
+
+        System.out.println("Finished testDeleteRecipe_NotFound\n");
+
+    }
+
+    @Test
+    public void testDeleteRecipe_NotFoundErrorMessage() {
+        System.out.println("\nStarting testDeleteRecipe_NotFoundErrorMessage");
+
+        Recipe recipe = new Recipe(
+                "Fake Recipe",
+                "Fake Ingredients",
+                "Fake Instructions",
+                15,
+                false
+        );
+
+        RecipeValidationException exception = assertThrows(RecipeValidationException.class, () -> {
+            handler.deleteRecipe(recipe);
+        });
+
+        assertEquals("Recipe not found for deletion", exception.getMessage());
+        System.out.println("Finished testDeleteRecipe_NotFoundErrorMessage\n");
+    }
+
+    @Test
+    public void testDeleteAllRecipes_valid() {
+        System.out.println("\nStarting testDeleteAllRecipes_valid");
+
+        handler.deleteAllRecipes();
+
+        assertTrue(handler.getAllRecipes().isEmpty());
+
+        System.out.println("Finished testDeleteAllRecipes_valid\n");
+    }
+
+    @Test
+    public void testDeleteAllRecipes_whenEmpty() {
+        System.out.println("\nStarting testDeleteAllRecipes_whenEmpty");
+
+        handler.deleteAllRecipes();
+
+        assertTrue(handler.getAllRecipes().isEmpty());
+        assertThrows(IllegalStateException.class, () -> {
+            handler.deleteAllRecipes();
+        });
+
+        System.out.println("Finished testDeleteAllRecipes_whenEmpty\n");
+    }
+
+    @Test
+    public void testDeleteAllRecipes_whenEmptyErrorMessage() {
+        System.out.println("\nStarting testDeleteAllRecipes_whenEmptyErrorMessage");
+
+        handler.deleteAllRecipes();
+
+        assertTrue(handler.getAllRecipes().isEmpty());
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
+            handler.deleteAllRecipes();
+        });
+
+        assertEquals("No recipes to delete", exception.getMessage());
+        System.out.println("Finished testDeleteAllRecipes_whenEmptyErrorMessage\n");
+    }
+
 }
 
