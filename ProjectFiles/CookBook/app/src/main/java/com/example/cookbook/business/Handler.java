@@ -66,4 +66,26 @@ public class Handler {
         }
         return updatedRecipe;
     }
+
+    public Recipe deleteRecipe(Recipe recipe) throws RecipeValidationException {
+        validator.validate(recipe);
+        Recipe deletedRecipe = dataAccess.deleteRecipe(recipe);
+        if (deletedRecipe == null) {
+            throw new RecipeValidationException("Recipe not found for deletion");
+        }
+        return deletedRecipe;
+    }
+
+    public void deleteAllRecipes() {
+        List<Recipe> recipes = dataAccess.getAllRecipes();
+        if (recipes == null) {
+            throw new IllegalStateException("Recipe list cannot be null");
+        }
+
+        if (recipes.isEmpty()) {
+            throw new IllegalStateException("No recipes to delete");
+        }
+
+        dataAccess.deleteAllRecipes();
+    }
 }
