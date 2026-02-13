@@ -57,6 +57,12 @@ ProjectFiles/CookBook/
 └── gradle/
 ```
 
+### Testing strategies
+
+**Location:** `src/test/java`
+
+- **Unit Tests** - JUnit 4 tests for business logic using fake repositories
+
 ### Technology Stack
 
 - **Language:** Java
@@ -69,15 +75,12 @@ ProjectFiles/CookBook/
 
 ### Planned Features
 
+- **Add Recipe** - Finish the UI implementation
+- **Edit Recipe** - Finish the UI implementation
+- **Delete Recipe** - Finish the UI implementation
 - **Search Recipe by Name** - Allow users to search recipes by name
 - **User Accounts** - Create accounts and manage personal recipe collections
 - **Recipe Tags** - Organize recipes with categories (vegan, chicken, lunch, etc.)
-
-### Known Issues & Improvements
-
-Improvements identified for future iterations:
-
-- Refactor task ID system from counter-based to unique identifiers for better efficiency
 
 ---
 
@@ -91,18 +94,6 @@ Improvements identified for future iterations:
 
 ### Building the Project
 
-```bash
-cd ProjectFiles/CookBook
-./gradlew build
-```
-
 If you are using Android Studio, open the `CookBook` folder as a project and let it sync the Gradle files.
-
-### Running Tests
-
-```bash
-./gradlew test                    # Unit tests
-./gradlew connectedAndroidTest    # Instrumented tests
-```
 
 ---
