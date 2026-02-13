@@ -11,10 +11,12 @@ public class Recipe {
     private int cookingTime;
     private Boolean isFavorite;
 
+    // Constructor for creating new recipes (id is auto-generated)
     public Recipe(String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
         this(idCounter++, name, ingredients, instructions, cookingTime, isFavorite);
     }
 
+    // Constructor for loading existing recipes (id is provided)
     public Recipe(int id, String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
         this.id = id;
         this.name = name;
