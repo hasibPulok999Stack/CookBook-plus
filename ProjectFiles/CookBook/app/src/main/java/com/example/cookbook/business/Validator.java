@@ -16,16 +16,16 @@ public class Validator {
         validateText(recipe.getInstructions(), "Recipe instructions");
 
         if (recipe.getCookingTime() < MIN_COOKING_TIME) {
-            throw new RecipeValidationException("Recipe cooking time must be greater than 0");
+            throw new RecipeValidationException("Cooking time must be greater than 0");
         }
     }
 
     private void validateText(String value, String fieldName) throws RecipeValidationException {
         if (value == null) {
-            throw new RecipeValidationException(fieldName + "cannot be null");
+            throw new RecipeValidationException(fieldName + " cannot be null");
         }
         if (value.isEmpty()) {
-            throw new RecipeValidationException(fieldName + "cannot be empty");
+            throw new RecipeValidationException(fieldName + " cannot be empty");
         }
     }
 }
