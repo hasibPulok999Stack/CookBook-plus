@@ -28,7 +28,7 @@ public class HandlerTest {
         List<Recipe> recipes = handler.getAllRecipes();
 
         assertNotNull(recipes);
-        assertTrue(recipes.size() > 0);
+        assertFalse(recipes.isEmpty());
 
         System.out.println("Finished testGetAllRecipes\n");
     }
