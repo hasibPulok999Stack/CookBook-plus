@@ -39,6 +39,9 @@ public class Handler {
     }
 
     public Recipe getRecipeById(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Invalid recipe id: " + id);
+        }
         Recipe recipe = dataAccess.getRecipeById(id);
         if (recipe == null) {
             throw new IllegalStateException("Recipe not found with id: " + id);
