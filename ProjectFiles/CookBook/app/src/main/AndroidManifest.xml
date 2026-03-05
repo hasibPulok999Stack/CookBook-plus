@@ -13,15 +13,19 @@
         android:theme="@style/Theme.CookBook" >
         <activity
             android:name=".presentation.MainActivity"
+            android:screenOrientation="portrait"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".presentation.RecipeDetailActivity" />
-        <activity android:name=".presentation.UnderConstructionActivity" />
+        <activity
+            android:name=".presentation.RecipeDetailActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.UnderConstructionActivity"
+            android:screenOrientation="portrait" />
     </application>
 
 </manifest>
