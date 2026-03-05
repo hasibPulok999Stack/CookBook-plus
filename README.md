@@ -88,8 +88,8 @@ ProjectFiles/CookBook/
 
 ### Prerequisites
 
-- Android Studio
-- Java Development Kit (JDK)
+- Android Studio (Medium Phone API 36.1)
+- Java Development Kit (JDK 25)
 - Gradle (included with Android Studio)
 
 ### Building the Project
