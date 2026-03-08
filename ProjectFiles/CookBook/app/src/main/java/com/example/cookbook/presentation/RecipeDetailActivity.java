@@ -4,57 +4,58 @@ import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.ImageButton;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
+import com.example.cookbook.application.RecipeViewModel;
 import com.example.cookbook.business.Handler;
-import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.StubPersistance;
 
 public class RecipeDetailActivity extends AppCompatActivity {
+
+    private RecipeViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Hides the Action Bar/Top Bar
         if (getSupportActionBar() != null) {
             getSupportActionBar().hide();
         }
 
         setContentView(R.layout.activity_recipe_detail);
 
-        // Return to main menu button logic
-        ImageButton backBtn = findViewById(R.id.btn_back);
-        backBtn.setOnClickListener(v -> {
-            finish();
-        });
+        // Initialize Dependencies & ViewModel (Exactly like MainActivity)
+        Handler handler = new Handler(new StubPersistance());
+        viewModel = new ViewModelProvider(this, new ViewModelProvider.Factory() {
+            @Override
+            public <T extends androidx.lifecycle.ViewModel> T create(Class<T> modelClass) {
+                return (T) new RecipeViewModel(handler);
+            }
+        }).get(RecipeViewModel.class);
 
-        // Get IDs from XML
+        // Setup UI Components
+        ImageButton backBtn = findViewById(R.id.btn_back);
         TextView nameText = findViewById(R.id.detailRecipeName);
         TextView ingredientsText = findViewById(R.id.detailIngredients);
         TextView instructionsText = findViewById(R.id.detailInstructions);
 
-        // Get the ID passed from MainActivity
+        backBtn.setOnClickListener(v -> finish());
+
+        // Observe the Data
+        viewModel.getSelectedRecipe().observe(this, recipe -> {
+            if (recipe != null) {
+                nameText.setText(recipe.getName());
+                ingredientsText.setText(recipe.getIngredients());
+                instructionsText.setText(recipe.getInstructions());
+                setTitle(recipe.getName());
+            } else {
+                nameText.setText("Recipe not found!");
+            }
+        });
+
+        // Get ID from Intent and Trigger Load
         int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-
-        // Get the data
-        Handler handler = new Handler(new StubPersistance());
-        Recipe recipe = handler.getRecipeById(recipeId);
-
-        if (recipe != null) {
-            nameText.setText(recipe.getName());
-            ingredientsText.setText(recipe.getIngredients());
-            instructionsText.setText(recipe.getInstructions());
-        } else {
-            nameText.setText("Recipe not found!");
-        }
-
-        // Set the text views if the recipe exists
-        if (recipe != null) {
-            setTitle(recipe.getName()); // Set the top bar title
-            nameText.setText(recipe.getName());
-            ingredientsText.setText(recipe.getIngredients());
-            instructionsText.setText(recipe.getInstructions());
-        }
+        viewModel.loadRecipeById(recipeId);
     }
 }
