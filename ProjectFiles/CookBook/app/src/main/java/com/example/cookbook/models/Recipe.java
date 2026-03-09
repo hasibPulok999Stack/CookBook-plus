@@ -1,33 +1,43 @@
 package com.example.cookbook.models;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Represents a recipe in the application.
+ */
+
 public class Recipe {
 
-    private static int idCounter = 1;
+    private int id; // Unique identifier for the recipe
+    private String name; // Name of the recipe
+    private List<String> ingredients; // List of ingredients required for the recipe
+    private String instructions; // Step-by-step instructions for preparing the recipe
+    private int cookingTime; // Cooking time in minutes
+    private int servings; // Number of servings the recipe yields
+    private boolean isFavorite; // Indicates whether the recipe is marked as a favorite
 
-    private int id;
-    private String name;
-    private String ingredients;
-    private String instructions;
-    private int cookingTime;
-    private Boolean isFavorite;
-
-    // Constructor for creating new recipes (id is auto-generated)
-    public Recipe(String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
-        this(idCounter++, name, ingredients, instructions, cookingTime, isFavorite);
-    }
-
-    // Constructor for loading existing recipes (id is provided)
-    public Recipe(int id, String name, String ingredients, String instructions, int cookingTime, Boolean isFavorite) {
+    public Recipe(int id, String name, List<String> ingredients, String instructions, int cookingTime, int servings,
+            boolean isFavorite) {
         this.id = id;
         this.name = name;
         this.ingredients = ingredients;
         this.instructions = instructions;
         this.cookingTime = cookingTime;
+        this.servings = servings;
         this.isFavorite = isFavorite;
+    }
 
-        if (id >= idCounter) {
-            idCounter = id + 1;
-        }
+    // constructor to create a copy of a recipe (used in db operations to prevent
+    // direct modification of the original recipe)
+    public Recipe(Recipe other) {
+        this.id = other.id;
+        this.name = other.name;
+        this.ingredients = new ArrayList<>(other.ingredients);
+        this.instructions = other.instructions;
+        this.cookingTime = other.cookingTime;
+        this.servings = other.servings;
+        this.isFavorite = other.isFavorite;
     }
 
     public int getId() {
@@ -38,8 +48,8 @@ public class Recipe {
         return name;
     }
 
-    public String getIngredients() {
-        return ingredients;
+    public List<String> getIngredients() {
+        return ArrayList.copyOf(ingredients); // Return a copy to prevent external modification
     }
 
     public String getInstructions() {
@@ -50,29 +60,16 @@ public class Recipe {
         return cookingTime;
     }
 
-    public Boolean getIsFavorite() {
+    public int getServings() {
+        return servings;
+    }
+
+    public boolean isFavorite() {
         return isFavorite;
     }
 
-    @Override
-    public String toString() {
-        return "Recipe{" +
-                "id=" + id +
-                ", name='" + name + '\'' +
-                ", ingredients='" + ingredients + '\'' +
-                ", instructions='" + instructions + '\'' +
-                ", cookingTime=" + cookingTime +
-                ", isFavorite=" + isFavorite +
-                '}';
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (o instanceof Recipe) {
-            Recipe other = (Recipe) o;
-            return this.id == other.id;
-        }
-        return false;
+    public void setFavorite(boolean favorite) {
+        isFavorite = favorite;
     }
 
 }

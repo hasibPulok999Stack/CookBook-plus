@@ -1,0 +1,31 @@
+package com.example.cookbook.persistence.interfaces;
+
+import com.example.cookbook.models.Recipe;
+import java.util.List;
+
+/**
+ * Interface for accessing recipe data from a data source (e.g., database, file,
+ * etc.).
+ * Defines the operations that can be performed on recipes.
+ */
+
+public interface RecipeDataAccess {
+    // Retrieves all recipes from the data source.
+    List<Recipe> getAllRecipes();
+
+    // Adds a new recipe to the data source and returns the added recipe with its
+    Recipe addRecipe(Recipe recipe);
+
+    // Deletes the specified recipe from the data source and returns the deleted
+    Recipe deleteRecipe(Recipe recipe);
+
+    // Updates the specified recipe in the data source and returns the updated
+    Recipe updateRecipe(Recipe recipe);
+
+    // Retrieves a recipe by its unique identifier. Throws RecipeNotFoundException
+    // if
+    Recipe getRecipeById(int id);
+
+    // Retrieves all recipes that are marked as favorites from the data source.
+    List<Recipe> getFavoriteRecipes();
+}
