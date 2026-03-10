@@ -54,6 +54,37 @@ public class RecipeDetailActivity extends AppCompatActivity {
             }
         });
 
+        // Find the favorite button
+        ImageButton favoriteBtn = findViewById(R.id.btn_favorite);
+
+        // Set the click listener
+        favoriteBtn.setOnClickListener(v -> {
+            int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
+            if (recipeId != -1) {
+                viewModel.toggleFavorite(recipeId);
+            }
+        });
+
+        // Update the observer to handle the favorite icon color
+        viewModel.getSelectedRecipe().observe(this, recipe -> {
+            if (recipe != null) {
+                nameText.setText(recipe.getName());
+                ingredientsText.setText(String.join("\n", recipe.getIngredients()));
+                instructionsText.setText(recipe.getInstructions());
+
+                // Set heart color: Red if favorite, White/Grey if not
+                if (recipe.isFavorite()) {
+                    favoriteBtn.setColorFilter(android.graphics.Color.parseColor("#E87666")); // Match your red button
+                } else {
+                    favoriteBtn.setColorFilter(android.graphics.Color.WHITE);
+                }
+
+                setTitle(recipe.getName());
+            } else {
+                nameText.setText("Recipe not found!");
+            }
+        });
+
         // Get ID from Intent and Trigger Load
         int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
         viewModel.loadRecipeById(recipeId);
