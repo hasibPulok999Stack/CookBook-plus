@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.cookbook.business.RecipeServices;
+import com.example.cookbook.business.SortCriteria;
 import com.example.cookbook.models.Recipe;
 
 import java.util.List;
@@ -29,6 +30,10 @@ public class RecipeViewModel extends ViewModel {
 
     public void loadAllRecipes() {
         recipes.setValue(recipeServices.getAllRecipes());
+    }
+
+    public void loadRecipesSorted(SortCriteria criteria) {
+        recipes.setValue(recipeServices.getSortedRecipes(criteria));
     }
 
     public void loadRecipeById(int id) {

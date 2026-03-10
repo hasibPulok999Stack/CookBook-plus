@@ -9,7 +9,7 @@ import com.example.cookbook.business.RecipeServices;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Recipe;
-import com.example.cookbook.persistence.StubDatabase.StubPersistance;
+import com.example.cookbook.persistence.StubDatabase.StubPersistence;
 
 import java.util.List;
 
@@ -19,7 +19,7 @@ public class RecipeServicesTest {
 
     @Before
     public void setUp() {
-        recipeServices = new RecipeServices(new StubPersistance());
+        recipeServices = new RecipeServices(new StubPersistence());
     }
 
     // -------------------------------------------------------------------------

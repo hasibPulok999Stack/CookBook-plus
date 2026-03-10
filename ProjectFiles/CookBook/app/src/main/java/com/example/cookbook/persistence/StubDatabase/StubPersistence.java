@@ -5,15 +5,15 @@ import java.util.List;
 
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Recipe;
-import com.example.cookbook.persistence.constants.PersistanceExceptionStrings;
+import com.example.cookbook.persistence.constants.PersistenceExceptionStrings;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
-public class StubPersistance implements RecipeDataAccess {
+public class StubPersistence implements RecipeDataAccess {
 
     private final List<Recipe> recipes;
     private int nextId;
 
-    public StubPersistance() {
+    public StubPersistence() {
         this.recipes = new ArrayList<>();
         this.nextId = 1;
         this.initializeRecipes();
@@ -31,10 +31,10 @@ public class StubPersistance implements RecipeDataAccess {
     @Override
     public Recipe addRecipe(Recipe recipe) {
         if (recipe == null) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.NULL_RECIPE);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
         if (recipe.getId() > 0 && containsId(recipe.getId())) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.INVALID_RECIPE_ID);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
         }
 
         final Recipe recipeToStore;
@@ -59,10 +59,10 @@ public class StubPersistance implements RecipeDataAccess {
     @Override
     public Recipe deleteRecipe(Recipe recipe) {
         if (recipe == null) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.NULL_RECIPE);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
         if (recipe.getId() <= 0) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.INVALID_RECIPE_ID);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
         }
 
         for (int i = 0; i < recipes.size(); i++) {
@@ -70,16 +70,16 @@ public class StubPersistance implements RecipeDataAccess {
                 return new Recipe(recipes.remove(i));
             }
         }
-        throw new RecipeNotFoundException(PersistanceExceptionStrings.RECIPE_NOT_FOUND);
+        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override
     public Recipe updateRecipe(Recipe recipe) {
         if (recipe == null) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.NULL_RECIPE);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
         if (recipe.getId() <= 0) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.INVALID_RECIPE_ID);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
         }
 
         for (int i = 0; i < recipes.size(); i++) {
@@ -88,13 +88,13 @@ public class StubPersistance implements RecipeDataAccess {
                 return new Recipe(recipe);
             }
         }
-        throw new RecipeNotFoundException(PersistanceExceptionStrings.RECIPE_NOT_FOUND);
+        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override
     public Recipe getRecipeById(int id) {
         if (id <= 0) {
-            throw new IllegalArgumentException(PersistanceExceptionStrings.INVALID_RECIPE_ID);
+            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
         }
 
         for (Recipe recipe : recipes) {
@@ -102,7 +102,7 @@ public class StubPersistance implements RecipeDataAccess {
                 return new Recipe(recipe);
             }
         }
-        throw new RecipeNotFoundException(PersistanceExceptionStrings.RECIPE_NOT_FOUND);
+        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override

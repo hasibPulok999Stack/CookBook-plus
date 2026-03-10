@@ -14,6 +14,11 @@ public class RecipeValidator {
         }
     }
 
+    public static void validateRecipeForUpdate(Recipe recipe) {
+        validateRecipe(recipe);
+        validateId(recipe.getId());
+    }
+
     public static void validateRecipe(Recipe recipe) {
         if (recipe == null) {
             throw new IllegalArgumentException(BusinessExceptionStrings.NULL_RECIPE);

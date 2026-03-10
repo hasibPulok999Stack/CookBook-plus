@@ -49,7 +49,8 @@ public class Recipe {
     }
 
     public List<String> getIngredients() {
-        return ArrayList.copyOf(ingredients); // Return a copy to prevent external modification
+        if (ingredients == null) return null;
+        return new ArrayList<>(ingredients); // Return a copy to prevent external modification
     }
 
     public String getInstructions() {

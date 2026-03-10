@@ -12,4 +12,5 @@ public class BusinessExceptionStrings {
     public static final String INVALID_COOKING_TIME = "Cooking time must be greater than 0.";
     public static final String INVALID_SERVINGS = "Servings must be greater than 0.";
     public static final String INVALID_ID = "Invalid recipe ID.";
+    public static final String NULL_DATA_ACCESS = "RecipeDataAccess cannot be null.";
 }

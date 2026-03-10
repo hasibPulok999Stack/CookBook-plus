@@ -3,7 +3,6 @@ package com.example.cookbook.application;
 import android.app.Application;
 
 import com.example.cookbook.business.RecipeServices;
-import com.example.cookbook.persistence.StubDatabase.StubPersistance;
 
 public class CookBookApplication extends Application {
 
@@ -12,7 +11,7 @@ public class CookBookApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        recipeServices = new RecipeServices(new StubPersistance());
+        recipeServices = new RecipeServices(Services.getRecipeDataAccess());
     }
 
     public static RecipeServices getRecipeServices() {

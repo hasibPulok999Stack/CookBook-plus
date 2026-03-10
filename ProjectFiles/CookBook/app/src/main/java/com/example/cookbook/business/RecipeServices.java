@@ -1,5 +1,6 @@
 package com.example.cookbook.business;
 
+import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.RecipeValidator;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
@@ -11,7 +12,7 @@ public class RecipeServices {
 
     public RecipeServices(RecipeDataAccess recipeDataAccess) {
         if (recipeDataAccess == null) {
-            throw new IllegalArgumentException("RecipeDataAccess cannot be null.");
+            throw new IllegalArgumentException(BusinessExceptionStrings.NULL_DATA_ACCESS);
         }
         this.recipeDataAccess = recipeDataAccess;
     }
@@ -31,14 +32,17 @@ public class RecipeServices {
     }
 
     public Recipe updateRecipe(Recipe recipe) {
-        RecipeValidator.validateRecipe(recipe);
-        RecipeValidator.validateId(recipe.getId());
+        RecipeValidator.validateRecipeForUpdate(recipe);
         return recipeDataAccess.updateRecipe(recipe);
     }
 
     public Recipe deleteRecipe(int id) {
         Recipe existingRecipe = this.getRecipeById(id);
         return recipeDataAccess.deleteRecipe(existingRecipe);
+    }
+
+    public List<Recipe> getSortedRecipes(SortCriteria criteria) {
+        return RecipeSorter.sort(getAllRecipes(), criteria);
     }
 
     public List<Recipe> getFavoriteRecipes() {
@@ -48,7 +52,7 @@ public class RecipeServices {
     public void toggleFavorite(int id) {
         Recipe recipe = this.getRecipeById(id);
         recipe.setFavorite(!recipe.isFavorite());
-        recipeDataAccess.updateRecipe(recipe);
+        this.updateRecipe(recipe);
     }
 
 }
