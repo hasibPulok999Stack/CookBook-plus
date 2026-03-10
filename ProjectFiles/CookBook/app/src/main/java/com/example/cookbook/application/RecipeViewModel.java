@@ -39,4 +39,9 @@ public class RecipeViewModel extends ViewModel {
     public void loadRecipeById(int id) {
         selectedRecipe.setValue(recipeServices.getRecipeById(id));
     }
+
+    public void toggleFavorite(int id) {
+        recipeServices.toggleFavorite(id);
+        loadRecipeById(id);
+    }
 }
