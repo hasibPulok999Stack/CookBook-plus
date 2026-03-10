@@ -7,9 +7,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
+import com.example.cookbook.application.CookBookApplication;
 import com.example.cookbook.application.RecipeViewModel;
-import com.example.cookbook.business.Handler;
-import com.example.cookbook.persistence.StubPersistance;
+import com.example.cookbook.business.RecipeServices;
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
@@ -25,12 +25,12 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_recipe_detail);
 
-        // Initialize Dependencies & ViewModel (Exactly like MainActivity)
-        Handler handler = new Handler(new StubPersistance());
+        // Initialize Dependencies & ViewModel
+        RecipeServices recipeServices = CookBookApplication.getRecipeServices();
         viewModel = new ViewModelProvider(this, new ViewModelProvider.Factory() {
             @Override
             public <T extends androidx.lifecycle.ViewModel> T create(Class<T> modelClass) {
-                return (T) new RecipeViewModel(handler);
+                return (T) new RecipeViewModel(recipeServices);
             }
         }).get(RecipeViewModel.class);
 
@@ -46,7 +46,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         viewModel.getSelectedRecipe().observe(this, recipe -> {
             if (recipe != null) {
                 nameText.setText(recipe.getName());
-                ingredientsText.setText(recipe.getIngredients());
+                ingredientsText.setText(String.join("\n", recipe.getIngredients()));
                 instructionsText.setText(recipe.getInstructions());
                 setTitle(recipe.getName());
             } else {

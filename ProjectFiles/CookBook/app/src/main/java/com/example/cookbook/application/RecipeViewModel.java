@@ -3,43 +3,40 @@ package com.example.cookbook.application;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-import com.example.cookbook.business.Handler;
+
+import com.example.cookbook.business.RecipeServices;
+import com.example.cookbook.business.SortCriteria;
 import com.example.cookbook.models.Recipe;
+
 import java.util.List;
 
 public class RecipeViewModel extends ViewModel {
-    private final MutableLiveData<List<Recipe>> recipes = new MutableLiveData<>();
 
-    // Method for the Detail View
+    private final RecipeServices recipeServices;
+    private final MutableLiveData<List<Recipe>> recipes = new MutableLiveData<>();
     private final MutableLiveData<Recipe> selectedRecipe = new MutableLiveData<>();
 
-    private final Handler handler;
-
-    public RecipeViewModel(Handler handler) {
-        this.handler = handler;
+    public RecipeViewModel(RecipeServices recipeServices) {
+        this.recipeServices = recipeServices;
     }
 
     public LiveData<List<Recipe>> getRecipes() {
         return recipes;
     }
 
-    // Getter
     public LiveData<Recipe> getSelectedRecipe() {
         return selectedRecipe;
     }
 
     public void loadAllRecipes() {
-        List<Recipe> recipeList = handler.getAllRecipes();
-        recipes.setValue(recipeList);
+        recipes.setValue(recipeServices.getAllRecipes());
     }
 
-    // Method for the Detail View
+    public void loadRecipesSorted(SortCriteria criteria) {
+        recipes.setValue(recipeServices.getSortedRecipes(criteria));
+    }
+
     public void loadRecipeById(int id) {
-        try {
-            Recipe recipe = handler.getRecipeById(id);
-            selectedRecipe.setValue(recipe);
-        } catch (Exception e) {
-            selectedRecipe.setValue(null);
-        }
+        selectedRecipe.setValue(recipeServices.getRecipeById(id));
     }
 }
