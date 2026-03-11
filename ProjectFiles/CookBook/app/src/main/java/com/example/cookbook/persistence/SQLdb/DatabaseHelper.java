@@ -45,7 +45,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Drop old table
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RECEIPTS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RECIPES);
 
         // Recreate database
         onCreate(db);
