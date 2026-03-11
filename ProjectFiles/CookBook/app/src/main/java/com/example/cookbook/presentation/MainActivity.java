@@ -16,11 +16,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
+import com.example.cookbook.application.CookBookApplication;
 import com.example.cookbook.application.RecipeViewModel;
-import com.example.cookbook.business.Handler;
+import com.example.cookbook.business.RecipeServices;
 import com.example.cookbook.models.Recipe;
-import com.example.cookbook.persistence.RecipeDataAccess;
-import com.example.cookbook.persistence.StubPersistance;
 
 import java.util.List;
 
@@ -35,13 +34,12 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         // Initialize Dependencies & ViewModel
-        RecipeDataAccess db = new StubPersistance();
-        Handler handler = new Handler(db);
+        RecipeServices recipeServices = CookBookApplication.getRecipeServices();
 
         viewModel = new ViewModelProvider(this, new ViewModelProvider.Factory() {
             @Override
             public <T extends androidx.lifecycle.ViewModel> T create(Class<T> modelClass) {
-                return (T) new RecipeViewModel(handler);
+                return (T) new RecipeViewModel(recipeServices);
             }
         }).get(RecipeViewModel.class);
 
