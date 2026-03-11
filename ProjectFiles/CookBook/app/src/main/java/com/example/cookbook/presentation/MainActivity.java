@@ -61,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Set up Static Click Listeners
         findViewById(R.id.fab_add).setOnClickListener(v -> {
-            startActivity(new Intent(MainActivity.this, UnderConstructionActivity.class));
+            startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
 
         // Observe Data from ViewModel
@@ -99,6 +99,28 @@ public class MainActivity extends AppCompatActivity {
             btnFavs.setBackgroundColor(activeColor);
             btnAll.setBackgroundColor(inactiveColor);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.loadAllRecipes();
+
+            // Reset the UI toggle state to "All Items" to match the data load
+            TextView listHeader = findViewById(R.id.listHeader);
+            if (listHeader != null) {
+                listHeader.setText("All Items");
+            }
+
+            // Reset button colors to show "All Recipes" as active
+            androidx.appcompat.widget.AppCompatButton btnAll = findViewById(R.id.btn_all_recipes);
+            androidx.appcompat.widget.AppCompatButton btnFavs = findViewById(R.id.btn_favorites_filter);
+            if (btnAll != null && btnFavs != null) {
+                btnAll.setBackgroundColor(Color.parseColor("#98D8B9"));
+                btnFavs.setBackgroundColor(Color.TRANSPARENT);
+            }
+        }
     }
 
     // Styling
