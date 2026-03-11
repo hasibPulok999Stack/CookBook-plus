@@ -65,6 +65,24 @@ public class RecipeDetailActivity extends AppCompatActivity {
             }
         });
 
+        // Find the delete button
+        ImageButton deleteBtn = findViewById(R.id.btn_delete);
+
+        // Set the click listener
+        deleteBtn.setOnClickListener(v -> {
+            int currentRecipeId = getIntent().getIntExtra("RECIPE_ID", -1);
+            if (currentRecipeId != -1) {
+                // Delete the recipe
+                viewModel.deleteRecipe(currentRecipeId);
+
+                // Show a quick popup message
+                android.widget.Toast.makeText(this, "Recipe deleted", android.widget.Toast.LENGTH_SHORT).show();
+
+                // Close this screen and go back to the main list
+                finish();
+            }
+        });
+
         // Update the observer to handle the favorite icon color
         viewModel.getSelectedRecipe().observe(this, recipe -> {
             if (recipe != null) {

@@ -27,6 +27,7 @@
         <activity
             android:name=".presentation.UnderConstructionActivity"
             android:screenOrientation="portrait" />
+        <activity android:name=".presentation.AddRecipeActivity"
+            android:screenOrientation="portrait" />
     </application>
-
 </manifest>
