@@ -32,6 +32,10 @@ public class RecipeViewModel extends ViewModel {
         recipes.setValue(recipeServices.getAllRecipes());
     }
 
+    public void loadFavoriteRecipes() {
+        recipes.setValue(recipeServices.getFavoriteRecipes());
+    }
+
     public void loadRecipesSorted(SortCriteria criteria) {
         recipes.setValue(recipeServices.getSortedRecipes(criteria));
     }
