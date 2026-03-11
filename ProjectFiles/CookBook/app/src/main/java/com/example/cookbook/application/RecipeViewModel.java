@@ -32,12 +32,25 @@ public class RecipeViewModel extends ViewModel {
         recipes.setValue(recipeServices.getAllRecipes());
     }
 
+    public void loadFavoriteRecipes() {
+        recipes.setValue(recipeServices.getFavoriteRecipes());
+    }
+
     public void loadRecipesSorted(SortCriteria criteria) {
         recipes.setValue(recipeServices.getSortedRecipes(criteria));
     }
 
     public void loadRecipeById(int id) {
         selectedRecipe.setValue(recipeServices.getRecipeById(id));
+    }
+
+    public void addRecipe(Recipe recipe) {
+        recipeServices.createRecipe(recipe);
+        loadAllRecipes(); // Refresh the list so the new recipe appears
+    }
+
+    public void deleteRecipe(int id) {
+        recipeServices.deleteRecipe(id);
     }
 
     public void toggleFavorite(int id) {
