@@ -1,4 +1,4 @@
-package com.example.cookbook.persistence.SQLdb;
+package com.example.cookbook.persistence.RealDB;
 
 import android.content.ContentValues;
 import android.database.Cursor;
@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteDatabase;
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.persistence.constants.PersistenceExceptionStrings;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-import com.example.cookbook.persistence.SQLdb.DatabaseHelper;
 import com.example.cookbook.models.Recipe;
 
 import java.util.ArrayList;

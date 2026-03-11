@@ -11,7 +11,7 @@ public class CookBookApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        recipeServices = new RecipeServices(Services.getRecipeDataAccess());
+        recipeServices = new RecipeServices(Services.getRecipeDataAccess(this));
     }
 
     public static RecipeServices getRecipeServices() {
