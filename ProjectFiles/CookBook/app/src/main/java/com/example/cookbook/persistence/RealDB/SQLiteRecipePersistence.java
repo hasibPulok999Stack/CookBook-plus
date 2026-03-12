@@ -3,6 +3,7 @@ package com.example.cookbook.persistence.RealDB;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.provider.ContactsContract;
 
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.persistence.constants.PersistenceExceptionStrings;
@@ -177,6 +178,32 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
 
         cursor.close();
 
+        return recipes;
+    }
+
+    @Override
+    public List<Recipe> searchRecipesByName(String name) {
+        List<Recipe> recipes = new ArrayList<>();
+
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                DatabaseHelper.TABLE_RECIPES,
+                null,
+                DatabaseHelper.COLUMN_NAME + " LIKE ?",
+                new String[]{"%" + name + "%"},
+                null,
+                null,
+                null
+        );
+
+        if (cursor.moveToFirst()) {
+            do {
+                recipes.add(cursorToRecipe(cursor));
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
         return recipes;
     }
 

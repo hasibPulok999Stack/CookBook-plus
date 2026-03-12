@@ -116,6 +116,21 @@ public class StubPersistence implements RecipeDataAccess {
         return favoriteRecipes;
     }
 
+    @Override
+    public List<Recipe> searchRecipesByName(String name) {
+        List<Recipe> results = new ArrayList<>();
+
+        String searchTerm = name.toLowerCase();
+
+        for (Recipe recipe : recipes) {
+            if (recipe.getName().toLowerCase().contains(searchTerm)) {
+                results.add(recipe);
+            }
+        }
+
+        return results;
+    }
+
     private void initializeRecipes() {
         addRecipe(new Recipe(
                 0,

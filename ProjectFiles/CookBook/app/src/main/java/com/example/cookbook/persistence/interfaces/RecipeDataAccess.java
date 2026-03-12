@@ -28,4 +28,7 @@ public interface RecipeDataAccess {
 
     // Retrieves all recipes that are marked as favorites from the data source.
     List<Recipe> getFavoriteRecipes();
+
+    // Retrieves recipes whose names match or contain the given search term
+    List<Recipe> searchRecipesByName(String name);
 }
