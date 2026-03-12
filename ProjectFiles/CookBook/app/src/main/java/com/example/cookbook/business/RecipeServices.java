@@ -49,6 +49,15 @@ public class RecipeServices {
         return recipeDataAccess.getFavoriteRecipes();
     }
 
+    public List<Recipe> searchRecipesByName(String name) {
+
+        if (name == null || name.trim().isEmpty()) {
+            return recipeDataAccess.getAllRecipes();
+        }
+
+        return recipeDataAccess.searchRecipesByName(name.trim());
+    }
+
     public void toggleFavorite(int id) {
         Recipe recipe = this.getRecipeById(id);
         recipe.setFavorite(!recipe.isFavorite());

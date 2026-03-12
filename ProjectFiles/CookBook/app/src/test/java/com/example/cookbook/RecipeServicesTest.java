@@ -402,4 +402,18 @@ public class RecipeServicesTest {
             recipeServices.toggleFavorite(9999);
         });
     }
+
+    // -------------------------------------------------------------------------
+    // searchRecipesByName
+    // -------------------------------------------------------------------------
+    @Test
+    public void testSearchRecipesByName_ValidExactMatch() {
+        Recipe existing = recipeServices.getAllRecipes().get(0);
+
+        List<Recipe> results = recipeServices.searchRecipesByName(existing.getName());
+
+        assertFalse(results.isEmpty());
+        assertTrue(results.stream()
+                .anyMatch(r -> r.getName().equals(existing.getName())));
+    }
 }
