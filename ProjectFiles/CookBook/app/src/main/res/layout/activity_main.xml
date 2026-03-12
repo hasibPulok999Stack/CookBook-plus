@@ -23,17 +23,38 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/listHeader"
+    <LinearLayout
+        android:id="@+id/headerContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="All Items"
-        android:textColor="#000000"
-        android:textSize="30sp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appTitle" />
+        app:layout_constraintTop_toBottomOf="@id/appTitle">
+
+        <TextView
+            android:id="@+id/listHeader"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="All Recipes"
+            android:textColor="#000000"
+            android:textSize="30sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_add_more"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="16dp"
+            android:background="@drawable/rounded_background"
+            android:backgroundTint="#42855B"
+            android:paddingHorizontal="16dp"
+            android:text="+ Add More"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+    </LinearLayout>
 
     <Spinner
         android:id="@+id/sortSpinner"
@@ -44,13 +65,14 @@
         android:padding="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/listHeader" />
+        app:layout_constraintTop_toBottomOf="@id/headerContainer" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
         app:layout_constraintTop_toBottomOf="@id/sortSpinner">
 
@@ -59,20 +81,22 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp" />
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="20dp" />
     </ScrollView>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_add"
+    <TextView
+        android:id="@+id/tv_empty_message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="24dp"
-        app:backgroundTint="#42855B"
+        android:text="No favorite recipes yet!"
+        android:textSize="18sp"
+        android:textColor="#888888"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/baseline_add_24"
-        app:tint="#FFFFFF" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/sortSpinner" />
 
     <LinearLayout
         android:id="@+id/toggleContainer"
