@@ -406,14 +406,105 @@ public class RecipeServicesTest {
     // -------------------------------------------------------------------------
     // searchRecipesByName
     // -------------------------------------------------------------------------
+
     @Test
-    public void testSearchRecipesByName_ValidExactMatch() {
-        Recipe existing = recipeServices.getAllRecipes().get(0);
+    public void testSearchRecipesByName_ExactMatch() {
+        Recipe r1 = recipeServices.createRecipe(
+                new Recipe(0, "Apple Pie", List.of("Apple"), "Bake", 30, 2, false));
 
-        List<Recipe> results = recipeServices.searchRecipesByName(existing.getName());
+        recipeServices.createRecipe(
+                new Recipe(0, "Chicken Soup", List.of("Chicken"), "Cook", 20, 2, false));
 
-        assertFalse(results.isEmpty());
-        assertTrue(results.stream()
-                .anyMatch(r -> r.getName().equals(existing.getName())));
+        List<Recipe> results = recipeServices.searchRecipesByName("Apple Pie");
+
+        assertEquals(1, results.size());
+        assertEquals(r1.getName(), results.get(0).getName());
     }
+
+    @Test
+    public void testSearchRecipesByName_PartialMatch() {
+        Recipe r1 = recipeServices.createRecipe(
+                new Recipe(0, "Chicken Soup", List.of("Chicken"), "Cook", 20, 2, false));
+
+        Recipe r2 = recipeServices.createRecipe(
+                new Recipe(0, "Chicken Pasta", List.of("Chicken"), "Cook", 25, 2, false));
+
+        List<Recipe> results = recipeServices.searchRecipesByName("Chicken");
+
+        assertTrue(results.stream().anyMatch(r -> r.getId() == r1.getId()));
+        assertTrue(results.stream().anyMatch(r -> r.getId() == r2.getId()));
+    }
+
+    @Test
+    public void testSearchRecipesByName_CaseInsensitive() {
+        Recipe r = recipeServices.createRecipe(
+                new Recipe(0, "Pancakes", List.of("Flour"), "Cook", 15, 2, false));
+
+        List<Recipe> results = recipeServices.searchRecipesByName("PANCAKES");
+
+        assertTrue(results.stream().anyMatch(recipe -> recipe.getId() == r.getId()));
+    }
+
+    @Test
+    public void testSearchRecipesByName_NoResults() {
+        recipeServices.createRecipe(
+                new Recipe(0, "Apple Pie", List.of("Apple"), "Bake", 30, 2, false));
+
+        List<Recipe> results = recipeServices.searchRecipesByName("Burger");
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testSearchRecipesByName_MultipleMatches() {
+        Recipe r1 = recipeServices.createRecipe(
+                new Recipe(0, "Chocolate Cake", List.of("Chocolate"), "Bake", 40, 3, false));
+
+        Recipe r2 = recipeServices.createRecipe(
+                new Recipe(0, "Chocolate Cookies", List.of("Chocolate"), "Bake", 25, 3, false));
+
+        Recipe r3 = recipeServices.createRecipe(
+                new Recipe(0, "Vanilla Cake", List.of("Vanilla"), "Bake", 40, 3, false));
+
+        List<Recipe> results = recipeServices.searchRecipesByName("Chocolate");
+
+
+        assertTrue(results.stream().anyMatch(recipe -> recipe.getId() == r1.getId()));
+        assertTrue(results.stream().anyMatch(recipe -> recipe.getId() == r2.getId()));
+
+        assertFalse(results.stream().anyMatch(recipe -> recipe.getId() == r3.getId()));
+    }
+
+    @Test
+    public void testSearchRecipesByName_NullName() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchRecipesByName(null);
+        });
+    }
+
+    @Test
+    public void testSearchRecipesByName_EmptyName() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchRecipesByName("");
+        });
+    }
+
+    @Test
+    public void testSearchRecipesByName_WhitespaceName() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchRecipesByName("   ");
+        });
+    }
+
+    @Test
+    public void testSearchRecipesByName_TrimInput() {
+        Recipe applePie = recipeServices.createRecipe(
+                new Recipe(0, "Apple Pie", List.of("Apple"), "Bake", 30, 2, false));
+
+        List<Recipe> results = recipeServices.searchRecipesByName("   Apple Pie   ");
+
+        assertTrue(results.stream().anyMatch(recipe -> recipe.getId() == applePie.getId()));
+    }
+
 }

@@ -13,4 +13,5 @@ public class BusinessExceptionStrings {
     public static final String INVALID_SERVINGS = "Servings must be greater than 0.";
     public static final String INVALID_ID = "Invalid recipe ID.";
     public static final String NULL_DATA_ACCESS = "RecipeDataAccess cannot be null.";
+    public static final String SEARCH_NAME_NULL_OR_EMPTY = "Please enter a recipe name to search.";
 }

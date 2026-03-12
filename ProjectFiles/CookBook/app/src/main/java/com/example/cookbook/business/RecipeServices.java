@@ -52,7 +52,7 @@ public class RecipeServices {
     public List<Recipe> searchRecipesByName(String name) {
 
         if (name == null || name.trim().isEmpty()) {
-            return recipeDataAccess.getAllRecipes();
+            throw new IllegalArgumentException(BusinessExceptionStrings.SEARCH_NAME_NULL_OR_EMPTY);
         }
 
         return recipeDataAccess.searchRecipesByName(name.trim());
