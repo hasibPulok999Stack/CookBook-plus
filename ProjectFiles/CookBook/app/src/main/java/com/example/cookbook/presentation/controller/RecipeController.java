@@ -59,8 +59,12 @@ public class RecipeController {
     }
 
     public void searchRecipesByName(String name) {
-        List<Recipe> results = recipeServices.searchRecipesByName(name);
-        viewModel.setRecipes(results);
+        if (name == null || name.trim().isEmpty()) {
+            loadAllRecipes();
+        } else {
+            List<Recipe> results = recipeServices.searchRecipesByName(name.trim());
+            viewModel.setRecipes(results);
+        }
     }
 
     public void openRecipeDetail(Context context, int recipeId) {

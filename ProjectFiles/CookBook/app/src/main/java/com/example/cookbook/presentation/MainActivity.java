@@ -1,4 +1,4 @@
-package com.example.cookbook.presentation.view;
+package com.example.cookbook.presentation;
 
 
 import android.content.Intent;
@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -35,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView listHeader;
     private TextView emptyMessage;
     private View btnAddMore;
+    private SearchView searchView;
     private boolean isShowingFavorites = false;
 
     @Override
@@ -52,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
         listHeader = findViewById(R.id.listHeader);
         emptyMessage = findViewById(R.id.tv_empty_message);
         btnAddMore = findViewById(R.id.btn_add_more);
+        searchView = findViewById(R.id.searchView);
         android.view.View mainView = findViewById(R.id.main);
 
         // Apply Window Insets
@@ -68,6 +71,9 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(MainActivity.this, com.example.cookbook.presentation.view.AddRecipeActivity.class))
                 );
 
+        // Initialize Search functionality
+        setupSearchView();
+
         // Observe recipe list
         viewModel.getRecipes().observe(this, this::renderRecipes);
 
@@ -76,18 +82,43 @@ public class MainActivity extends AppCompatActivity {
 
         // Load recipes initially
         refreshCurrentList();
-}
+    }
+
+    private void setupSearchView() {
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                controller.searchRecipesByName(query);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                if (newText.trim().isEmpty()) {
+                    refreshCurrentList();
+                } else {
+                    controller.searchRecipesByName(newText);
+                }
+                return true;
+            }
+        });
+    }
+
     private void setupFilterButtons() {
         androidx.appcompat.widget.AppCompatButton btnAll = findViewById(R.id.btn_all_recipes);
         androidx.appcompat.widget.AppCompatButton btnFavs = findViewById(R.id.btn_favorites_filter);
 
         btnAll.setOnClickListener(v -> {
             isShowingFavorites = false;
+            searchView.setQuery("", false);
+            searchView.clearFocus();
             refreshCurrentList();
         });
 
         btnFavs.setOnClickListener(v -> {
             isShowingFavorites = true;
+            searchView.setQuery("", false);
+            searchView.clearFocus();
             refreshCurrentList();
         });
     }
@@ -124,7 +155,7 @@ public class MainActivity extends AppCompatActivity {
                 emptyMessage.setText("No favorite recipes yet!");
                 emptyMessage.setVisibility(View.VISIBLE);
             } else {
-                emptyMessage.setText("No recipes found. Add one!");
+                emptyMessage.setText("No recipes found.");
                 emptyMessage.setVisibility(View.VISIBLE);
             }
         } else {
@@ -185,6 +216,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Clear search and refresh list when returning to this screen
+        searchView.setQuery("", false);
+        searchView.clearFocus();
         refreshCurrentList();
     }
 
