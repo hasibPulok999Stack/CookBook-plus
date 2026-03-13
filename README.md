@@ -24,13 +24,11 @@ For more detailed information about the project, please refer to:
 
 ### Completed Features
 
-#### Iteration 1 moved Features implemented
+#### Iteration 1 moved Features implemented in Iteration 2
 
 In Iteration 2, we successfully implemented the UI aspects of these features in CookBook+ left over from Iteration 1:
 
 - **Add Recipe** - Create and save recipes with basic details (name, ingredients, instructions)\
-    This has been coded but not yet added to the UI, so it is not yet accessible to users.
-- **Edit Recipe** - Modify existing recipe information\
     This has been coded but not yet added to the UI, so it is not yet accessible to users.
 - **Delete Recipe** - Remove recipes from the collection\
     This has been coded but not yet added to the UI, so it is not yet accessible to users.
@@ -44,6 +42,15 @@ In iteration 2, we also implemented the following new feature:
 
 - **Favorite Recipes** - Users can mark recipes as favorites for easy access\
     This feature is fully implemented and accessible in the UI.
+
+#### Partially Completed Features moved to Iteration 3
+
+- **Edit Recipe** - Modify existing recipes\
+    The UI for editing recipes is yet to be implemented and this is getting moved to Iteration 3.
+
+### Known Bugs
+
+- **Delete Recipe** - Deleting a recipe does not remove it from the favorites list.
 
 ### Project Structure
 
@@ -86,6 +93,7 @@ ProjectFiles/CookBook/
 
 ### Planned Features
 
+- **Edit Recipe** - Modify existing recipes (UI implementation)
 - **Sort Recipes** - Implement sorting recipes by name, date added, cooking time, etc.
 - **User Accounts** - Create accounts and manage personal recipe collections
 - **Recipe Tags** - Organize recipes with categories (vegan, chicken, lunch, etc.)
@@ -99,8 +107,8 @@ ProjectFiles/CookBook/
 
 ### Prerequisites
 
-- Android Studio (Medium Phone API 36.1)
-- Java Development Kit (JDK 25)
+- Android Studio (Medium Phone API 34)
+- Java Development Kit (JDK 17)
 - Gradle (included with Android Studio)
 
 ### Building the Project
