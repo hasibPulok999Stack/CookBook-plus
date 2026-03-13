@@ -2,7 +2,7 @@
 
 This is a high-level overview of the system architecture for CookBook+.
 
-![System Architecture](./Arch.PNG)
+![System Architecture](./Arch.jpeg)
 
 ## General Description
 
