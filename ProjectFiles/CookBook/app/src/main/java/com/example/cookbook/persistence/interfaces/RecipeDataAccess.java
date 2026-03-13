@@ -31,4 +31,7 @@ public interface RecipeDataAccess {
 
     // Retrieves recipes whose names match or contain the given search term
     List<Recipe> searchRecipesByName(String name);
+
+    // Retrieves favorite recipes whose names match or contain the given search term
+    List<Recipe> searchFavoriteRecipesByName(String name);
 }

@@ -152,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
         
         if (recipes == null || recipes.isEmpty()) {
             if (isShowingFavorites) {
-                emptyMessage.setText("No favorite recipes yet!");
+                emptyMessage.setText("No favorite recipes!");
                 emptyMessage.setVisibility(View.VISIBLE);
             } else {
                 emptyMessage.setText("No recipes found.");
