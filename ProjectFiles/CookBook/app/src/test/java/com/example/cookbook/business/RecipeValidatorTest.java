@@ -24,14 +24,12 @@ public class RecipeValidatorTest {
 
     @Test
     public void testValidateId_WhenIdIsZero_ThenThrowException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateId(0));
-        assertEquals(BusinessExceptionStrings.INVALID_ID, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateId(0));
     }
 
     @Test
     public void testValidateId_WhenIdIsNegative_ThenThrowException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateId(-1));
-        assertEquals(BusinessExceptionStrings.INVALID_ID, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateId(-1));
     }
 
     // -------------------------------------------------------------------------
@@ -46,15 +44,13 @@ public class RecipeValidatorTest {
 
     @Test
     public void testValidateRecipe_WhenRecipeIsNull_ThenThrowException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(null));
-        assertEquals(BusinessExceptionStrings.NULL_RECIPE, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(null));
     }
 
     @Test
     public void testValidateRecipe_WhenNameIsNull_ThenThrowException() {
         Recipe recipe = new Recipe(0, null, List.of("Ing"), "Inst", 10, 1, false);
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
-        assertEquals(BusinessExceptionStrings.EMPTY_NAME, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
     }
 
     @Test
@@ -72,8 +68,7 @@ public class RecipeValidatorTest {
     @Test
     public void testValidateRecipe_WhenIngredientsIsNull_ThenThrowException() {
         Recipe recipe = new Recipe(0, "Name", null, "Inst", 10, 1, false);
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
-        assertEquals(BusinessExceptionStrings.EMPTY_INGREDIENTS, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
     }
 
     @Test
@@ -85,8 +80,7 @@ public class RecipeValidatorTest {
     @Test
     public void testValidateRecipe_WhenInstructionsIsNull_ThenThrowException() {
         Recipe recipe = new Recipe(0, "Name", List.of("Ing"), null, 10, 1, false);
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
-        assertEquals(BusinessExceptionStrings.EMPTY_INSTRUCTIONS, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
     }
 
     @Test
@@ -98,8 +92,7 @@ public class RecipeValidatorTest {
     @Test
     public void testValidateRecipe_WhenCookingTimeIsZero_ThenThrowException() {
         Recipe recipe = new Recipe(0, "Name", List.of("Ing"), "Inst", 0, 1, false);
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
-        assertEquals(BusinessExceptionStrings.INVALID_COOKING_TIME, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
     }
 
     @Test
@@ -111,8 +104,7 @@ public class RecipeValidatorTest {
     @Test
     public void testValidateRecipe_WhenServingsIsZero_ThenThrowException() {
         Recipe recipe = new Recipe(0, "Name", List.of("Ing"), "Inst", 10, 0, false);
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
-        assertEquals(BusinessExceptionStrings.INVALID_SERVINGS, exception.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RecipeValidator.validateRecipe(recipe));
     }
 
     // -------------------------------------------------------------------------

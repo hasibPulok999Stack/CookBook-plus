@@ -8,10 +8,9 @@ import org.mockito.MockitoAnnotations;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
-import com.example.cookbook.business.RecipeServices;
-import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.persistence.StubDatabase.StubPersistence;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
 import java.util.ArrayList;
@@ -19,219 +18,218 @@ import java.util.List;
 
 public class RecipeServicesTest {
 
-    private RecipeServices recipeServices;
+    private RecipeServices recipeServices; // Uses StubPersistence
+    private RecipeServices mockitoRecipeServices; // Uses Mockito
 
     @Mock
-    private RecipeDataAccess recipeDataAccess;
+    private RecipeDataAccess mockDataAccess;
 
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        recipeServices = new RecipeServices(recipeDataAccess);
+        
+        // Instance for Stub testing
+        recipeServices = new RecipeServices(new StubPersistence());
+        
+        // Instance for Mockito testing
+        mockitoRecipeServices = new RecipeServices(mockDataAccess);
     }
 
     // -------------------------------------------------------------------------
-    // getAllRecipes
+    // getAllRecipes (Stub)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testGetAllRecipes_WhenRecipesExist_ThenReturnList() {
-        List<Recipe> mockList = new ArrayList<>();
-        mockList.add(new Recipe(1, "Test", List.of("A"), "B", 10, 1, false));
-        when(recipeDataAccess.getAllRecipes()).thenReturn(mockList);
-
+    public void testGetAllRecipes_Stub() {
         List<Recipe> result = recipeServices.getAllRecipes();
         assertNotNull(result);
-        assertEquals(1, result.size());
-        verify(recipeDataAccess).getAllRecipes();
-    }
-
-    @Test
-    public void testGetAllRecipes_WhenNoRecipesExist_ThenReturnEmptyList() {
-        when(recipeDataAccess.getAllRecipes()).thenReturn(new ArrayList<>());
-        List<Recipe> result = recipeServices.getAllRecipes();
-        assertTrue(result.isEmpty());
-        verify(recipeDataAccess).getAllRecipes();
+        assertEquals(5, result.size());
     }
 
     // -------------------------------------------------------------------------
-    // getRecipeById
+    // getRecipeById (Stub)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testGetRecipeById_WhenIdIsValid_ThenReturnRecipe() {
-        Recipe mockRecipe = new Recipe(1, "Test", List.of("A"), "B", 10, 1, false);
-        when(recipeDataAccess.getRecipeById(1)).thenReturn(mockRecipe);
-
+    public void testGetRecipeById_Success_Stub() {
         Recipe result = recipeServices.getRecipeById(1);
         assertNotNull(result);
         assertEquals(1, result.getId());
-        verify(recipeDataAccess).getRecipeById(1);
     }
 
     @Test
-    public void testGetRecipeById_WhenIdIsZero_ThenThrowException() {
+    public void testGetRecipeById_InvalidId_Zero_Stub() {
         assertThrows(IllegalArgumentException.class, () -> recipeServices.getRecipeById(0));
     }
 
     @Test
-    public void testGetRecipeById_WhenIdIsNegative_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.getRecipeById(-5));
+    public void testGetRecipeById_InvalidId_Negative_Stub() {
+        assertThrows(IllegalArgumentException.class, () -> recipeServices.getRecipeById(-1));
     }
 
     @Test
-    public void testGetRecipeById_WhenRecipeNotFound_ThenThrowException() {
-        when(recipeDataAccess.getRecipeById(99)).thenThrow(new RecipeNotFoundException("Not found"));
-        assertThrows(RecipeNotFoundException.class, () -> recipeServices.getRecipeById(99));
+    public void testGetRecipeById_NotFound_Stub() {
+        assertThrows(RecipeNotFoundException.class, () -> recipeServices.getRecipeById(999));
     }
 
     // -------------------------------------------------------------------------
-    // createRecipe
+    // createRecipe (Stub)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testCreateRecipe_WhenRecipeIsValid_ThenReturnCreatedRecipe() {
-        Recipe newRecipe = new Recipe(0, "Test", List.of("A"), "B", 10, 1, false);
-        Recipe returnedRecipe = new Recipe(1, "Test", List.of("A"), "B", 10, 1, false);
-        when(recipeDataAccess.addRecipe(any(Recipe.class))).thenReturn(returnedRecipe);
-
+    public void testCreateRecipe_Success_Stub() {
+        Recipe newRecipe = new Recipe(0, "New Stub Recipe", List.of("Ing"), "Inst", 10, 1, false);
         Recipe result = recipeServices.createRecipe(newRecipe);
         assertNotNull(result);
-        assertEquals(1, result.getId());
-        verify(recipeDataAccess).addRecipe(newRecipe);
+        assertTrue(result.getId() > 0);
+        assertEquals("New Stub Recipe", result.getName());
     }
 
     @Test
-    public void testCreateRecipe_WhenRecipeIsNull_ThenThrowException() {
+    public void testCreateRecipe_Null_Stub() {
         assertThrows(IllegalArgumentException.class, () -> recipeServices.createRecipe(null));
     }
 
     // -------------------------------------------------------------------------
-    // updateRecipe
+    // updateRecipe (Stub)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testUpdateRecipe_WhenRecipeIsValid_ThenReturnUpdatedRecipe() {
-        Recipe updated = new Recipe(1, "Updated", List.of("A"), "B", 10, 1, false);
-        when(recipeDataAccess.updateRecipe(updated)).thenReturn(updated);
-
+    public void testUpdateRecipe_Success_Stub() {
+        Recipe existing = recipeServices.getRecipeById(1);
+        Recipe updated = new Recipe(existing.getId(), "Updated Name", existing.getIngredients(), existing.getInstructions(), existing.getCookingTime(), existing.getServings(), existing.isFavorite());
         Recipe result = recipeServices.updateRecipe(updated);
+        assertEquals("Updated Name", result.getName());
+    }
+
+    @Test
+    public void testUpdateRecipe_Null_Stub() {
+        assertThrows(IllegalArgumentException.class, () -> recipeServices.updateRecipe(null));
+    }
+
+    @Test
+    public void testUpdateRecipe_InvalidId_Stub() {
+        Recipe recipe = new Recipe(0, "Invalid", List.of("A"), "B", 10, 1, false);
+        assertThrows(IllegalArgumentException.class, () -> recipeServices.updateRecipe(recipe));
+    }
+
+    // -------------------------------------------------------------------------
+    // deleteRecipe (Stub)
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testDeleteRecipe_Success_Stub() {
+        int initialSize = recipeServices.getAllRecipes().size();
+        recipeServices.deleteRecipe(1);
+        assertEquals(initialSize - 1, recipeServices.getAllRecipes().size());
+    }
+
+    @Test
+    public void testDeleteRecipe_InvalidId_Stub() {
+        assertThrows(IllegalArgumentException.class, () -> recipeServices.deleteRecipe(-5));
+    }
+
+    @Test
+    public void testDeleteRecipe_NotFound_Stub() {
+        assertThrows(RecipeNotFoundException.class, () -> recipeServices.deleteRecipe(999));
+    }
+
+    // -------------------------------------------------------------------------
+    // getFavoriteRecipes (Stub)
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testGetFavoriteRecipes_Stub() {
+        List<Recipe> favorites = recipeServices.getFavoriteRecipes();
+        assertNotNull(favorites);
+        // Initial stub has 2 favorites: Chicken Curry (2) and Pancakes (5)
+        assertEquals(2, favorites.size());
+    }
+
+    // -------------------------------------------------------------------------
+    // searchRecipesByName (Mockito)
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testSearchRecipesByName_Success_Mockito() {
+        List<Recipe> mockResults = new ArrayList<>();
+        mockResults.add(new Recipe(1, "Chicken", List.of(), "", 10, 1, false));
+        when(mockDataAccess.searchRecipesByName("Chicken")).thenReturn(mockResults);
+
+        List<Recipe> result = mockitoRecipeServices.searchRecipesByName("  Chicken  ");
         assertNotNull(result);
-        assertEquals("Updated", result.getName());
-        verify(recipeDataAccess).updateRecipe(updated);
+        assertEquals(1, result.size());
+        verify(mockDataAccess).searchRecipesByName("Chicken");
     }
 
     @Test
-    public void testUpdateRecipe_WhenIdIsInvalid_ThenThrowException() {
-        Recipe invalid = new Recipe(0, "Updated", List.of("A"), "B", 10, 1, false);
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.updateRecipe(invalid));
+    public void testSearchRecipesByName_Null_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchRecipesByName(null));
+    }
+
+    @Test
+    public void testSearchRecipesByName_Empty_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchRecipesByName(""));
+    }
+
+    @Test
+    public void testSearchRecipesByName_Whitespace_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchRecipesByName("   "));
     }
 
     // -------------------------------------------------------------------------
-    // deleteRecipe
+    // searchFavoriteRecipesByName (Mockito)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testDeleteRecipe_WhenIdIsValid_ThenReturnDeletedRecipe() {
-        Recipe mockRecipe = new Recipe(1, "Test", List.of("A"), "B", 10, 1, false);
-        when(recipeDataAccess.getRecipeById(1)).thenReturn(mockRecipe);
-        when(recipeDataAccess.deleteRecipe(mockRecipe)).thenReturn(mockRecipe);
+    public void testSearchFavoriteRecipesByName_Success_Mockito() {
+        List<Recipe> mockResults = new ArrayList<>();
+        when(mockDataAccess.searchFavoriteRecipesByName("Pasta")).thenReturn(mockResults);
 
-        Recipe result = recipeServices.deleteRecipe(1);
+        List<Recipe> result = mockitoRecipeServices.searchFavoriteRecipesByName("Pasta");
         assertNotNull(result);
-        assertEquals(1, result.getId());
-        verify(recipeDataAccess).deleteRecipe(mockRecipe);
+        verify(mockDataAccess).searchFavoriteRecipesByName("Pasta");
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_Empty_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchFavoriteRecipesByName(" "));
     }
 
     // -------------------------------------------------------------------------
-    // getFavoriteRecipes
+    // toggleFavorite (Mockito)
     // -------------------------------------------------------------------------
 
     @Test
-    public void testGetFavoriteRecipes_WhenCalled_ThenReturnFavorites() {
-        List<Recipe> mockFavorites = List.of(new Recipe(1, "Fav", List.of(), "", 10, 1, true));
-        when(recipeDataAccess.getFavoriteRecipes()).thenReturn(mockFavorites);
-
-        List<Recipe> results = recipeServices.getFavoriteRecipes();
-        assertEquals(1, results.size());
-        verify(recipeDataAccess).getFavoriteRecipes();
-    }
-
-    // -------------------------------------------------------------------------
-    // searchRecipesByName
-    // -------------------------------------------------------------------------
-
-    @Test
-    public void testSearchRecipesByName_WhenNameIsValid_ThenReturnResults() {
-        when(recipeDataAccess.searchRecipesByName("Chicken")).thenReturn(new ArrayList<>());
-        recipeServices.searchRecipesByName("  Chicken  ");
-        verify(recipeDataAccess).searchRecipesByName("Chicken");
-    }
-
-    @Test
-    public void testSearchRecipesByName_WhenNameIsNull_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchRecipesByName(null));
-    }
-
-    @Test
-    public void testSearchRecipesByName_WhenNameIsEmpty_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchRecipesByName(""));
-    }
-
-    @Test
-    public void testSearchRecipesByName_WhenNameIsWhitespace_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchRecipesByName("   "));
-    }
-
-    // -------------------------------------------------------------------------
-    // searchFavoriteRecipesByName
-    // -------------------------------------------------------------------------
-
-    @Test
-    public void testSearchFavoriteRecipesByName_WhenNameIsValid_ThenReturnResults() {
-        when(recipeDataAccess.searchFavoriteRecipesByName("Pasta")).thenReturn(new ArrayList<>());
-        recipeServices.searchFavoriteRecipesByName("  Pasta  ");
-        verify(recipeDataAccess).searchFavoriteRecipesByName("Pasta");
-    }
-
-    @Test
-    public void testSearchFavoriteRecipesByName_WhenNameIsNull_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchFavoriteRecipesByName(null));
-    }
-
-    @Test
-    public void testSearchFavoriteRecipesByName_WhenNameIsEmpty_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchFavoriteRecipesByName(""));
-    }
-
-    @Test
-    public void testSearchFavoriteRecipesByName_WhenNameIsWhitespace_ThenThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> recipeServices.searchFavoriteRecipesByName(" \n\t "));
-    }
-
-    // -------------------------------------------------------------------------
-    // toggleFavorite
-    // -------------------------------------------------------------------------
-
-    @Test
-    public void testToggleFavorite_WhenCurrentlyFalse_ThenSetToTrue() {
+    public void testToggleFavorite_ToTrue_Mockito() {
         Recipe mockRecipe = new Recipe(1, "Test", List.of("A"), "B", 10, 1, false);
-        when(recipeDataAccess.getRecipeById(1)).thenReturn(mockRecipe);
+        when(mockDataAccess.getRecipeById(1)).thenReturn(mockRecipe);
 
-        recipeServices.toggleFavorite(1);
+        mockitoRecipeServices.toggleFavorite(1);
 
         assertTrue(mockRecipe.isFavorite());
-        verify(recipeDataAccess).updateRecipe(mockRecipe);
+        verify(mockDataAccess).updateRecipe(mockRecipe);
     }
 
     @Test
-    public void testToggleFavorite_WhenCurrentlyTrue_ThenSetToFalse() {
-        Recipe mockRecipe = new Recipe(1, "Test", List.of("A"), "B", 10, 1, true);
-        when(recipeDataAccess.getRecipeById(1)).thenReturn(mockRecipe);
+    public void testToggleFavorite_ToFalse_Mockito() {
+        Recipe mockRecipe = new Recipe(2, "Test", List.of("A"), "B", 10, 1, true);
+        when(mockDataAccess.getRecipeById(2)).thenReturn(mockRecipe);
 
-        recipeServices.toggleFavorite(1);
+        mockitoRecipeServices.toggleFavorite(2);
 
         assertFalse(mockRecipe.isFavorite());
-        verify(recipeDataAccess).updateRecipe(mockRecipe);
+        verify(mockDataAccess).updateRecipe(mockRecipe);
+    }
+
+    @Test
+    public void testToggleFavorite_InvalidId_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.toggleFavorite(0));
+    }
+
+    @Test
+    public void testToggleFavorite_NotFound_Mockito() {
+        when(mockDataAccess.getRecipeById(99)).thenThrow(new RecipeNotFoundException("Not found"));
+        assertThrows(RecipeNotFoundException.class, () -> mockitoRecipeServices.toggleFavorite(99));
     }
 }

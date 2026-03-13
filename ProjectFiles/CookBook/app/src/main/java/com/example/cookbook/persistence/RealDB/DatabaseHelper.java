@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Database Information
@@ -15,7 +16,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Column names
     public static final String COLUMN_ID = "id";
-    public static final String  COLUMN_NAME = "name";
+    public static final String COLUMN_NAME = "name";
     public static final String COLUMN_INGREDIENTS = "ingredients";
     public static final String COLUMN_INSTRUCTIONS = "instructions";
     public static final String COLUMN_COOKING_TIME = "cooking_time";
@@ -35,7 +36,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     ");";
 
     public DatabaseHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this(context, DATABASE_NAME);
+    }
+
+    public DatabaseHelper(Context context, String name) {
+        super(context, name, null, DATABASE_VERSION);
     }
 
     @Override
@@ -94,18 +99,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 15,
                 2,
                 1);
-        }
-
-        private void insertRecipe(SQLiteDatabase db, String name, String ingredients, String instructions, int cookingTime, int servings, int isFavorite) {
-            ContentValues values= new ContentValues();
-
-            values.put(COLUMN_NAME, name);
-            values.put(COLUMN_INGREDIENTS, ingredients);
-            values.put(COLUMN_INSTRUCTIONS, instructions);
-            values.put(COLUMN_COOKING_TIME, cookingTime);
-            values.put(COLUMN_SERVINGS, servings);
-            values.put(COLUMN_IS_FAVORITE, isFavorite);
-
-            db.insert(TABLE_RECIPES, null, values);
-        }
     }
+
+    private void insertRecipe(SQLiteDatabase db, String name, String ingredients, String instructions, int cookingTime, int servings, int isFavorite) {
+        ContentValues values = new ContentValues();
+
+        values.put(COLUMN_NAME, name);
+        values.put(COLUMN_INGREDIENTS, ingredients);
+        values.put(COLUMN_INSTRUCTIONS, instructions);
+        values.put(COLUMN_COOKING_TIME, cookingTime);
+        values.put(COLUMN_SERVINGS, servings);
+        values.put(COLUMN_IS_FAVORITE, isFavorite);
+
+        db.insert(TABLE_RECIPES, null, values);
+    }
+}
