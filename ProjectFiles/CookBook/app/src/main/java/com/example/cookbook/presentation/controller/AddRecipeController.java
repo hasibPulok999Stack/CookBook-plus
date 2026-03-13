@@ -33,8 +33,7 @@ public class AddRecipeController {
                 return null;
             }
 
-            int newId = (int) (System.currentTimeMillis() % Integer.MAX_VALUE);
-            return new Recipe(newId, name, ingredients, instructions, prepTime, servings, false);
+            return new Recipe(0, name, ingredients, instructions, prepTime, servings, false);
 
         } catch (NumberFormatException e) {
             return null;
