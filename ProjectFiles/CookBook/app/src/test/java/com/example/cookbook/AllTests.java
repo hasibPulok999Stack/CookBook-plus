@@ -10,7 +10,6 @@ import com.example.cookbook.integration.RecipeIntegrationTest;
 @Suite.SuiteClasses({
         RecipeServicesTest.class,
         RecipeValidatorTest.class,
-        RecipeSorterTest.class,
         RecipeIntegrationTest.class
 })
 public class AllTests {

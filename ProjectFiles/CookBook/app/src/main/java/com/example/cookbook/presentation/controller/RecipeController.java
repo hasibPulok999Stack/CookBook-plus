@@ -6,7 +6,6 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 
 import com.example.cookbook.business.RecipeServices;
-import com.example.cookbook.business.SortCriteria;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.presentation.view.RecipeDetailActivity;
@@ -30,11 +29,6 @@ public class RecipeController {
 
     public void loadFavoriteRecipes() {
         List<Recipe> recipes = recipeServices.getFavoriteRecipes();
-        viewModel.setRecipes(recipes);
-    }
-
-    public void loadRecipesSorted(SortCriteria criteria) {
-        List<Recipe> recipes = recipeServices.getSortedRecipes(criteria);
         viewModel.setRecipes(recipes);
     }
 
