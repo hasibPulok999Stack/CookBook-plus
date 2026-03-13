@@ -1,10 +1,10 @@
-﻿# CookBook+
+# CookBook+
 
 A virtual cookbook app that helps users store, manage, and discover recipes. CookBook+ enables users to add, view, edit, and delete recipes, with plans for advanced features like ingredient tracking, recipe tagging, and personalized recommendations.
 
 **Course:** COMP 3350 (Software Engineering I)  
 **Term:** Winter 2026  
-**Team:** Yash Nanda, Igor Beznosov, Hasib Pulok, Binal Chhodavadiya
+**Team:** Binal Chhodavadiya, Hasib Pulok, Igor Beznosov, Yash Nanda
 
 ---
 
