@@ -48,10 +48,6 @@ In iteration 2, we also implemented the following new feature:
 - **Edit Recipe** - Modify existing recipes\
     The UI for editing recipes is yet to be implemented and this is getting moved to Iteration 3.
 
-### Known Bugs
-
-- **Delete Recipe** - Deleting a recipe does not remove it from the favorites list.
-
 ### Project Structure
 
 The app is built with Android and follows this architecture pattern:
@@ -113,6 +109,6 @@ ProjectFiles/CookBook/
 
 ### Building the Project
 
-If you are using Android Studio, open the `CookBook` folder as a project and let it sync the Gradle files.
+If you are using Android Studio, open the `./ProjectFiles/CookBook` folder as a project and let it sync the Gradle files.
 
 ---
