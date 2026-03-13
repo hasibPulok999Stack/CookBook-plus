@@ -69,17 +69,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerContainer" />
 
-    <Spinner
-        android:id="@+id/sortSpinner"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/recipe_detail_box"
-        android:padding="8dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchView" />
-
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -87,7 +76,7 @@
         android:layout_marginBottom="16dp"
         android:clipToPadding="false"
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
-        app:layout_constraintTop_toBottomOf="@id/sortSpinner">
+        app:layout_constraintTop_toBottomOf="@id/searchView">
 
         <LinearLayout
             android:id="@+id/recipeListContainer"
@@ -109,7 +98,7 @@
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/sortSpinner" />
+        app:layout_constraintTop_toBottomOf="@id/searchView" />
 
     <LinearLayout
         android:id="@+id/toggleContainer"

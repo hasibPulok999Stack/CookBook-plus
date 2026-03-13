@@ -41,10 +41,6 @@ public class RecipeServices {
         return recipeDataAccess.deleteRecipe(existingRecipe);
     }
 
-    public List<Recipe> getSortedRecipes(SortCriteria criteria) {
-        return RecipeSorter.sort(getAllRecipes(), criteria);
-    }
-
     public List<Recipe> getFavoriteRecipes() {
         return recipeDataAccess.getFavoriteRecipes();
     }
