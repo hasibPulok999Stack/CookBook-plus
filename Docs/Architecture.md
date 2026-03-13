@@ -8,45 +8,56 @@ This is a high-level overview of the system architecture for CookBook+.
 
 This application follows a layered architecture with clear separation of concerns between:
 
+* **Application**
 * **Presentation**
 * **Business**
 * **Models**
 * **Persistence**
 
-Each layer has a single responsibility and communicates only with the layer(s) directly beneath it.\
-(We do not have an Application layer for iteration 1, but we will be adding it in iteration 2.)
+Each layer has a single responsibility and communicates only with the layer(s) directly beneath it.
 
 ### Layer Responsibilities
 
-#### 1. Presentation
+#### 1. Application
+
+* Contains the entry point (`CookBookApplication.java`) and the services (`Services.java` which switches between a stub persistence and a fully fledged database).
+* `CookBookApplication` creates and exposes a single `RecipeServices` instance using `Services.getRecipeDataAccess(...)`.
+* Responsible for wiring dependencies and launching the application.
+* Does not contain business logic.
+
+#### 2. Presentation
 
 * UI layer.
 * Includes:
 
-  * `MainActivity`
-  * `RecipeDetailActivity`
+  * `MainActivity` (main screen with recipe list)
+  * `RecipeDetailActivity` (recipe details and edit)
+  * `AddRecipeActivity` (creates new recipes)
+  * `RecipeController` (coordinates UI + business layer)
+  * `AddRecipeController` (handles user input for adding recipes)
+  * `RecipeViewModel` (holds UI data via LiveData)
 
 * Handling user interaction
-* Delegating work to the Logic layer
+* Delegating work to the Business layer
 * Rendering results
 
-#### 2. Business
+#### 3. Business
 
 * Core business layer.
 * Includes:
 
-  * `Handler`
-  * `Validator`
+  * `RecipeServices` (business use cases)
+  * `RecipeValidator` (input validation)
 
 * Responsible for:
   * Enforcing business rules
   * Coordinating models
-  * Using validators
+  * Running validation before persistence
   * Applying filters
   * Throwing domain-specific exceptions
-  * Communicating with repositories
+  * Communicating with repositories via interfaces
 
-#### 3. Models
+#### 4. Models
 
 * Data layer.
 * Includes:
@@ -54,20 +65,23 @@ Each layer has a single responsibility and communicates only with the layer(s) d
   * `Recipe`
 
 * Responsible for:
-* Representing the data structure of recipes
-* Providing getters and setters for recipe properties
+  * Representing the data structure of recipes (id, name, ingredients, instructions, cook time, servings, favorite)
+  * Providing getters/setters and copy constructors for safe data transfer
 
-#### 4. Persistence
+#### 5. Persistence
 
 * Data access layer.
 * Includes:
 
-  * `RecipeDataAccess`
-  * `StubPersistence`
+  * `RecipeDataAccess` (interface)
+  * `SQLiteRecipePersistence` (real DB implementation)
+  * `StubPersistence` (in-memory implementation for tests)
+  * `DatabaseHelper` (SQLite schema + helper)
 
 * Responsible for:
-* Saving and retrieving recipes from stub database.
-* Providing an interface for data operations.
+  * Saving and retrieving recipes from the data store
+  * Providing a clean interface for business logic to consume
+  * Hiding storage details (SQL, in-memory lists, etc.)
 
 ## Dependency Direction
 
@@ -76,7 +90,7 @@ High-level dependency flow:
 ```cmd
 Presentation
     ↓
-Logic
+Business
     ↓
 Persistence (via interfaces)
 ```
