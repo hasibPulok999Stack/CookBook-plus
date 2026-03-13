@@ -120,7 +120,9 @@ public class RecipeServicesTest {
     @Test
     public void testDeleteRecipe_Success_Stub() {
         int initialSize = recipeServices.getAllRecipes().size();
-        recipeServices.deleteRecipe(1);
+        Recipe deleted = recipeServices.deleteRecipe(1);
+        assertNotNull(deleted);
+        assertEquals(1, deleted.getId());
         assertEquals(initialSize - 1, recipeServices.getAllRecipes().size());
     }
 
@@ -142,7 +144,7 @@ public class RecipeServicesTest {
     public void testGetFavoriteRecipes_Stub() {
         List<Recipe> favorites = recipeServices.getFavoriteRecipes();
         assertNotNull(favorites);
-        // Initial stub has 2 favorites: Chicken Curry (2) and Pancakes (5)
+        // Initial stub has 2 favorites
         assertEquals(2, favorites.size());
     }
 
@@ -186,14 +188,24 @@ public class RecipeServicesTest {
         List<Recipe> mockResults = new ArrayList<>();
         when(mockDataAccess.searchFavoriteRecipesByName("Pasta")).thenReturn(mockResults);
 
-        List<Recipe> result = mockitoRecipeServices.searchFavoriteRecipesByName("Pasta");
+        List<Recipe> result = mockitoRecipeServices.searchFavoriteRecipesByName("  Pasta  ");
         assertNotNull(result);
         verify(mockDataAccess).searchFavoriteRecipesByName("Pasta");
     }
 
     @Test
+    public void testSearchFavoriteRecipesByName_Null_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchFavoriteRecipesByName(null));
+    }
+
+    @Test
     public void testSearchFavoriteRecipesByName_Empty_Mockito() {
-        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchFavoriteRecipesByName(" "));
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchFavoriteRecipesByName(""));
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_Whitespace_Mockito() {
+        assertThrows(IllegalArgumentException.class, () -> mockitoRecipeServices.searchFavoriteRecipesByName("   "));
     }
 
     // -------------------------------------------------------------------------
