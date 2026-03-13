@@ -207,6 +207,32 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         return recipes;
     }
 
+    @Override
+    public List<Recipe> searchFavoriteRecipesByName(String name) {
+        List<Recipe> recipes = new ArrayList<>();
+
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+
+        Cursor cursor = db.query(
+                DatabaseHelper.TABLE_RECIPES,
+                null,
+                DatabaseHelper.COLUMN_NAME + " LIKE ? AND " + DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
+                new String[]{"%" + name + "%", "1"},
+                null,
+                null,
+                null
+        );
+
+        if (cursor.moveToFirst()) {
+            do {
+                recipes.add(cursorToRecipe(cursor));
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        return recipes;
+    }
+
     private ContentValues recipeToContentValues(Recipe recipe) {
         ContentValues  values = new ContentValues();
 
