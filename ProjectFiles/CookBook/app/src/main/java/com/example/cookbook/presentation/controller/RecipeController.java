@@ -58,13 +58,35 @@ public class RecipeController {
         loadRecipeById(id);
     }
 
-    public void searchRecipesByName(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            loadAllRecipes();
+    /**
+     * Unified search method to maintain MVC.
+     * The controller decides which service method to call based on context.
+     */
+    public void search(String query, boolean favoritesOnly) {
+        if (query == null || query.trim().isEmpty()) {
+            if (favoritesOnly) {
+                loadFavoriteRecipes();
+            } else {
+                loadAllRecipes();
+            }
         } else {
-            List<Recipe> results = recipeServices.searchRecipesByName(name.trim());
+            String searchTerm = query.trim();
+            List<Recipe> results;
+            if (favoritesOnly) {
+                results = recipeServices.searchFavoriteRecipesByName(searchTerm);
+            } else {
+                results = recipeServices.searchRecipesByName(searchTerm);
+            }
             viewModel.setRecipes(results);
         }
+    }
+
+    public void searchRecipesByName(String name) {
+        search(name, false);
+    }
+
+    public void searchFavoriteRecipesByName(String name) {
+        search(name, true);
     }
 
     public void openRecipeDetail(Context context, int recipeId) {

@@ -88,17 +88,13 @@ public class MainActivity extends AppCompatActivity {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                controller.searchRecipesByName(query);
+                controller.search(query, isShowingFavorites);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (newText.trim().isEmpty()) {
-                    refreshCurrentList();
-                } else {
-                    controller.searchRecipesByName(newText);
-                }
+                controller.search(newText, isShowingFavorites);
                 return true;
             }
         });
@@ -152,7 +148,7 @@ public class MainActivity extends AppCompatActivity {
         
         if (recipes == null || recipes.isEmpty()) {
             if (isShowingFavorites) {
-                emptyMessage.setText("No favorite recipes!");
+                emptyMessage.setText("No favorite recipes");
                 emptyMessage.setVisibility(View.VISIBLE);
             } else {
                 emptyMessage.setText("No recipes found.");
