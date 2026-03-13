@@ -1,4 +1,5 @@
 # Branching Strategy
+
 ## Overview
 
 * Our project uses a DevTask based branching workflow to ensure every code change is tracked and linked to a specific task.

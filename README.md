@@ -20,20 +20,30 @@ For more detailed information about the project, please refer to:
 
 ---
 
-## Iteration 1 Status
+## Iteration 2 Status
 
 ### Completed Features
 
-In Iteration 1, we successfully implemented the core functionality of CookBook+:
+#### Iteration 1 moved Features implemented
+
+In Iteration 2, we successfully implemented the UI aspects of these features in CookBook+ left over from Iteration 1:
 
 - **Add Recipe** - Create and save recipes with basic details (name, ingredients, instructions)\
     This has been coded but not yet added to the UI, so it is not yet accessible to users.
-- **View Recipe** - Display the full details of saved recipes\
-    Fully implemented and accessible through the UI, allowing users to view their recipe collection.
 - **Edit Recipe** - Modify existing recipe information\
     This has been coded but not yet added to the UI, so it is not yet accessible to users.
 - **Delete Recipe** - Remove recipes from the collection\
     This has been coded but not yet added to the UI, so it is not yet accessible to users.
+
+#### New Iteration 2 Features
+
+In iteration 2, we also implemented the following new feature:
+
+- **Search Recipe by Name** - Users can search for recipes using their names\
+    This feature is fully implemented and accessible in the UI.
+
+- **Favorite Recipes** - Users can mark recipes as favorites for easy access\
+    This feature is fully implemented and accessible in the UI.
 
 ### Project Structure
 
@@ -47,6 +57,7 @@ ProjectFiles/CookBook/
 │   │   │   ├── java/com/example/cookbook/
 │   │   │   │   ├── application/     - Application logic
 │   │   │   │   ├── business/        - Business logic (Handler, Validator)
+│   │   │   │   ├── exceptions/      - Custom exceptions
 │   │   │   │   ├── models/          - Data models (Recipe)
 │   │   │   │   ├── persistence/     - Data access layer
 │   │   │   │   └── presentation/    - UI Activities
@@ -71,16 +82,16 @@ ProjectFiles/CookBook/
 
 ---
 
-## Iteration 2 Plans
+## Iteration 3 Plans
 
 ### Planned Features
 
-- **Add Recipe** - Finish the UI implementation
-- **Edit Recipe** - Finish the UI implementation
-- **Delete Recipe** - Finish the UI implementation
-- **Search Recipe by Name** - Allow users to search recipes by name
+- **Sort Recipes** - Implement sorting recipes by name, date added, cooking time, etc.
 - **User Accounts** - Create accounts and manage personal recipe collections
 - **Recipe Tags** - Organize recipes with categories (vegan, chicken, lunch, etc.)
+- **Track User Ingredients** - Maintain a list of ingredients users have on hand
+- **Filter Recipes by Tags** - Allow users to filter recipes based on tags
+- **Search Recipe by Available Ingredients** - Let users find recipes they can make with their current ingredients
 
 ---
 
