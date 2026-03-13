@@ -507,4 +507,87 @@ public class RecipeServicesTest {
         assertTrue(results.stream().anyMatch(recipe -> recipe.getId() == applePie.getId()));
     }
 
+    // -------------------------------------------------------------------------
+    // searchFavoriteRecipesByName
+    // -------------------------------------------------------------------------
+
+    @Test
+    public void testSearchFavoriteRecipesByName_Valid_MatchesFavoriteOnly() {
+        // Create one favorite and one non-favorite with similar names
+        Recipe fav = recipeServices.createRecipe(
+                new Recipe(0, "Chocolate Cake", List.of("Cocoa"), "Bake", 45, 8, true));
+        Recipe nonFav = recipeServices.createRecipe(
+                new Recipe(0, "Chocolate Pie", List.of("Cocoa"), "Bake", 30, 6, false));
+
+        List<Recipe> results = recipeServices.searchFavoriteRecipesByName("Chocolate");
+
+        // Should find the cake (favorite), but NOT the pie (non-favorite)
+        assertTrue(results.stream().anyMatch(r -> r.getId() == fav.getId()));
+        assertFalse(results.stream().anyMatch(r -> r.getId() == nonFav.getId()));
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_PartialMatch() {
+        Recipe fav = recipeServices.createRecipe(
+                new Recipe(0, "Strawberry Shortcake", List.of("Berry"), "Mix", 20, 4, true));
+
+        List<Recipe> results = recipeServices.searchFavoriteRecipesByName("berry");
+
+        assertEquals(1, results.size());
+        assertEquals(fav.getId(), results.get(0).getId());
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_CaseInsensitive() {
+        Recipe fav = recipeServices.createRecipe(
+                new Recipe(0, "LEMON BAR", List.of("Lemon"), "Zest", 15, 12, true));
+
+        List<Recipe> results = recipeServices.searchFavoriteRecipesByName("lemon");
+
+        assertFalse(results.isEmpty());
+        assertEquals(fav.getName(), results.get(0).getName());
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_NoMatches_ReturnsEmpty() {
+        recipeServices.createRecipe(
+                new Recipe(0, "Zucchini Bread", List.of("Veg"), "Bake", 60, 1, true));
+
+        List<Recipe> results = recipeServices.searchFavoriteRecipesByName("Beef");
+
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_NullName_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchFavoriteRecipesByName(null);
+        });
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_EmptyName_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchFavoriteRecipesByName("");
+        });
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_WhitespaceName_ThrowsException() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            recipeServices.searchFavoriteRecipesByName("   ");
+        });
+    }
+
+    @Test
+    public void testSearchFavoriteRecipesByName_TrimInput() {
+        Recipe fav = recipeServices.createRecipe(
+                new Recipe(0, "Carrot Cake", List.of("Carrot"), "Bake", 40, 8, true));
+
+        List<Recipe> results = recipeServices.searchFavoriteRecipesByName("  Carrot  ");
+
+        assertEquals(1, results.size());
+        assertEquals(fav.getId(), results.get(0).getId());
+    }
 }
