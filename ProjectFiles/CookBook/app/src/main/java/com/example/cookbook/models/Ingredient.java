@@ -1,13 +1,15 @@
 package com.example.cookbook.models;
 
+import androidx.annotation.NonNull;
+
 /**
  * Represents a single ingredient in a recipe.
  */
 public class Ingredient {
 
-    private String name;
-    private double quantity;
-    private Unit unit;
+    private final String name;
+    private final double quantity;
+    private final Unit unit;
 
     public Ingredient(String name, double quantity, Unit unit) {
         this.name = name;
@@ -33,6 +35,7 @@ public class Ingredient {
         return unit;
     }
 
+    @NonNull
     @Override
     public String toString() {
         return quantity + " " + unit.format(quantity) + " " + name;

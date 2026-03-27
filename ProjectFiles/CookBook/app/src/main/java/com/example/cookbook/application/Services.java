@@ -1,34 +1,35 @@
 package com.example.cookbook.application;
 
 import android.content.Context;
+import com.example.cookbook.business.RecipeManager;
 import com.example.cookbook.persistence.RealDB.DatabaseHelper;
 import com.example.cookbook.persistence.RealDB.SQLiteRecipePersistence;
-import com.example.cookbook.persistence.StubDatabase.StubPersistence;
+import com.example.cookbook.persistence.RealDB.SQLiteRecipeTagPersistence;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
+import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
 public class Services {
-    private static DatabaseHelper dbHelper;
-    private static SQLiteRecipePersistence sqlitePersistence;
+    private static RecipeManager recipeManager = null;
+
     private Services() {
         // Factory class
     }
 
     /**
-     * Switching between Stub and SQLite persistence is one line
-     * @param context The Android Context used to initialize the SQLite database helper.
-     * @return a RecipeDataAccess implementation
+     * Wires the application stack. This is the COMPOSITION ROOT.
+     * Switch between Stub and SQLite here by changing the implementation classes.
      */
-    public static RecipeDataAccess getRecipeDataAccess(Context context) {
+    public static synchronized RecipeManager getRecipeManager(Context context) {
+        if (recipeManager == null) {
+            // 1. Composition: Build the Persistence Layer
+            DatabaseHelper dbHelper = new DatabaseHelper(context.getApplicationContext());
+            RecipeDataAccess recipeDB = new SQLiteRecipePersistence(dbHelper);
+            RecipeTagDataAccess tagDB = new SQLiteRecipeTagPersistence(dbHelper);
 
-        // For SQLite persistence
-        if (dbHelper == null) {
-            dbHelper = new DatabaseHelper(context);
+            // 2. Injection: Wire the Persistence into the Business Facade
+            // The Manager will then internally wire the Services and Use Cases.
+            recipeManager = new RecipeManager(recipeDB, tagDB);
         }
-        if (sqlitePersistence == null) {
-            sqlitePersistence = new SQLiteRecipePersistence(dbHelper);
-        }
-        return sqlitePersistence;
-        // To switch to Stub persistence (for testing locally)
-        // return new StubPersistence();
+        return recipeManager;
     }
 }

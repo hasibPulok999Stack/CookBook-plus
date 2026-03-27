@@ -1,18 +1,22 @@
-package com.example.cookbook.application;
+//package com.example.cookbook.application;
 
 import android.app.Application;
+import com.example.cookbook.business.RecipeManager;
 
 public class CookBookApplication extends Application {
-
-    private static RecipeServices recipeServices;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        recipeServices = new RecipeServices(Services.getRecipeDataAccess(this));
+        // Trigger the initial wiring
+        Services.getRecipeManager(this);
     }
 
-    public static RecipeServices getRecipeServices() {
-        return recipeServices;
+    /**
+     * The UI calls this to get the one-and-only entry point to business logic.
+     */
+    public static RecipeManager getRecipeManager() {
+        // We don't need to pass 'this' here because the static instance is already wired
+        return Services.getRecipeManager(null);
     }
 }

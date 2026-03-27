@@ -24,7 +24,7 @@ public interface RecipeDataAccess {
     Recipe updateRecipe(Recipe recipe);
 
     // Retrieves a recipe by its unique identifier. Throws RecipeNotFoundException
-    // if
+    // if the recipe is not found.
     Recipe getRecipeById(int id);
 
     // Retrieves all recipes that are marked as favorites from the data source.

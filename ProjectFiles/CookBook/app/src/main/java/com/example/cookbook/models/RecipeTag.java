@@ -22,10 +22,9 @@ public class RecipeTag {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof RecipeTag)) {
+        if (!(o instanceof RecipeTag that)) {
             return false;
         }
-        RecipeTag that = (RecipeTag) o;
         return this.tagId == that.tagId;
     }
 
@@ -34,4 +33,3 @@ public class RecipeTag {
         return Integer.hashCode(tagId);
     }
 }
-
