@@ -1,4 +1,4 @@
-//package com.example.cookbook.application;
+package com.example.cookbook.application;
 
 import android.app.Application;
 import com.example.cookbook.business.RecipeManager;
