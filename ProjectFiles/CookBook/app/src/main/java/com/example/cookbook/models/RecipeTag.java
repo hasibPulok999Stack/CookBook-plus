@@ -2,19 +2,19 @@ package com.example.cookbook.models;
 
 public class RecipeTag {
     private final int tagId;
-    private final String name;
+    private final String tagName;
 
-    public RecipeTag(int tagId, String name){
+    public RecipeTag(int tagId, String tagName){
         this.tagId = tagId;
-        this.name = name;
+        this.tagName = tagName;
     }
 
-    public int getId() {
+    public int getTagId() {
         return this.tagId;
     }
 
-    public String getName() {
-        return this.name;
+    public String getTagName() {
+        return this.tagName;
     }
 
     @Override

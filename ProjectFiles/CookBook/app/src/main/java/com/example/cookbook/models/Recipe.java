@@ -45,7 +45,7 @@ public class Recipe {
         this.servings = other.servings;
         this.recipeTags = new ArrayList<>();
         for (RecipeTag tag : other.recipeTags) {
-            this.recipeTags.add(new RecipeTag(tag.getId(), tag.getName()));
+            this.recipeTags.add(new RecipeTag(tag.getTagId(), tag.getTagName()));
         }
         this.isFavorite = other.isFavorite;
     }
@@ -65,7 +65,7 @@ public class Recipe {
         this.servings = other.servings;
         this.recipeTags = new ArrayList<>();
         for (RecipeTag tag : other.recipeTags) {
-            this.recipeTags.add(new RecipeTag(tag.getId(), tag.getName()));
+            this.recipeTags.add(new RecipeTag(tag.getTagId(), tag.getTagName()));
         }
         this.isFavorite = newFavoriteStatus;
     }
@@ -87,7 +87,7 @@ public class Recipe {
     }
 
     public List<Ingredient> getIngredients() {
-        List<Ingredient> copy = new ArrayList();
+        List<Ingredient> copy = new ArrayList<>();
         for(Ingredient ing : ingredients){
             copy.add(new Ingredient(ing));
         }
