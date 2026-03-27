@@ -18,6 +18,8 @@ public class RecipeManager {
     private final RecipeServices recipeServices;
     private final RecipeTagServices tagServices;
     private final FavoriteServices favoriteServices;
+    private final SearchServices searchServices;
+    private final FilterServices filterServices;
 
     // Orchestrated Use Cases
     private final GetFilteredRecipesUseCase filteredRecipesUseCase;
@@ -28,14 +30,18 @@ public class RecipeManager {
      * and constructs the entire internal business logic tree.
      */
     public RecipeManager(RecipeDataAccess recipeDB, RecipeTagDataAccess tagDB) {
-        // 1. Wire the Services to the Data Access Layer
+        // 1. Initialize all Services
         this.recipeServices = new RecipeServices(recipeDB);
-        this.tagServices    = new RecipeTagServices(tagDB);
+        this.tagServices = new RecipeTagServices(tagDB);
         this.favoriteServices = new FavoriteServices(recipeDB);
+
+        // Initialize the missing ones
+        this.searchServices = new SearchServices(recipeDB);
+        this.filterServices = new FilterServices(recipeDB, tagDB);
 
         // 2. Wire the Use Cases by passing the services they need
         // This shows "High-Level Orchestration" between concepts.
-        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(recipeServices, tagServices);
+        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
         this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
     }
 

@@ -24,7 +24,7 @@ public class CreateRecipeWithTagsUseCase {
     }
 
     /**
-     * Orchestrates the multi-step process of preparing a recipe for the database.
+     * Orchestrates the multistep process of preparing a recipe for the database.
      */
     public Recipe execute(Recipe draftRecipe, List<String> tagNames) {
         List<RecipeTag> resolvedTags = new ArrayList<>();

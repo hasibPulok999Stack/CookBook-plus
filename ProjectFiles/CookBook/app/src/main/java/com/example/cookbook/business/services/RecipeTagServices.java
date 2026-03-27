@@ -40,6 +40,24 @@ public class RecipeTagServices {
     }
 
     /**
+     * Finds a tag by its name.
+     * Delegates to the persistence layer for an efficient DB lookup.
+     *
+     * @param name The name to search for.
+     * @return The found RecipeTag.
+     * @throws RecipeTagNotFoundException if no tag with that name exists.
+     */
+    public RecipeTag getTagByName(String name) {
+        // Basic business validation before hitting the DB
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(BusinessExceptionStrings.TAG_NAME_INVALID_FORMAT);
+        }
+
+        // Delegate to the SQLite persistence implementation you just shared
+        return recipeTagDataAccess.getTagByName(name);
+    }
+
+    /**
      * Creates a new tag.
      * Validates:
      * - name is not blank, not too long, contains at least one letter

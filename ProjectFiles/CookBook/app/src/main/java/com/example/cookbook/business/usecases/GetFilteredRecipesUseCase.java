@@ -15,7 +15,7 @@ public class GetFilteredRecipesUseCase {
 
     private final SearchServices searchServices;
     private final FilterServices filterServices;
-    private final FavoriteServices favoriteServices; // Added
+    private final FavoriteServices favoriteServices;
 
     public GetFilteredRecipesUseCase(SearchServices searchServices,
                                      FilterServices filterServices,
@@ -28,23 +28,26 @@ public class GetFilteredRecipesUseCase {
     public List<Recipe> execute(String query, List<Integer> tagIds, boolean favoritesOnly) {
         List<Recipe> resultPool;
 
-        // 1. High-Level Orchestration: Decide the starting data source
         if (favoritesOnly) {
-            // Use FavoriteServices to get only the favorites
+            // Use the specialized service!
             resultPool = favoriteServices.getFavoriteRecipes();
         } else if (tagIds != null && !tagIds.isEmpty()) {
-            // Use FilterServices to get recipes by tags
+            // Use the specialized service!
             resultPool = filterServices.getRecipesByTagIds(tagIds);
         } else {
-            // Use SearchServices with empty string to get everything
             resultPool = searchServices.searchRecipesByName("");
         }
 
-        // 2. Business Rule: Refine the chosen pool by the search query
-        String normalizedQuery = query.trim().toLowerCase();
-
         return resultPool.stream()
-                .filter(recipe -> recipe.getName().toLowerCase().contains(normalizedQuery))
+                .filter(recipe -> {
+                    boolean matchesTags = (tagIds == null || tagIds.isEmpty()) ||
+                            recipe.getRecipeTags().stream().anyMatch(t -> tagIds.contains(t.getTagId()));
+
+                    boolean matchesQuery = (query == null || query.isBlank()) ||
+                            recipe.getName().toLowerCase().contains(query.trim().toLowerCase());
+
+                    return matchesTags && matchesQuery;
+                })
                 .collect(Collectors.toList());
     }
 }
