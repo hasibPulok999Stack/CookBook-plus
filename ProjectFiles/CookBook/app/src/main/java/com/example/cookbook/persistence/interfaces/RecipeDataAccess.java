@@ -1,6 +1,7 @@
 package com.example.cookbook.persistence.interfaces;
 
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.RecipeTag;
 import java.util.List;
 
 /**
@@ -34,4 +35,7 @@ public interface RecipeDataAccess {
 
     // Retrieves favorite recipes whose names match or contain the given search term
     List<Recipe> searchFavoriteRecipesByName(String name);
+
+    // Retrieves recipes that have at least one of the specified tags.
+    List<Recipe> getRecipesByTags(List<RecipeTag> tags);
 }
