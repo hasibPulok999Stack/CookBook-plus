@@ -4,19 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.cookbook.exceptions.RecipeNotFoundException;
+import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.models.Unit;
 import com.example.cookbook.persistence.constants.PersistenceExceptionStrings;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
+import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
-public class StubPersistence implements RecipeDataAccess {
+public class StubRecipePersistence implements RecipeDataAccess {
 
     private final List<Recipe> recipes;
     private int nextId;
 
-    public StubPersistence() {
+    public StubRecipePersistence(RecipeTagDataAccess tagDataAccess) {
         this.recipes = new ArrayList<>();
         this.nextId = 1;
-        this.initializeRecipes();
+        this.initializeRecipes(tagDataAccess);
     }
 
     @Override
@@ -46,6 +50,7 @@ public class StubPersistence implements RecipeDataAccess {
                     recipe.getInstructions(),
                     recipe.getCookingTime(),
                     recipe.getServings(),
+                    recipe.getRecipeTags(),
                     recipe.isFavorite());
         } else {
             recipeToStore = new Recipe(recipe);
@@ -124,7 +129,7 @@ public class StubPersistence implements RecipeDataAccess {
 
         for (Recipe recipe : recipes) {
             if (recipe.getName().toLowerCase().contains(searchTerm)) {
-                results.add(recipe);
+                results.add(new Recipe(recipe));
             }
         }
 
@@ -139,53 +144,115 @@ public class StubPersistence implements RecipeDataAccess {
 
         for (Recipe recipe : recipes) {
             if (recipe.isFavorite() && recipe.getName().toLowerCase().contains(searchTerm)) {
-                results.add(recipe);
+                results.add(new Recipe(recipe));
             }
         }
 
         return results;
     }
 
-    private void initializeRecipes() {
+    @Override
+    public List<Recipe> getRecipesByTags(List<RecipeTag> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return getAllRecipes();
+        }
+
+        List<Recipe> results = new ArrayList<>();
+        for (Recipe recipe : recipes) {
+            if (recipe.getRecipeTags().containsAll(tags)) {
+                results.add(new Recipe(recipe));
+            }
+        }
+        return results;
+    }
+
+    private void initializeRecipes(RecipeTagDataAccess tagDataAccess) {
+        // Tags
+        RecipeTag dinner = tagDataAccess.getTagByName("Dinner");
+        RecipeTag quickMeal = tagDataAccess.getTagByName("Quick Meal");
+        RecipeTag vegetarian = tagDataAccess.getTagByName("Vegetarian");
+        RecipeTag breakfast = tagDataAccess.getTagByName("Breakfast");
+        RecipeTag soup = tagDataAccess.getTagByName("Soup");
+
         addRecipe(new Recipe(
                 0,
                 "Spaghetti Bolognese",
-                List.of("400g Spaghetti", "500g Ground Beef", "700ml Tomato Sauce", "1 Onion"),
+                List.of(
+                        new Ingredient("Spaghetti", 400, Unit.GRAM),
+                        new Ingredient("Ground Beef", 500, Unit.GRAM),
+                        new Ingredient("Tomato Sauce", 700, Unit.MILLILITER),
+                        new Ingredient("Onion", 1, Unit.PIECE)
+                ),
                 "Boil salted water and cook spaghetti until al dente. In a separate pan, saute onion in oil, add beef and cook until browned. Pour tomato sauce, season, and simmer for 10-12 minutes. Drain pasta, mix with sauce, and rest for 1 minute before serving.",
                 30,
                 4,
+                List.of(dinner),
                 false));
         addRecipe(new Recipe(
                 0,
                 "Chicken Curry",
-                List.of("500g Chicken", "2 tbsp Curry Powder", "400ml Coconut Milk"),
-                "Heat oil in a deep pan, cook chicken pieces until lightly golden, then add curry powder and stir for 30 seconds. Add coconut milk with a splash of water and simmer on low heat for 15-20 minutes. Stir occasionally until the sauce thickens and coats the chicken evenly.",
-                40,
-                4,
+                List.of(
+                        new Ingredient("Chicken",      500, Unit.GRAM),
+                        new Ingredient("Curry Powder",   2, Unit.TABLESPOON),
+                        new Ingredient("Coconut Milk", 400, Unit.MILLILITER)
+                ),
+                "Heat oil in a deep pan, cook chicken pieces until lightly golden, then add " +
+                        "curry powder and stir for 30 seconds. Add coconut milk with a splash of water " +
+                        "and simmer on low heat for 15-20 minutes. Stir occasionally until the sauce " +
+                        "thickens and coats the chicken evenly.",
+                40, 4,
+                List.of(dinner),
                 true));
+
+
         addRecipe(new Recipe(
                 0,
                 "Vegetable Fried Rice",
-                List.of("3 cups Cooked Rice", "1 cup Mixed Vegetables", "2 Eggs", "2 tbsp Soy Sauce"),
-                "Heat a wok with oil, scramble eggs, and set them aside. Stir-fry vegetables for 3-4 minutes over high heat, then add rice and break up clumps. Return eggs to the wok, add soy sauce, toss well, and cook for 2 more minutes so flavors blend.",
-                20,
-                3,
+                List.of(
+                        new Ingredient("Cooked Rice",      3, Unit.CUP),
+                        new Ingredient("Mixed Vegetables", 1, Unit.CUP),
+                        new Ingredient("Eggs",             2, Unit.PIECE),
+                        new Ingredient("Soy Sauce",        2, Unit.TABLESPOON)
+                ),
+                "Heat a wok with oil, scramble eggs, and set them aside. Stir-fry vegetables " +
+                        "for 3-4 minutes over high heat, then add rice and break up clumps. Return eggs " +
+                        "to the wok, add soy sauce, toss well, and cook for 2 more minutes so flavors blend.",
+                20, 3,
+                List.of(quickMeal, vegetarian),
                 false));
+
         addRecipe(new Recipe(
                 0,
                 "Creamy Tomato Soup",
-                List.of("6 Tomatoes", "1 Onion", "2 Garlic Cloves", "1/2 cup Cream"),
-                "Roast tomatoes, onion, and garlic until soft and slightly charred. Blend until smooth, transfer to a pot, and simmer for 8-10 minutes with salt and pepper. Stir in cream at the end on low heat and cook for 1 minute without boiling.",
-                25,
-                4,
+                List.of(
+                        new Ingredient("Tomatoes",      6,   Unit.PIECE),
+                        new Ingredient("Onion",         1,   Unit.PIECE),
+                        new Ingredient("Garlic Cloves", 2,   Unit.CLOVE),
+                        new Ingredient("Cream",         0.5, Unit.CUP)
+                ),
+                "Roast tomatoes, onion, and garlic until soft and slightly charred. Blend until " +
+                        "smooth, transfer to a pot, and simmer for 8-10 minutes with salt and pepper. " +
+                        "Stir in cream at the end on low heat and cook for 1 minute without boiling.",
+                25, 4,
+                List.of(soup, vegetarian),
                 false));
+
+
         addRecipe(new Recipe(
                 0,
                 "Pancakes",
-                List.of("1 cup Flour", "1 Egg", "1 cup Milk", "1 tbsp Sugar", "1 tsp Baking Powder"),
-                "Whisk dry ingredients in one bowl and wet ingredients in another, then combine until just mixed. Heat a non-stick pan and lightly grease it. Pour small batter rounds, cook until bubbles form, flip, and cook the second side until golden.",
-                15,
-                2,
+                List.of(
+                        new Ingredient("Flour",         1, Unit.CUP),
+                        new Ingredient("Egg",           1, Unit.PIECE),
+                        new Ingredient("Milk",          1, Unit.CUP),
+                        new Ingredient("Sugar",         1, Unit.TABLESPOON),
+                        new Ingredient("Baking Powder", 1, Unit.TEASPOON)
+                ),
+                "Whisk dry ingredients in one bowl and wet ingredients in another, then combine " +
+                        "until just mixed. Heat a non-stick pan and lightly grease it. Pour small batter " +
+                        "rounds, cook until bubbles form, flip, and cook the second side until golden.",
+                15, 2,
+                List.of(breakfast, quickMeal),
                 true));
     }
 
