@@ -5,6 +5,7 @@ import com.example.cookbook.business.services.RecipeTagServices;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.exceptions.RecipeNotFoundException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,10 @@ public class UpdateRecipeWithTagsUseCase {
                           List<Integer> tagIds) {
 
         Recipe existingRecipe = recipeServices.getRecipeById(recipeId);
+        if (existingRecipe == null) {
+            throw new RecipeNotFoundException("Recipe not found with ID: " + recipeId);
+        }
+
         boolean currentFavoriteStatus = existingRecipe.isFavorite();
 
         // 1. Resolve the new tags from the IDs provided by the UI

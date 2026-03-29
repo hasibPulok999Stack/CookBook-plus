@@ -13,19 +13,21 @@ import java.util.List;
 
 public class RecipeViewModel extends ViewModel {
 
-    private final MutableLiveData<List<Recipe>> recipes = new MutableLiveData<>();
+    private final MutableLiveData<List<Recipe>> recipes = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Recipe> selectedRecipe = new MutableLiveData<>();
-    private final List<RawIngredientData> currentIngredients = new ArrayList<>();
-    // LiveData Getters
-    public LiveData<List<Recipe>> getRecipes() {
-        return recipes;
-    }
 
-    public LiveData<Recipe> getSelectedRecipe() {
-        return selectedRecipe;
-    }
+    // CHANGED: Use LiveData for the draft ingredients so the UI can observe additions/removals
+    private final MutableLiveData<List<RawIngredientData>> currentIngredients = new MutableLiveData<>(new ArrayList<>());
 
-    // Setters for Controller to update
+    // --- Getters ---
+    public LiveData<List<Recipe>> getRecipes() { return recipes; }
+    public LiveData<Recipe> getSelectedRecipe() { return selectedRecipe; }
+
+    // UI observers will watch this to update the ingredient list in real-time
+    public LiveData<List<RawIngredientData>> getIngredients() { return currentIngredients; }
+
+    // --- Setters / Actions ---
+
     public void setRecipes(List<Recipe> list) {
         recipes.setValue(list);
     }
@@ -34,13 +36,27 @@ public class RecipeViewModel extends ViewModel {
         selectedRecipe.setValue(recipe);
     }
 
-    // NEW: Getter for the draft ingredients list
-    public List<RawIngredientData> getIngredients() {
-        return currentIngredients;
+    // NEW: Proper way to add an ingredient and notify the UI
+    public void addIngredient(RawIngredientData data) {
+        List<RawIngredientData> current = currentIngredients.getValue();
+        if (current != null) {
+            // Create a new list copy to ensure LiveData triggers the observer
+            List<RawIngredientData> updated = new ArrayList<>(current);
+            updated.add(data);
+            currentIngredients.setValue(updated);
+        }
+    }
+
+    public void removeIngredient(int position) {
+        List<RawIngredientData> current = currentIngredients.getValue();
+        if (current != null && position < current.size()) {
+            List<RawIngredientData> updated = new ArrayList<>(current);
+            updated.remove(position);
+            currentIngredients.setValue(updated);
+        }
     }
 
     public void clearDraft() {
-        currentIngredients.clear();
+        currentIngredients.setValue(new ArrayList<>());
     }
-
 }

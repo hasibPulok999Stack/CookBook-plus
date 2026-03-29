@@ -2,6 +2,8 @@ package com.example.cookbook.presentation.controller;
 
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.presentation.model.RecipeViewModel;
+import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.presentation.InputValidation.RecipeInputValidator;
 import com.example.cookbook.exceptions.InvalidInputException;
@@ -9,6 +11,7 @@ import com.example.cookbook.business.RecipeManager;
 
 
 import java.util.List;
+import java.util.Locale;
 
 public class AddOrEditRecipeController {
     private final RecipeManager manager;
@@ -20,6 +23,36 @@ public class AddOrEditRecipeController {
         this.viewModel = viewModel;
     }
 
+    /**
+     * Called when the Activity starts with an ID.
+     * It fetches the recipe and populates the ViewModel so the UI autofill.
+     */
+    public void loadRecipeForEditing(int recipeId) {
+        this.currentRecipeId = recipeId;
+
+        // 1. Fetch the domain object
+        Recipe recipe = manager.getRecipeById(recipeId);
+
+        if (recipe != null) {
+            // 2. Clear the "Draft" ingredients in the ViewModel
+            viewModel.clearDraft();
+
+            // 3. Map Domain Ingredients -> RawIngredientData (DTOs)
+            // This allows the UI's RecyclerView to display existing ingredients
+            for (Ingredient ing : recipe.getIngredients()) {
+                double qty = ing.getQuantity();
+                String qtyStr = (qty == (long) qty) ? String.format(Locale.US, "%d", (long) qty) : String.valueOf(qty);
+                viewModel.addIngredient(new RawIngredientData(
+                        ing.getName(),
+                        qtyStr,
+                        ing.getUnit()
+                ));
+            }
+
+            // 4. Update the selected recipe so the Activity's observer can fill the EditTexts
+            viewModel.setSelectedRecipe(recipe);
+        }
+    }
 
     /**
      * The Master "Save" method.

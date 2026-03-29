@@ -141,6 +141,14 @@
             app:tint="#FFFFFF" />
 
         <ImageButton
+            android:id="@+id/btn_edit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_edit"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Edit Recipe" />
+
+        <ImageButton
             android:id="@+id/btn_delete"
             android:layout_width="70dp"
             android:layout_height="70dp"

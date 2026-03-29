@@ -69,29 +69,41 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         setupRecyclerView();
         setupTagSelection();
 
+        viewModel.getSelectedRecipe().observe(this, recipe -> {
+                    if (recipe != null) {
+                        etName.setText(recipe.getName());
+                        etPrepTime.setText(String.valueOf(recipe.getCookingTime()));
+                        etServings.setText(String.valueOf(recipe.getServings()));
+                        etInstructions.setText(recipe.getInstructions());
+
+                        // Note: Ingredients are handled by the observer inside setupRecyclerView()
+                    }
+        });
+
         // 3. Click Listeners
         btnBack.setOnClickListener(v -> finish());
 
         btnAddIngredient.setOnClickListener(v -> {
+            String name = etIngredientName.getText().toString().trim();
+            String qty = etIngredientQty.getText().toString().trim();
             String selectedText = unitSpinner.getSelectedItem().toString();
-            Unit selectedUnit = null;
 
-            // Find the Enum constant that matches the display name
+            Unit selectedUnit = null;
             for (Unit u : Unit.values()) {
-                if (u.toString().equals(selectedText)) {
+                if (u.name().equals(selectedText)) { // Tip: Use u.name() to match your spinner setup
                     selectedUnit = u;
                     break;
                 }
             }
 
             if (selectedUnit != null) {
-                RawIngredientData newItem = new RawIngredientData(
-                        etIngredientName.getText().toString().trim(),
-                        etIngredientQty.getText().toString().trim(),
-                        selectedUnit
-                );
-                viewModel.getIngredients().add(newItem);
-                ingredientAdapter.notifyItemInserted(viewModel.getIngredients().size() - 1);
+                RawIngredientData newItem = new RawIngredientData(name, qty, selectedUnit);
+
+                // BEST DESIGN: Tell the ViewModel to add it.
+                // The ViewModel will notify the observer, which updates the adapter.
+                viewModel.addIngredient(newItem);
+
+                // Clear UI
                 etIngredientName.setText("");
                 etIngredientQty.setText("");
                 unitSpinner.setSelection(0);
@@ -104,7 +116,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> {
             String errorMessage = controller.handleSave(
                     etName.getText().toString().trim(),
-                    viewModel.getIngredients(),
+                    viewModel.getIngredients().getValue(),
                     etInstructions.getText().toString().trim(),
                     etPrepTime.getText().toString().trim(),
                     etServings.getText().toString().trim(),
@@ -118,15 +130,32 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
                 Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
             }
         });
+
+        int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
+        if (recipeId != -1) {
+            // Controller will fetch the recipe and populate the ViewModel
+            controller.loadRecipeForEditing(recipeId);
+
+            // You might want to update the Button text to "Update Recipe"
+            btnSave.setText(R.string.update_recipe);
+        }
     }
 
     private void setupRecyclerView() {
         RecyclerView rv = findViewById(R.id.rv_ingredients_preview);
         rv.setLayoutManager(new LinearLayoutManager(this));
 
-        // Composition: We pass the list from the ViewModel to the Adapter
-        ingredientAdapter = new IngredientPreviewAdapter(viewModel.getIngredients());
-        rv.setAdapter(ingredientAdapter);
+        // Initialize the adapter with an empty list first
+        ingredientAdapter = new IngredientPreviewAdapter(new ArrayList<>(), position -> {
+            // 1. Activity catches the click from the Adapter
+            // 2. Activity tells the ViewModel to handle the data change
+            viewModel.removeIngredient(position);
+        });
+
+        // OBSERVE: Whenever the ViewModel list changes, the UI reacts
+        viewModel.getIngredients().observe(this, newList -> {
+            ingredientAdapter.updateData(newList);
+        });
     }
 
     private void setupUnitSpinner() {

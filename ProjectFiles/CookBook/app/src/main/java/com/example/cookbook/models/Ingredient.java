@@ -2,6 +2,9 @@ package com.example.cookbook.models;
 
 import androidx.annotation.NonNull;
 
+import java.util.Locale;
+
+
 /**
  * Represents a single ingredient in a recipe.
  */
@@ -38,6 +41,13 @@ public class Ingredient {
     @NonNull
     @Override
     public String toString() {
-        return quantity + " " + unit.format(quantity) + " " + name;
+        String qtyString;
+        if (quantity == (long) quantity) {
+            qtyString = String.format(Locale.US, "%d", (long) quantity);
+        } else {
+            // 2. Force US Locale to ensure a decimal POINT (2.5) instead of a COMMA (2,5)
+            qtyString = String.format(Locale.US, "%.2f", quantity);
+        }
+        return qtyString + " " + unit.format(quantity) + " " + name;
     }
 }

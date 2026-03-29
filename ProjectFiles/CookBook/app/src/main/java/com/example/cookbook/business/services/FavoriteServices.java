@@ -39,15 +39,14 @@ public class FavoriteServices {
     public Recipe toggleFavorite(int id) {
         FavoriteValidator.validateFavoriteId(id);
         Recipe current = recipeDataAccess.getRecipeById(id);
-
-        if (!current.isFavorite()) {
-            int currentCount = recipeDataAccess.getFavoriteRecipes().size();
-            FavoriteValidator.validateFavoriteLimit(currentCount);
+        if (current == null) {
+            throw new IllegalArgumentException("Recipe not found");
         }
-
-        Recipe updated = new Recipe(current, !current.isFavorite());
-
-        return recipeDataAccess.updateRecipe(updated);
+        if (current.isFavorite()) {
+            return removeFromFavorites(current);
+        } else {
+            return markAsFavorite(current);
+        }
     }
 
     /**
@@ -56,24 +55,20 @@ public class FavoriteServices {
 
      *
 
-     * @param id the ID of the recipe
+     * @param currentRecipe the recipe to mark as favorite
 
      * @return the updated recipe
 
      */
-    public Recipe markAsFavorite(int id) {
-        FavoriteValidator.validateFavoriteId(id);
-        Recipe current = recipeDataAccess.getRecipeById(id);
-
-        if (current.isFavorite()) {
-            return current;
+    public Recipe markAsFavorite(Recipe currentRecipe) {
+        if (currentRecipe.isFavorite()) {
+            return currentRecipe;
         }
-
         int currentCount = recipeDataAccess.getFavoriteRecipes().size();
         FavoriteValidator.validateFavoriteLimit(currentCount);
 
         // Use the specialized constructor for consistency
-        Recipe updated = new Recipe(current, true);
+        Recipe updated = new Recipe(currentRecipe, true);
         return recipeDataAccess.updateRecipe(updated);
     }
 
@@ -84,21 +79,16 @@ public class FavoriteServices {
 
      *
 
-     * @param id the ID of the recipe
+     * @param currentRecipe the recipe to remove from favorites
 
      * @return the updated recipe
 
      */
-    public Recipe removeFromFavorites(int id) {
-        FavoriteValidator.validateFavoriteId(id);
-        Recipe current = recipeDataAccess.getRecipeById(id);
-
-        if (!current.isFavorite()) {
-            return current;
+    public Recipe removeFromFavorites(Recipe currentRecipe) {
+        if (!currentRecipe.isFavorite()) {
+            return currentRecipe;
         }
-
-        // Use the specialized constructor for consistency
-        Recipe updated = new Recipe(current, false);
+        Recipe updated = new Recipe(currentRecipe, false);
         return recipeDataAccess.updateRecipe(updated);
     }
 }

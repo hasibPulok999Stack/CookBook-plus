@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import androidx.recyclerview.widget.DiffUtil;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -13,14 +14,22 @@ import com.example.cookbook.R;
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 
 import java.util.List;
+import java.util.Locale;
+
 
 public class IngredientPreviewAdapter extends RecyclerView.Adapter<IngredientPreviewAdapter.IngredientViewHolder> {
 
     // Composition: The Adapter "has a" list of data
-    private final List<RawIngredientData> ingredientList;
+    private List<RawIngredientData> ingredientList;
+    private final OnDeleteClickListener deleteListener;
 
-    public IngredientPreviewAdapter(List<RawIngredientData> ingredientList) {
+    public interface OnDeleteClickListener {
+        void onDeleteClick(int position);
+    }
+
+    public IngredientPreviewAdapter(List<RawIngredientData> ingredientList, OnDeleteClickListener listener) {
         this.ingredientList = ingredientList;
+        this.deleteListener = listener;
     }
 
     @NonNull
@@ -36,25 +45,21 @@ public class IngredientPreviewAdapter extends RecyclerView.Adapter<IngredientPre
     public void onBindViewHolder(@NonNull IngredientViewHolder holder, int position) {
         RawIngredientData data = ingredientList.get(position);
 
-        // Format the display string: "1.0 Cup - Beans"
-        String displayText = String.format("%s %s - %s",
+        // 2. FIX: Added Locale.US to resolve the formatting warning
+        String displayText = String.format(Locale.US, "%s %s - %s",
                 data.getQuantityStr(),
                 data.getUnit(),
                 data.getNameStr());
 
         holder.tvDetails.setText(displayText);
-
-        // Handle the Delete/Remove button click
         holder.btnRemove.setOnClickListener(v -> {
-            // Get the current position safely
             int currentPos = holder.getAdapterPosition();
-            if (currentPos != RecyclerView.NO_POSITION) {
-                ingredientList.remove(currentPos);
-                // Notify the system to animate the removal
-                notifyItemRemoved(currentPos);
-                notifyItemRangeChanged(currentPos, ingredientList.size());
+            if (currentPos != RecyclerView.NO_POSITION && deleteListener != null) {
+                // 3. DELEGATION: Adapter says "Someone clicked, you handle it!"
+                deleteListener.onDeleteClick(currentPos);
             }
         });
+
     }
 
     @Override
@@ -62,6 +67,34 @@ public class IngredientPreviewAdapter extends RecyclerView.Adapter<IngredientPre
         return ingredientList != null ? ingredientList.size() : 0;
     }
 
+    public void updateData(List<RawIngredientData> newData) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return ingredientList.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newData.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                // Check if they are logically the same (e.g., same name)
+                return ingredientList.get(oldPos).getNameStr().equals(newData.get(newPos).getNameStr());
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                // Check if all fields (quantity, unit) are identical
+                return ingredientList.get(oldPos).equals(newData.get(newPos));
+            }
+        });
+
+        this.ingredientList = newData;
+        diffResult.dispatchUpdatesTo(this);
+    }
     // Inner class representing the "View" of a single row
     public static class IngredientViewHolder extends RecyclerView.ViewHolder {
         TextView tvDetails;
