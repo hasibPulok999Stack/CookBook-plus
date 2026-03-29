@@ -15,7 +15,6 @@
             android:id="@+id/btn_back"
             android:layout_width="89dp"
             android:layout_height="50dp"
-            android:layout_margin="16dp"
             android:background="@drawable/rounded_background"
             android:backgroundTint="#42855B"
             android:elevation="4dp"
@@ -34,39 +33,119 @@
             android:textStyle="bold" />
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Name" android:textColor="#000000"/>
-        <EditText android:id="@+id/et_recipe_name" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="textCapWords"/>
+        <EditText android:id="@+id/et_recipe_name" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="textCapWords" android:hint="e.g. Grandma's Stew"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Prep Time (in mins)" android:textColor="#000000"/>
-        <EditText android:id="@+id/et_prep_time" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="number"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Prep Time (mins)" android:textColor="#000000"/>
+        <EditText android:id="@+id/et_prep_time" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="number" android:hint="e.g. 45"/>
 
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Servings" android:textColor="#000000"/>
-        <EditText android:id="@+id/et_servings" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="number"/>
+        <EditText android:id="@+id/et_servings" android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:layout_marginBottom="16dp" android:inputType="number" android:hint="e.g. 4"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ingredients" android:textColor="#000000"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ingredients"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="16dp">
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp">
 
-            <EditText android:id="@+id/et_ingredient_input" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:hint="Add one at a time..."/>
-            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btn_add_ingredient" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginStart="8dp" android:background="#404040" android:text="+" android:textColor="#FFFFFF" android:textSize="20sp"/>
+            <EditText
+                android:id="@+id/et_ingredient_qty"
+                android:layout_width="65dp"
+                android:layout_height="48dp"
+                android:background="@drawable/recipe_detail_box"
+                android:padding="8dp"
+                android:hint="Qty"
+                android:inputType="numberDecimal"
+                android:layout_marginEnd="4dp"/>
+
+            <Spinner
+                android:id="@+id/spinner_unit"
+                android:layout_width="110dp"
+                android:layout_height="48dp"
+                android:background="@drawable/recipe_detail_box"
+                android:layout_marginEnd="4dp"/>
+
+            <EditText
+                android:id="@+id/et_ingredient_name"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/recipe_detail_box"
+                android:padding="8dp"
+                android:hint="Item (e.g. Beans)"
+                android:inputType="textCapWords"/>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btn_add_ingredient"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:background="#404040"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Instructions" android:textColor="#000000"/>
-        <EditText android:id="@+id/et_instructions" android:layout_width="match_parent" android:layout_height="150dp" android:background="@drawable/recipe_detail_box" android:padding="8dp" android:gravity="top|start" android:layout_marginBottom="32dp" android:inputType="textMultiLine"/>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_ingredients_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:layout_marginBottom="16dp"
+            android:nestedScrollingEnabled="false" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Instructions"
+            android:textColor="#000000"/>
+        <EditText
+            android:id="@+id/et_instructions"
+            android:layout_width="match_parent"
+            android:layout_height="150dp"
+            android:background="@drawable/recipe_detail_box"
+            android:padding="8dp"
+            android:gravity="top|start"
+            android:layout_marginBottom="32dp"
+            android:inputType="textMultiLine"
+            android:hint="1. Boil water... \n2. Add beans..."/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Categories (Tags)"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            app:chipSpacingHorizontal="8dp"
+            app:singleSelection="false" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_save_recipe"
             android:layout_width="304dp"
             android:layout_height="69dp"
             android:layout_gravity="center"
+            android:layout_marginBottom="40dp"
             android:backgroundTint="#42855B"
-            android:paddingHorizontal="40dp"
-            android:text="Save"
+            android:text="Save Recipe"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="32sp"
+            android:textSize="24sp"
             app:cornerRadius="25dp" />
 
     </LinearLayout>

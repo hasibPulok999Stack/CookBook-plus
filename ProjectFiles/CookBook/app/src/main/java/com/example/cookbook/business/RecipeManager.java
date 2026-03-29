@@ -1,12 +1,14 @@
 package com.example.cookbook.business;
 
+import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.business.services.*;
 import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
-
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,6 +26,8 @@ public class RecipeManager {
     // Orchestrated Use Cases
     private final GetFilteredRecipesUseCase filteredRecipesUseCase;
     private final CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase;
+    private final UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase;
+
 
     /**
      * INTERNAL WIRING: The Manager receives the Data Access interfaces
@@ -43,6 +47,7 @@ public class RecipeManager {
         // This shows "High-Level Orchestration" between concepts.
         this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
         this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
+        this.updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
     }
 
     // --- High-Level Orchestrated Use Cases ---
@@ -51,10 +56,34 @@ public class RecipeManager {
         return filteredRecipesUseCase.execute(query, tagIds, favsOnly);
     }
 
-    public Recipe createRecipeWithTags(Recipe draft, List<String> tagNames) {
-        return createRecipeWithTagsUseCase.execute(draft, tagNames);
+    public Recipe createRecipeWithTags(String name, List<RawIngredientData> rawIngredients, String instructions,
+                                       String prepTime, String servings, List<Integer> tagIds) {
+
+        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        int time = Integer.parseInt(prepTime);
+        int serves = Integer.parseInt(servings);
+
+
+        // 2. OBJECT CREATION
+        // Wrap the strings into a Domain Object (the "Draft")
+        Recipe draft = new Recipe(0, name, ingredients, instructions, time, serves, new ArrayList<>(), false);
+
+        // 3. ORCHESTRATION
+        // Simplify the complex use case call for the Controller
+        return createRecipeWithTagsUseCase.execute(draft, tagIds);
     }
 
+    public Recipe updateRecipeWithTags(int recipeId, String name, List<RawIngredientData> rawIngredients, String instructions,
+                                       String prepTime, String servings, List<Integer> tagIds)  {
+
+        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        int time = Integer.parseInt(prepTime);
+        int serves = Integer.parseInt(servings);
+
+        return updateRecipeWithTagsUseCase.execute(recipeId, name, ingredients, instructions, time, serves, tagIds);
+    }
+
+    // General
     public Recipe toggleFavorite(int id) {
         return favoriteServices.toggleFavorite(id);
     }
@@ -69,13 +98,7 @@ public class RecipeManager {
         return recipeServices.getRecipeById(id);
     }
 
-    public Recipe saveRecipe(Recipe recipe) {
-        if (recipe.getId() <= 0) {
-            return recipeServices.createRecipe(recipe);
-        } else {
-            return recipeServices.updateRecipe(recipe);
-        }
-    }
+
 
     public Recipe deleteRecipe(int id) {
         return recipeServices.deleteRecipe(id);
@@ -90,4 +113,16 @@ public class RecipeManager {
     public RecipeTag createNewTag(String name) {
         return tagServices.createTag(name);
     }
+    private List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
+        List<Ingredient> domainList = new ArrayList<>();
+        for (RawIngredientData dto : raw) {
+            domainList.add(new Ingredient(
+                    dto.getNameStr(),
+                    Double.parseDouble(dto.getQuantityStr()),
+                    dto.getUnit()
+            ));
+        }
+        return domainList;
+    }
+
 }

@@ -8,15 +8,17 @@ import androidx.annotation.NonNull;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.presentation.view.RecipeDetailActivity;
+import com.example.cookbook.business.RecipeManager;
+
 
 import java.util.List;
 
 public class RecipeController {
 
-    private final RecipeServices recipeServices;
+    private final RecipeManager recipeServices;
     private final RecipeViewModel viewModel;
 
-    public RecipeController(@NonNull RecipeServices recipeServices, @NonNull RecipeViewModel viewModel) {
+    public RecipeController(@NonNull RecipeManager recipeServices, @NonNull RecipeViewModel viewModel) {
         this.recipeServices = recipeServices;
         this.viewModel = viewModel;
     }

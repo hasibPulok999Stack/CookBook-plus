@@ -1,14 +1,9 @@
 package com.example.cookbook.presentation;
 
-
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -17,22 +12,28 @@ import androidx.appcompat.widget.SearchView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.cookbook.R;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.application.CookBookApplication;
+import com.example.cookbook.application.Services;
+import com.example.cookbook.presentation.view.AddOrEditRecipeActivity;
+import com.example.cookbook.presentation.adapter.RecipeAdapter;
+
 
 import java.util.List;
-
 
 public class MainActivity extends AppCompatActivity {
 
     private RecipeViewModel viewModel;
     private RecipeController controller;
 
-    private LinearLayout container;
+    private RecyclerView recyclerView;
+    private RecipeAdapter adapter;
+
     private TextView listHeader;
     private TextView emptyMessage;
     private View btnAddMore;
@@ -47,15 +48,17 @@ public class MainActivity extends AppCompatActivity {
 
         // Initialize MVC components
         viewModel = new RecipeViewModel();
-        controller = new RecipeController(CookBookApplication.getRecipeServices(), viewModel);
+        controller = Services.getRecipeController(this, viewModel);
 
         // UI references
-        container = findViewById(R.id.recipeListContainer);
+        recyclerView = findViewById(R.id.recipeRecyclerView); // Matches your new XML ID
         listHeader = findViewById(R.id.listHeader);
         emptyMessage = findViewById(R.id.tv_empty_message);
         btnAddMore = findViewById(R.id.btn_add_more);
         searchView = findViewById(R.id.searchView);
-        android.view.View mainView = findViewById(R.id.main);
+        View mainView = findViewById(R.id.main);
+
+        setupRecyclerView();
 
         // Apply Window Insets
         if (mainView != null) {
@@ -66,23 +69,41 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // Add button (replaces FAB)
         btnAddMore.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, com.example.cookbook.presentation.view.AddRecipeActivity.class))
-                );
+                startActivity(new Intent(MainActivity.this, AddOrEditRecipeActivity.class))
+        );
 
-        // Initialize Search functionality
         setupSearchView();
 
-        // Observe recipe list
-        viewModel.getRecipes().observe(this, this::renderRecipes);
+        // Observe recipe list: Now we just pass data to the adapter
+        viewModel.getRecipes().observe(this, this::handleRecipeUpdate);
 
-        // Setup filter buttons
         setupFilterButtons();
-
-        // Load recipes initially
         refreshCurrentList();
     }
+
+    private void setupRecyclerView() {
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        // Pass a lambda to the adapter to handle clicks via the controller
+        adapter = new RecipeAdapter(recipeId ->
+                controller.openRecipeDetail(this, recipeId)
+        );
+
+        recyclerView.setAdapter(adapter);
+    }
+
+    private void handleRecipeUpdate(List<Recipe> recipes) {
+        if (recipes == null || recipes.isEmpty()) {
+            emptyMessage.setVisibility(View.VISIBLE);
+            emptyMessage.setText(isShowingFavorites ? "No favorite recipes" : "No recipes found.");
+            adapter.setRecipes(null);
+        } else {
+            emptyMessage.setVisibility(View.GONE);
+            adapter.setRecipes(recipes);
+        }
+    }
+
 
     private void setupSearchView() {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
@@ -141,81 +162,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Rendering logic: View only, no business logic
-
-    private void renderRecipes(List<Recipe> recipes) {
-        container.removeAllViews();
-        
-        if (recipes == null || recipes.isEmpty()) {
-            if (isShowingFavorites) {
-                emptyMessage.setText("No favorite recipes");
-                emptyMessage.setVisibility(View.VISIBLE);
-            } else {
-                emptyMessage.setText("No recipes found.");
-                emptyMessage.setVisibility(View.VISIBLE);
-            }
-        } else {
-            emptyMessage.setVisibility(View.GONE);
-            for (Recipe recipe : recipes) {
-                LinearLayout card = new LinearLayout(this);
-                card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackgroundResource(R.drawable.recipe_button_selector);
-                card.setClickable(true);
-                card.setFocusable(true);
-                card.setPadding(40, 40, 40, 40);
-
-                LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-                    );
-                cardParams.setMargins(0, 0, 0, 40);
-                card.setLayoutParams(cardParams);
-
-                // Title
-                TextView title = new TextView(this);
-                title.setText(recipe.getName());
-                title.setTextSize(24);
-                title.setTypeface(null, Typeface.BOLD);
-                title.setTextColor(Color.BLACK);
-                card.addView(title);
-
-                // Stats row
-                RelativeLayout statsRow = new RelativeLayout(this);
-                statsRow.setPadding(0, 20, 0, 0);
-
-                TextView prep = new TextView(this);
-                prep.setText("Prep Time : " + recipe.getCookingTime() + "mins");
-                prep.setTypeface(null, Typeface.ITALIC);
-
-                TextView serves = new TextView(this);
-                serves.setText("Serves " + recipe.getServings());
-                RelativeLayout.LayoutParams servesParams = new RelativeLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-                    );
-                servesParams.addRule(RelativeLayout.ALIGN_PARENT_END);
-                serves.setLayoutParams(servesParams);
-
-                statsRow.addView(prep);
-                statsRow.addView(serves);
-                card.addView(statsRow);
-
-                // Navigate to detail via controller
-                card.setOnClickListener(v ->
-                controller.openRecipeDetail(this, recipe.getId())
-                    );
-
-                container.addView(card);
-            }
-        }
-    }
     @Override
     protected void onResume() {
         super.onResume();
-        // Clear search and refresh list when returning to this screen
         searchView.setQuery("", false);
         searchView.clearFocus();
         refreshCurrentList();
     }
-
 }

@@ -2,7 +2,6 @@ package com.example.cookbook.business.usecases;
 
 import com.example.cookbook.business.services.RecipeServices;
 import com.example.cookbook.business.services.RecipeTagServices;
-import com.example.cookbook.exceptions.RecipeTagNotFoundException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
 
@@ -26,20 +25,15 @@ public class CreateRecipeWithTagsUseCase {
     /**
      * Orchestrates the multistep process of preparing a recipe for the database.
      */
-    public Recipe execute(Recipe draftRecipe, List<String> tagNames) {
-        List<RecipeTag> resolvedTags = new ArrayList<>();
+    public Recipe execute(Recipe draftRecipe, List<Integer> tagIds) {
+        List<RecipeTag> finalTags = new ArrayList<>();
 
         // 1. High-Level Orchestration: Resolve string names to actual RecipeTag objects
-        if (tagNames != null) {
-            for (String name : tagNames) {
-                try {
-                    // Try to find if this tag already exists in the system
-                    RecipeTag existingTag = tagServices.getTagByName(name);
-                    resolvedTags.add(existingTag);
-                } catch (RecipeTagNotFoundException e) {
-                    // If not found, use the TagService to create a brand new global tag
-                    RecipeTag newTag = tagServices.createTag(name);
-                    resolvedTags.add(newTag);
+        if (tagIds != null && !tagIds.isEmpty()) {
+            for (Integer id : tagIds) {
+                RecipeTag existing = tagServices.getTagById(id);
+                if (existing != null) {
+                    finalTags.add(existing);
                 }
             }
         }
@@ -52,7 +46,7 @@ public class CreateRecipeWithTagsUseCase {
                 draftRecipe.getInstructions(),
                 draftRecipe.getCookingTime(),
                 draftRecipe.getServings(),
-                resolvedTags,
+                finalTags,
                 draftRecipe.isFavorite()
         );
 

@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">CookBook</string>
+    <string name="desc_remove_ingredient">Remove ingredient</string>
+    <string name="preview_ingredient_placeholder">1.0 Cup Beans</string>
+    <string name="unit_prompt">Select Unit</string>
+    <string name="no_tags_available">No categories found. Please go to \'Manage Tags\' on the Main Screen to add one.</string>
 </resources>

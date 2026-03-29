@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.cookbook.R;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.application.CookBookApplication;
+import com.example.cookbook.application.Services; // Updated Import
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
@@ -25,9 +25,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
             getSupportActionBar().hide();
         }
 
-        // Initialize MVC components
+        // 1. FIXED: Proper Dependency Management
+        // Activity asks the Factory (Services) for a Controller.
         viewModel = new RecipeViewModel();
-        controller = new RecipeController(CookBookApplication.getRecipeServices(), viewModel);
+        controller = Services.getRecipeController(this, viewModel);
 
         // UI references
         ImageButton backBtn = findViewById(R.id.btn_back);
@@ -37,47 +38,46 @@ public class RecipeDetailActivity extends AppCompatActivity {
         TextView ingredientsText = findViewById(R.id.detailIngredients);
         TextView instructionsText = findViewById(R.id.detailInstructions);
 
-        // Back button
         backBtn.setOnClickListener(v -> finish());
 
-        // Observe selected recipe
+        // Observe selected recipe (View logic only)
         viewModel.getSelectedRecipe().observe(this, recipe -> {
             if (recipe != null) {
                 nameText.setText(recipe.getName());
-                ingredientsText.setText(String.join("\n", recipe.getIngredients()));
+                // Handle null/empty ingredients safely
+                if (recipe.getIngredients() != null) {
+                    ingredientsText.setText(String.join("\n", recipe.getIngredients()));
+                }
                 instructionsText.setText(recipe.getInstructions());
 
-                // Favorite button color
-                favoriteBtn.setColorFilter(recipe.isFavorite() ?
-                        0xFFE87666 : 0xFFFFFFFF); // Red if favorite, White if not
-
-                setTitle(recipe.getName());
+                // Update UI state based on Model
+                favoriteBtn.setColorFilter(recipe.isFavorite() ? 0xFFE87666 : 0xFFFFFFFF);
             } else {
                 nameText.setText("Recipe not found!");
             }
         });
 
-        // Favorite toggle
-        favoriteBtn.setOnClickListener(v -> {
-            int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-            if (recipeId != -1) {
-                controller.toggleFavorite(recipeId);
-            }
-        });
+        // 2. FIXED: Meaningful Delegation
+        // The Activity just handles the Intent ID and tells the Controller what to do.
+        int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
 
-        // Delete recipe
-        deleteBtn.setOnClickListener(v -> {
-            int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-            if (recipeId != -1) {
+        if (recipeId != -1) {
+            favoriteBtn.setOnClickListener(v -> {
+                // Pass false here because we aren't in the favorites tab list
+                controller.toggleFavorite(recipeId, false);
+            });
+
+            deleteBtn.setOnClickListener(v -> {
                 controller.deleteRecipe(recipeId);
                 Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
                 finish();
-            }
-        });
+            });
 
-        // Load recipe by ID
-        int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-        controller.loadRecipeById(recipeId);
+            // Initial load
+            controller.loadRecipeById(recipeId);
+        } else {
+            Toast.makeText(this, "Error: Invalid Recipe ID", Toast.LENGTH_SHORT).show();
+            finish();
+        }
     }
 }
-
