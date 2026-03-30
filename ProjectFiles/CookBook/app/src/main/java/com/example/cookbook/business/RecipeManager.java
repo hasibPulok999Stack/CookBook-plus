@@ -40,7 +40,7 @@ public class RecipeManager {
         this.searchServices = new SearchServices(recipeDB);
         this.filterServices = new FilterServices(recipeDB, tagDB);
 
-        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
+        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices, recipeServices);
         this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
         this.updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
     }

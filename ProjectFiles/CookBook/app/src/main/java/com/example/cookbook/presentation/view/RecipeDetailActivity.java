@@ -13,7 +13,10 @@ import com.example.cookbook.R;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.models.Ingredient;
-import com.example.cookbook.application.Services; // Updated Import
+import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.application.Services;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
@@ -41,6 +44,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         TextView nameText = findViewById(R.id.detailRecipeName);
         TextView ingredientsText = findViewById(R.id.detailIngredients);
         TextView instructionsText = findViewById(R.id.detailInstructions);
+        ChipGroup tagsGroup = findViewById(R.id.cg_detail_tags);
 
         backBtn.setOnClickListener(v -> finish());
 
@@ -89,6 +93,17 @@ public class RecipeDetailActivity extends AppCompatActivity {
                 }
                 instructionsText.setText(recipe.getInstructions());
                 favoriteBtn.setColorFilter(recipe.isFavorite() ? 0xFFE87666 : 0xFFFFFFFF);
+
+                // Populate Tags
+                tagsGroup.removeAllViews();
+                if (recipe.getRecipeTags() != null) {
+                    for (RecipeTag tag : recipe.getRecipeTags()) {
+                        Chip chip = new Chip(this);
+                        chip.setText(tag.getTagName());
+                        chip.setClickable(false);
+                        tagsGroup.addView(chip);
+                    }
+                }
             }
         });
     }

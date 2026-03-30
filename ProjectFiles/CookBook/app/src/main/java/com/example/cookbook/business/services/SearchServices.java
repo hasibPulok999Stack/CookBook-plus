@@ -45,5 +45,9 @@ public class SearchServices {
         return recipeDataAccess.searchFavoriteRecipesByName(validated);
     }
 
+    public List<Recipe> getAllRecipes() {
+        return recipeDataAccess.getAllRecipes();
+    }
+
 }
 

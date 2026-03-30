@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isShowingFavorites = false;
     private List<Integer> selectedTags = new ArrayList<>();
     private ImageButton btnFilter;
+    private View filterActiveIndicator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
         btnManageTags = findViewById(R.id.btn_manage_tags);
         searchView = findViewById(R.id.searchView);
         btnFilter = findViewById(R.id.btn_filter);
+        filterActiveIndicator = findViewById(R.id.filter_active_indicator);
 
         View mainView = findViewById(R.id.main);
         if (mainView != null) {
@@ -138,9 +140,11 @@ public class MainActivity extends AppCompatActivity {
 
         String[] tagNames = tagNamesList.toArray(new String[0]);
         boolean[] checkedItems = new boolean[tagNames.length];
+        List<Integer> tempSelectedTags = new ArrayList<>(selectedTags);
+
         for (int i = 0; i < tagNames.length; i++) {
             int tagId = controller.getTagIdAt(i);
-            checkedItems[i] = selectedTags.contains(tagId);
+            checkedItems[i] = tempSelectedTags.contains(tagId);
         }
 
         new androidx.appcompat.app.AlertDialog.Builder(this)
@@ -148,19 +152,23 @@ public class MainActivity extends AppCompatActivity {
                 .setMultiChoiceItems(tagNames, checkedItems, (dialog, which, isChecked) -> {
                     int tagId = controller.getTagIdAt(which);
                     if (isChecked) {
-                        if (!selectedTags.contains(tagId)) selectedTags.add(tagId);
+                        if (!tempSelectedTags.contains(tagId)) tempSelectedTags.add(tagId);
                     } else {
-                        selectedTags.remove(Integer.valueOf(tagId));
+                        tempSelectedTags.remove(Integer.valueOf(tagId));
                     }
                 })
                 .setPositiveButton("Apply", (dialog, which) -> {
+                    selectedTags.clear();
+                    selectedTags.addAll(tempSelectedTags);
                     controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    updateFilterIndicator();
                 })
                 .setNegativeButton("Clear All", (dialog, which) -> {
                     selectedTags.clear();
                     controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    updateFilterIndicator();
                 })
-                .setNeutralButton("Close", (dialog, which) -> dialog.dismiss())
+                .setNeutralButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
@@ -184,6 +192,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshCurrentList() {
         controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
         updateFilterUI();
+        updateFilterIndicator();
     }
 
     private void updateFilterUI() {
@@ -197,12 +206,16 @@ public class MainActivity extends AppCompatActivity {
         btnAddMore.setVisibility(isShowingFavorites ? View.GONE : View.VISIBLE);
     }
 
+    private void updateFilterIndicator() {
+        if (filterActiveIndicator != null) {
+            filterActiveIndicator.setVisibility(selectedTags.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        searchView.setQuery("", false);
         searchView.clearFocus();
-        selectedTags.clear();
         refreshCurrentList();
     }
 }

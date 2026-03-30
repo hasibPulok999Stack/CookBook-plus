@@ -23,6 +23,7 @@ import com.example.cookbook.application.Services;
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.models.Unit;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.controller.AddOrEditRecipeController;
 import com.example.cookbook.presentation.adapter.IngredientPreviewAdapter;
 import com.example.cookbook.presentation.model.RecipeViewModel;
@@ -38,6 +39,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
     private EditText etName, etPrepTime, etServings, etInstructions;
     private EditText etIngredientName, etIngredientQty;
     private Spinner unitSpinner;
+    private ChipGroup chipGroup;
 
     private IngredientPreviewAdapter ingredientAdapter;
     private final List<Integer> selectedTagIds = new ArrayList<>();
@@ -59,6 +61,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         etIngredientName = findViewById(R.id.et_ingredient_name);
         etIngredientQty = findViewById(R.id.et_ingredient_qty);
         unitSpinner = findViewById(R.id.spinner_unit);
+        chipGroup = findViewById(R.id.cg_tags);
 
         AppCompatButton btnAddIngredient = findViewById(R.id.btn_add_ingredient);
         AppCompatButton btnSave = findViewById(R.id.btn_save_recipe);
@@ -67,17 +70,22 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         // Setup UI components
         setupUnitSpinner();
         setupRecyclerView();
-        setupTagSelection();
 
         viewModel.getSelectedRecipe().observe(this, recipe -> {
-                    if (recipe != null) {
-                        etName.setText(recipe.getName());
-                        etPrepTime.setText(String.valueOf(recipe.getCookingTime()));
-                        etServings.setText(String.valueOf(recipe.getServings()));
-                        etInstructions.setText(recipe.getInstructions());
+            if (recipe != null) {
+                etName.setText(recipe.getName());
+                etPrepTime.setText(String.valueOf(recipe.getCookingTime()));
+                etServings.setText(String.valueOf(recipe.getServings()));
+                etInstructions.setText(recipe.getInstructions());
 
-                        // Note: Ingredients are handled by the observer inside setupRecyclerView()
-                    }
+                // Sync tags from the loaded recipe
+                selectedTagIds.clear();
+                for (RecipeTag tag : recipe.getRecipeTags()) {
+                    selectedTagIds.add(tag.getTagId());
+                }
+                // Refresh chips to show selection
+                refreshTagChips();
+            }
         });
 
         // 3. Click Listeners
@@ -90,7 +98,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
 
             Unit selectedUnit = null;
             for (Unit u : Unit.values()) {
-                if (u.name().equals(selectedText)) { // Tip: Use u.name() to match your spinner setup
+                if (u.name().equals(selectedText)) {
                     selectedUnit = u;
                     break;
                 }
@@ -98,12 +106,8 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
 
             if (selectedUnit != null) {
                 RawIngredientData newItem = new RawIngredientData(name, qty, selectedUnit);
-
-                // BEST DESIGN: Tell the ViewModel to add it.
-                // The ViewModel will notify the observer, which updates the adapter.
                 viewModel.addIngredient(newItem);
 
-                // Clear UI
                 etIngredientName.setText("");
                 etIngredientQty.setText("");
                 unitSpinner.setSelection(0);
@@ -133,11 +137,11 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
 
         int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
         if (recipeId != -1) {
-            // Controller will fetch the recipe and populate the ViewModel
             controller.loadRecipeForEditing(recipeId);
-
-            // You might want to update the Button text to "Update Recipe"
             btnSave.setText(R.string.update_recipe);
+        } else {
+            // If it's a new recipe, just show available tags
+            refreshTagChips();
         }
     }
 
@@ -145,23 +149,18 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         RecyclerView rv = findViewById(R.id.rv_ingredients_preview);
         rv.setLayoutManager(new LinearLayoutManager(this));
 
-        // Initialize the adapter with an empty list first
         ingredientAdapter = new IngredientPreviewAdapter(new ArrayList<>(), position -> {
-            // 1. Activity catches the click from the Adapter
-            // 2. Activity tells the ViewModel to handle the data change
             viewModel.removeIngredient(position);
         });
 
-        // OBSERVE: Whenever the ViewModel list changes, the UI reacts
         viewModel.getIngredients().observe(this, newList -> {
             ingredientAdapter.updateData(newList);
         });
     }
 
     private void setupUnitSpinner() {
-        // Build list for spinner starting with a prompt
         List<String> unitNames = new ArrayList<>();
-        unitNames.add("Select Unit"); // Match your Validator constant
+        unitNames.add("Select Unit");
         for (Unit u : Unit.values()) {
             unitNames.add(u.name());
         }
@@ -172,43 +171,41 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         unitSpinner.setAdapter(adapter);
     }
 
-
-    private void setupTagSelection() {
-        ChipGroup chipGroup = findViewById(R.id.cg_tags);
+    private void refreshTagChips() {
+        chipGroup.removeAllViews();
         List<RecipeTag> allTags = controller.getAvailableTags();
 
         if (allTags == null || allTags.isEmpty()) {
             TextView emptyMessage = new TextView(this);
-
-            // Fix: Use the String Resource ID instead of a "hardcoded" string
             emptyMessage.setText(R.string.no_tags_available);
-
             emptyMessage.setTextColor(Color.GRAY);
-
-            // Fix: This is the correct way to set Italics
             emptyMessage.setTypeface(null, Typeface.ITALIC);
-
             emptyMessage.setPadding(0, 20, 0, 20);
             chipGroup.addView(emptyMessage);
             return;
         }
 
         for (RecipeTag tag : allTags) {
-            // We extracted the logic into createTagChip()
             chipGroup.addView(createTagChip(tag));
         }
     }
 
-    // This addresses the "Extract method" warning
     private Chip createTagChip(RecipeTag tag) {
         Chip chip = new Chip(this);
         chip.setText(tag.getTagName());
         chip.setCheckable(true);
         chip.setClickable(true);
 
+        // Pre-select if the recipe already has this tag
+        if (selectedTagIds.contains(tag.getTagId())) {
+            chip.setChecked(true);
+        }
+
         chip.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (isChecked) {
-                selectedTagIds.add(tag.getTagId());
+                if (!selectedTagIds.contains(tag.getTagId())) {
+                    selectedTagIds.add(tag.getTagId());
+                }
             } else {
                 selectedTagIds.remove(Integer.valueOf(tag.getTagId()));
             }

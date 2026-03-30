@@ -88,16 +88,31 @@
             app:iconifiedByDefault="false"
             app:queryHint="Search recipes..." />
 
-        <ImageButton
-            android:id="@+id/btn_filter"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_marginStart="12dp"
-            android:background="@drawable/rounded_background"
-            android:backgroundTint="#42855B"
-            android:contentDescription="Filter by tags"
-            android:src="@android:drawable/ic_menu_manage"
-            app:tint="#FFFFFF" />
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp">
+
+            <ImageButton
+                android:id="@+id/btn_filter"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/rounded_background"
+                android:backgroundTint="#42855B"
+                android:contentDescription="Filter by tags"
+                android:src="@android:drawable/ic_menu_manage"
+                app:tint="#FFFFFF" />
+
+            <View
+                android:id="@+id/filter_active_indicator"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="4dp"
+                android:background="@android:drawable/presence_online"
+                android:backgroundTint="#FF0000"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
