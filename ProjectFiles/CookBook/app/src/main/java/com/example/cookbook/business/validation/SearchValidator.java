@@ -3,7 +3,7 @@ package com.example.cookbook.business.validation;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
 
-public class SearchValidator {
+public final class SearchValidator {
 
     /**
      * THE ORCHESTRATOR: Combines validation and normalization.
@@ -18,11 +18,8 @@ public class SearchValidator {
      * Does not change the data, only checks it.
      */
     private static void validate(String query) {
-        if (query == null || query.trim().isEmpty()) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.SEARCH_NAME_NULL_OR_EMPTY);
-        }
 
-        if (query.trim().length() > BusinessRuleConstants.MAX_SEARCH_LENGTH) {
+        if (query != null && query.trim().length() > BusinessRuleConstants.MAX_SEARCH_LENGTH) {
             throw new IllegalArgumentException(String.format(
                     BusinessExceptionStrings.SEARCH_TERM_TOO_LONG,
                     BusinessRuleConstants.MAX_SEARCH_LENGTH));

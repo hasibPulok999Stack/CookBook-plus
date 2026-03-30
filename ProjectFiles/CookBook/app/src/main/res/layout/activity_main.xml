@@ -46,46 +46,86 @@
             android:id="@+id/btn_add_more"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="12dp"
             android:background="@drawable/rounded_background"
             android:backgroundTint="#42855B"
-            android:paddingHorizontal="16dp"
-            android:text="+ Add More"
+            android:paddingHorizontal="12dp"
+            android:text="+ Add"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            android:textSize="14sp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_manage_tags"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/rounded_background"
+            android:backgroundTint="#42855B"
+            android:paddingHorizontal="12dp"
+            android:text="Tags"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
     </LinearLayout>
 
-    <androidx.appcompat.widget.SearchView
-        android:id="@+id/searchView"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/searchContainer"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
         android:layout_marginTop="16dp"
-        android:background="@drawable/recipe_detail_box"
-        app:iconifiedByDefault="false"
-        app:queryHint="Search recipes by name"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerContainer" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/headerContainer">
 
-    <ScrollView
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/searchView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/recipe_detail_box"
+            app:iconifiedByDefault="false"
+            app:queryHint="Search recipes..." />
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp">
+
+            <ImageButton
+                android:id="@+id/btn_filter"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/rounded_background"
+                android:backgroundTint="#42855B"
+                android:contentDescription="Filter by tags"
+                android:src="@android:drawable/ic_menu_manage"
+                app:tint="#FFFFFF" />
+
+            <View
+                android:id="@+id/filter_active_indicator"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="4dp"
+                android:background="@android:drawable/presence_online"
+                android:backgroundTint="#FF0000"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recipeRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
         android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp"
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
-        app:layout_constraintTop_toBottomOf="@id/searchView">
-
-        <LinearLayout
-            android:id="@+id/recipeListContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="20dp" />
-    </ScrollView>
+        app:layout_constraintTop_toBottomOf="@id/searchContainer" />
 
     <TextView
         android:id="@+id/tv_empty_message"
@@ -98,7 +138,7 @@
         app:layout_constraintBottom_toTopOf="@+id/toggleContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchView" />
+        app:layout_constraintTop_toBottomOf="@id/searchContainer" />
 
     <LinearLayout
         android:id="@+id/toggleContainer"

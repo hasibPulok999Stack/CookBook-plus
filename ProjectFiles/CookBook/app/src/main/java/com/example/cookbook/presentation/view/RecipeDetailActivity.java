@@ -4,17 +4,25 @@ import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.application.CookBookApplication;
+import com.example.cookbook.models.Ingredient;
+import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.application.Services;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
     private RecipeViewModel viewModel;
     private RecipeController controller;
+    private int recipeId = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,59 +33,89 @@ public class RecipeDetailActivity extends AppCompatActivity {
             getSupportActionBar().hide();
         }
 
-        // Initialize MVC components
-        viewModel = new RecipeViewModel();
-        controller = new RecipeController(CookBookApplication.getRecipeServices(), viewModel);
+        viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        controller = Services.getRecipeController(this, viewModel);
 
         // UI references
         ImageButton backBtn = findViewById(R.id.btn_back);
         ImageButton favoriteBtn = findViewById(R.id.btn_favorite);
+        ImageButton editBtn = findViewById(R.id.btn_edit);
         ImageButton deleteBtn = findViewById(R.id.btn_delete);
         TextView nameText = findViewById(R.id.detailRecipeName);
         TextView ingredientsText = findViewById(R.id.detailIngredients);
         TextView instructionsText = findViewById(R.id.detailInstructions);
+        ChipGroup tagsGroup = findViewById(R.id.cg_detail_tags);
 
-        // Back button
         backBtn.setOnClickListener(v -> finish());
+
+        // Get ID from Intent
+        recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
+
+        if (recipeId != -1) {
+            // 1. EDIT BUTTON LOGIC
+            editBtn.setOnClickListener(v -> {
+                Intent intent = new Intent(this, AddOrEditRecipeActivity.class);
+                intent.putExtra("RECIPE_ID", recipeId); // Pass the ID to signal "Edit Mode"
+                startActivity(intent);
+            });
+
+            favoriteBtn.setOnClickListener(v ->
+                controller.toggleFavorite(recipeId));
+
+            deleteBtn.setOnClickListener(v -> {
+                // Best Design: Always confirm before destructive actions
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.delete_recipe_title)
+                        .setMessage(R.string.delete_recipe_confirmation)
+                        .setPositiveButton(R.string.yes, (dialog, which) -> {
+                            controller.deleteRecipe(recipeId);
+                            Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
+                            finish();
+                        })
+                        .setNegativeButton(R.string.no, null)
+                        .show();
+            });
+        } else {
+            Toast.makeText(this, "Error: Invalid Recipe ID", Toast.LENGTH_SHORT).show();
+            finish();
+        }
 
         // Observe selected recipe
         viewModel.getSelectedRecipe().observe(this, recipe -> {
             if (recipe != null) {
                 nameText.setText(recipe.getName());
-                ingredientsText.setText(String.join("\n", recipe.getIngredients()));
+                if (recipe.getIngredients() != null) {
+                    StringBuilder sb = new StringBuilder();
+                    for (Ingredient ing : recipe.getIngredients()) {
+                        sb.append(ing.toString()).append("\n"); // This uses your Ingredient.toString()
+                    }
+                    ingredientsText.setText(sb.toString().trim());
+                }
                 instructionsText.setText(recipe.getInstructions());
+                favoriteBtn.setColorFilter(recipe.isFavorite() ? 0xFFE87666 : 0xFFFFFFFF);
 
-                // Favorite button color
-                favoriteBtn.setColorFilter(recipe.isFavorite() ?
-                        0xFFE87666 : 0xFFFFFFFF); // Red if favorite, White if not
-
-                setTitle(recipe.getName());
-            } else {
-                nameText.setText("Recipe not found!");
+                // Populate Tags
+                tagsGroup.removeAllViews();
+                if (recipe.getRecipeTags() != null) {
+                    for (RecipeTag tag : recipe.getRecipeTags()) {
+                        Chip chip = new Chip(this);
+                        chip.setText(tag.getTagName());
+                        chip.setClickable(false);
+                        tagsGroup.addView(chip);
+                    }
+                }
             }
         });
+    }
 
-        // Favorite toggle
-        favoriteBtn.setOnClickListener(v -> {
-            int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-            if (recipeId != -1) {
-                controller.toggleFavorite(recipeId);
-            }
-        });
-
-        // Delete recipe
-        deleteBtn.setOnClickListener(v -> {
-            int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-            if (recipeId != -1) {
-                controller.deleteRecipe(recipeId);
-                Toast.makeText(this, "Recipe deleted", Toast.LENGTH_SHORT).show();
-                finish();
-            }
-        });
-
-        // Load recipe by ID
-        int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
-        controller.loadRecipeById(recipeId);
+    // 2. REFRESH LOGIC
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // This ensures that when you return from AddOrEditRecipeActivity,
+        // the detail screen asks the controller for the updated data.
+        if (recipeId != -1) {
+            controller.loadRecipeById(recipeId);
+        }
     }
 }
-

@@ -24,10 +24,9 @@
         <activity
             android:name=".presentation.view.RecipeDetailActivity"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.UnderConstructionActivity"
+        <activity android:name=".presentation.view.AddOrEditRecipeActivity"
             android:screenOrientation="portrait" />
-        <activity android:name=".presentation.view.AddRecipeActivity"
+        <activity android:name=".presentation.view.ManageTagsActivity"
             android:screenOrientation="portrait" />
     </application>
 </manifest>

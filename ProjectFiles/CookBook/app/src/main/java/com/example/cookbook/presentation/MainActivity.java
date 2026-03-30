@@ -1,15 +1,12 @@
 package com.example.cookbook.presentation;
 
-
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.ImageButton;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,27 +14,38 @@ import androidx.appcompat.widget.SearchView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.application.CookBookApplication;
+import com.example.cookbook.application.Services;
+import com.example.cookbook.presentation.view.AddOrEditRecipeActivity;
+import com.example.cookbook.presentation.adapter.RecipeAdapter;
 
+import java.util.ArrayList;
 import java.util.List;
-
 
 public class MainActivity extends AppCompatActivity {
 
     private RecipeViewModel viewModel;
     private RecipeController controller;
 
-    private LinearLayout container;
+    private RecyclerView recyclerView;
+    private RecipeAdapter adapter;
+
     private TextView listHeader;
     private TextView emptyMessage;
     private View btnAddMore;
+    private View btnManageTags;
     private SearchView searchView;
     private boolean isShowingFavorites = false;
+    private List<Integer> selectedTags = new ArrayList<>();
+    private ImageButton btnFilter;
+    private View filterActiveIndicator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,19 +53,30 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        // Initialize MVC components
-        viewModel = new RecipeViewModel();
-        controller = new RecipeController(CookBookApplication.getRecipeServices(), viewModel);
+        viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        controller = Services.getRecipeController(this, viewModel);
 
-        // UI references
-        container = findViewById(R.id.recipeListContainer);
+        initViews();
+        setupRecyclerView();
+        setupSearchView();
+        setupFilterButtons();
+
+        viewModel.getRecipes().observe(this, this::handleRecipeUpdate);
+
+        refreshCurrentList();
+    }
+
+    private void initViews() {
+        recyclerView = findViewById(R.id.recipeRecyclerView);
         listHeader = findViewById(R.id.listHeader);
         emptyMessage = findViewById(R.id.tv_empty_message);
         btnAddMore = findViewById(R.id.btn_add_more);
+        btnManageTags = findViewById(R.id.btn_manage_tags);
         searchView = findViewById(R.id.searchView);
-        android.view.View mainView = findViewById(R.id.main);
+        btnFilter = findViewById(R.id.btn_filter);
+        filterActiveIndicator = findViewById(R.id.filter_active_indicator);
 
-        // Apply Window Insets
+        View mainView = findViewById(R.id.main);
         if (mainView != null) {
             ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -66,156 +85,137 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // Add button (replaces FAB)
         btnAddMore.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, com.example.cookbook.presentation.view.AddRecipeActivity.class))
-                );
+                startActivity(new Intent(MainActivity.this, AddOrEditRecipeActivity.class))
+        );
 
-        // Initialize Search functionality
-        setupSearchView();
+        btnManageTags.setOnClickListener(v ->
+                controller.openManageTags(this)
+        );
 
-        // Observe recipe list
-        viewModel.getRecipes().observe(this, this::renderRecipes);
+        btnFilter.setOnClickListener(v -> showTagDropdown());
+    }
 
-        // Setup filter buttons
-        setupFilterButtons();
+    private void setupRecyclerView() {
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new RecipeAdapter(recipeId ->
+                controller.openRecipeDetail(this, recipeId)
+        );
+        recyclerView.setAdapter(adapter);
+    }
 
-        // Load recipes initially
-        refreshCurrentList();
+    private void handleRecipeUpdate(List<Recipe> recipes) {
+        if (recipes == null || recipes.isEmpty()) {
+            emptyMessage.setVisibility(View.VISIBLE);
+            emptyMessage.setText(isShowingFavorites ? "No favorite recipes" : "No recipes found.");
+            adapter.setRecipes(null);
+        } else {
+            emptyMessage.setVisibility(View.GONE);
+            adapter.setRecipes(recipes);
+        }
     }
 
     private void setupSearchView() {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                controller.search(query, isShowingFavorites);
+                controller.search(query, isShowingFavorites, selectedTags);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                controller.search(newText, isShowingFavorites);
+                controller.search(newText, isShowingFavorites, selectedTags);
                 return true;
             }
         });
     }
 
+    private void showTagDropdown() {
+        List<String> tagNamesList = controller.getAvailableTagNames();
+        if (tagNamesList == null || tagNamesList.isEmpty()) {
+            Toast.makeText(this, "No tags available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String[] tagNames = tagNamesList.toArray(new String[0]);
+        boolean[] checkedItems = new boolean[tagNames.length];
+        List<Integer> tempSelectedTags = new ArrayList<>(selectedTags);
+
+        for (int i = 0; i < tagNames.length; i++) {
+            int tagId = controller.getTagIdAt(i);
+            checkedItems[i] = tempSelectedTags.contains(tagId);
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Filter by Tags")
+                .setMultiChoiceItems(tagNames, checkedItems, (dialog, which, isChecked) -> {
+                    int tagId = controller.getTagIdAt(which);
+                    if (isChecked) {
+                        if (!tempSelectedTags.contains(tagId)) tempSelectedTags.add(tagId);
+                    } else {
+                        tempSelectedTags.remove(Integer.valueOf(tagId));
+                    }
+                })
+                .setPositiveButton("Apply", (dialog, which) -> {
+                    selectedTags.clear();
+                    selectedTags.addAll(tempSelectedTags);
+                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    updateFilterIndicator();
+                })
+                .setNegativeButton("Clear All", (dialog, which) -> {
+                    selectedTags.clear();
+                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    updateFilterIndicator();
+                })
+                .setNeutralButton("Cancel", (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
     private void setupFilterButtons() {
-        androidx.appcompat.widget.AppCompatButton btnAll = findViewById(R.id.btn_all_recipes);
-        androidx.appcompat.widget.AppCompatButton btnFavs = findViewById(R.id.btn_favorites_filter);
+        View btnAll = findViewById(R.id.btn_all_recipes);
+        View btnFavs = findViewById(R.id.btn_favorites_filter);
 
         btnAll.setOnClickListener(v -> {
             isShowingFavorites = false;
-            searchView.setQuery("", false);
-            searchView.clearFocus();
-            refreshCurrentList();
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            updateFilterUI();
         });
 
         btnFavs.setOnClickListener(v -> {
             isShowingFavorites = true;
-            searchView.setQuery("", false);
-            searchView.clearFocus();
-            refreshCurrentList();
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            updateFilterUI();
         });
     }
 
     private void refreshCurrentList() {
-        androidx.appcompat.widget.AppCompatButton btnAll = findViewById(R.id.btn_all_recipes);
-        androidx.appcompat.widget.AppCompatButton btnFavs = findViewById(R.id.btn_favorites_filter);
+        controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+        updateFilterUI();
+        updateFilterIndicator();
+    }
 
+    private void updateFilterUI() {
         int activeColor = Color.parseColor("#98D8B9");
         int inactiveColor = Color.TRANSPARENT;
 
-        if (isShowingFavorites) {
-            controller.loadFavoriteRecipes();
-            listHeader.setText("Favorites");
-            btnFavs.setBackgroundColor(activeColor);
-            btnAll.setBackgroundColor(inactiveColor);
-            btnAddMore.setVisibility(View.GONE);
-        } else {
-            controller.loadAllRecipes();
-            listHeader.setText("All Recipes");
-            btnAll.setBackgroundColor(activeColor);
-            btnFavs.setBackgroundColor(inactiveColor);
-            btnAddMore.setVisibility(View.VISIBLE);
+        listHeader.setText(isShowingFavorites ? "Favorites" : "All Recipes");
+        findViewById(R.id.btn_favorites_filter).setBackgroundColor(isShowingFavorites ? activeColor : inactiveColor);
+        findViewById(R.id.btn_all_recipes).setBackgroundColor(isShowingFavorites ? inactiveColor : activeColor);
+
+        btnAddMore.setVisibility(isShowingFavorites ? View.GONE : View.VISIBLE);
+    }
+
+    private void updateFilterIndicator() {
+        if (filterActiveIndicator != null) {
+            filterActiveIndicator.setVisibility(selectedTags.isEmpty() ? View.GONE : View.VISIBLE);
         }
     }
 
-    // Rendering logic: View only, no business logic
-
-    private void renderRecipes(List<Recipe> recipes) {
-        container.removeAllViews();
-        
-        if (recipes == null || recipes.isEmpty()) {
-            if (isShowingFavorites) {
-                emptyMessage.setText("No favorite recipes");
-                emptyMessage.setVisibility(View.VISIBLE);
-            } else {
-                emptyMessage.setText("No recipes found.");
-                emptyMessage.setVisibility(View.VISIBLE);
-            }
-        } else {
-            emptyMessage.setVisibility(View.GONE);
-            for (Recipe recipe : recipes) {
-                LinearLayout card = new LinearLayout(this);
-                card.setOrientation(LinearLayout.VERTICAL);
-                card.setBackgroundResource(R.drawable.recipe_button_selector);
-                card.setClickable(true);
-                card.setFocusable(true);
-                card.setPadding(40, 40, 40, 40);
-
-                LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-                    );
-                cardParams.setMargins(0, 0, 0, 40);
-                card.setLayoutParams(cardParams);
-
-                // Title
-                TextView title = new TextView(this);
-                title.setText(recipe.getName());
-                title.setTextSize(24);
-                title.setTypeface(null, Typeface.BOLD);
-                title.setTextColor(Color.BLACK);
-                card.addView(title);
-
-                // Stats row
-                RelativeLayout statsRow = new RelativeLayout(this);
-                statsRow.setPadding(0, 20, 0, 0);
-
-                TextView prep = new TextView(this);
-                prep.setText("Prep Time : " + recipe.getCookingTime() + "mins");
-                prep.setTypeface(null, Typeface.ITALIC);
-
-                TextView serves = new TextView(this);
-                serves.setText("Serves " + recipe.getServings());
-                RelativeLayout.LayoutParams servesParams = new RelativeLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-                    );
-                servesParams.addRule(RelativeLayout.ALIGN_PARENT_END);
-                serves.setLayoutParams(servesParams);
-
-                statsRow.addView(prep);
-                statsRow.addView(serves);
-                card.addView(statsRow);
-
-                // Navigate to detail via controller
-                card.setOnClickListener(v ->
-                controller.openRecipeDetail(this, recipe.getId())
-                    );
-
-                container.addView(card);
-            }
-        }
-    }
     @Override
     protected void onResume() {
         super.onResume();
-        // Clear search and refresh list when returning to this screen
-        searchView.setQuery("", false);
         searchView.clearFocus();
         refreshCurrentList();
     }
-
 }

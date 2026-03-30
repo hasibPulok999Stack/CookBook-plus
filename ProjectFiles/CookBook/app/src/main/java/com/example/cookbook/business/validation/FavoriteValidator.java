@@ -4,12 +4,11 @@ import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
 
 
-public class FavoriteValidator {
+public final class FavoriteValidator {
 
-    public static void validateFavoriteId(int id) {
-        RecipeValidator.validateId(id);
+    private FavoriteValidator() {
+        // Utility class
     }
-
     /**
      * Checks if the user is allowed to add another favorite.
      * * @param currentCount how many favorites already exist

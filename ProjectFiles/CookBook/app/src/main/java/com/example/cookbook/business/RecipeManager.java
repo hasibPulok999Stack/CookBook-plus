@@ -1,12 +1,14 @@
 package com.example.cookbook.business;
 
+import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.business.services.*;
 import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
-
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,28 +23,26 @@ public class RecipeManager {
     private final SearchServices searchServices;
     private final FilterServices filterServices;
 
-    // Orchestrated Use Cases
     private final GetFilteredRecipesUseCase filteredRecipesUseCase;
     private final CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase;
+    private final UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase;
+
 
     /**
      * INTERNAL WIRING: The Manager receives the Data Access interfaces
      * and constructs the entire internal business logic tree.
      */
     public RecipeManager(RecipeDataAccess recipeDB, RecipeTagDataAccess tagDB) {
-        // 1. Initialize all Services
         this.recipeServices = new RecipeServices(recipeDB);
         this.tagServices = new RecipeTagServices(tagDB);
         this.favoriteServices = new FavoriteServices(recipeDB);
 
-        // Initialize the missing ones
         this.searchServices = new SearchServices(recipeDB);
         this.filterServices = new FilterServices(recipeDB, tagDB);
 
-        // 2. Wire the Use Cases by passing the services they need
-        // This shows "High-Level Orchestration" between concepts.
-        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
+        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices, recipeServices);
         this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
+        this.updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
     }
 
     // --- High-Level Orchestrated Use Cases ---
@@ -51,15 +51,37 @@ public class RecipeManager {
         return filteredRecipesUseCase.execute(query, tagIds, favsOnly);
     }
 
-    public Recipe createRecipeWithTags(Recipe draft, List<String> tagNames) {
-        return createRecipeWithTagsUseCase.execute(draft, tagNames);
+    public List<Recipe> getFavoriteRecipes() {
+        return filteredRecipesUseCase.execute("", new ArrayList<>(), true);
     }
+
+    public Recipe createRecipeWithTags(String name, List<RawIngredientData> rawIngredients, String instructions,
+                                       String prepTime, String servings, List<Integer> tagIds) {
+
+        validateRecipeData(name, prepTime, servings);
+        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        int time = Integer.parseInt(prepTime);
+        int serves = Integer.parseInt(servings);
+
+        Recipe draft = new Recipe(0, name, ingredients, instructions, time, serves, new ArrayList<>(), false);
+
+        return createRecipeWithTagsUseCase.execute(draft, tagIds);
+    }
+
+    public Recipe updateRecipeWithTags(int recipeId, String name, List<RawIngredientData> rawIngredients, String instructions,
+                                       String prepTime, String servings, List<Integer> tagIds)  {
+
+        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        int time = Integer.parseInt(prepTime);
+        int serves = Integer.parseInt(servings);
+
+        return updateRecipeWithTagsUseCase.execute(recipeId, name, ingredients, instructions, time, serves, tagIds);
+    }
+
 
     public Recipe toggleFavorite(int id) {
         return favoriteServices.toggleFavorite(id);
     }
-
-    // --- Basic Recipe Management (Delegated) ---
 
     public List<Recipe> getAllRecipes() {
         return recipeServices.getAllRecipes();
@@ -69,19 +91,9 @@ public class RecipeManager {
         return recipeServices.getRecipeById(id);
     }
 
-    public Recipe saveRecipe(Recipe recipe) {
-        if (recipe.getId() <= 0) {
-            return recipeServices.createRecipe(recipe);
-        } else {
-            return recipeServices.updateRecipe(recipe);
-        }
-    }
-
     public Recipe deleteRecipe(int id) {
         return recipeServices.deleteRecipe(id);
     }
-
-    // --- Tag Management (Delegated) ---
 
     public List<RecipeTag> getAvailableTags() {
         return tagServices.getAllTags();
@@ -90,4 +102,31 @@ public class RecipeManager {
     public RecipeTag createNewTag(String name) {
         return tagServices.createTag(name);
     }
+    public void deleteTag(int tagId) {
+        tagServices.deleteTag(tagId);
+    }
+
+    private void validateRecipeData(String name, String prepTime, String servings) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Recipe name is required.");
+        }
+        if (!prepTime.matches("\\d+")) {
+            throw new IllegalArgumentException("Preparation time must be a positive number.");
+        }
+        if (!servings.matches("\\d+")) {
+            throw new IllegalArgumentException("Servings must be a positive number.");
+        }
+    }
+    private List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
+        List<Ingredient> domainList = new ArrayList<>();
+        for (RawIngredientData dto : raw) {
+            domainList.add(new Ingredient(
+                    dto.getNameStr(),
+                    Double.parseDouble(dto.getQuantityStr()),
+                    dto.getUnit()
+            ));
+        }
+        return domainList;
+    }
+
 }
