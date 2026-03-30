@@ -3,7 +3,7 @@ package com.example.cookbook.business.validation;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
 
-public class SearchValidator {
+public final class SearchValidator {
 
     /**
      * THE ORCHESTRATOR: Combines validation and normalization.

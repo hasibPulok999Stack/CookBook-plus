@@ -6,7 +6,7 @@ import com.example.cookbook.models.RecipeTag;
 
 import java.util.List;
 
-public class RecipeTagValidator {
+public final class RecipeTagValidator {
 
     private RecipeTagValidator() {
         // Utility class

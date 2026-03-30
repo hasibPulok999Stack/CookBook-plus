@@ -23,17 +23,25 @@ public class RecipeController {
         this.viewModel = viewModel;
     }
     public void openManageTags(android.content.Context context) {
-        // Navigates to the new Activity (which we will create next)
         Intent intent = new Intent(context, com.example.cookbook.presentation.view.ManageTagsActivity.class);
         context.startActivity(intent);
     }
-
-    public void createNewTag(String tagName) {
-        recipeManager.createNewTag(tagName);
-        // You could also update a ViewModel here if you're showing a list of tags
+    public void deleteTag(int tagId) {
+        recipeManager.deleteTag(tagId);
+        refreshTags();
     }
+
+    public void refreshTags() {
+        List<RecipeTag> freshTags = recipeManager.getAvailableTags();
+        viewModel.setAvailableTags(freshTags);
+    }
+
+    public void createNewTag(String name) {
+        recipeManager.createNewTag(name);
+        refreshTags();
+    }
+
     public void search(String query, boolean favoritesOnly, List<Integer> tags) {
-        // This now matches the signature of RecipeManager's use case logic
         List<Recipe> filteredRecipes = recipeManager.getFilteredResults(query, tags, favoritesOnly);
         viewModel.setRecipes(filteredRecipes);
     }

@@ -5,21 +5,10 @@ import com.example.cookbook.business.constants.BusinessRuleConstants;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
 
-public class RecipeValidator {
+public final class RecipeValidator {
 
     private RecipeValidator() {
         // Utility class
-    }
-
-    public static void validateId(int id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.INVALID_ID);
-        }
-    }
-
-    public static void validateRecipeForUpdate(Recipe recipe) {
-        validateRecipe(recipe);
-        validateId(recipe.getId());
     }
 
     public static void validateRecipe(Recipe recipe) {
@@ -53,6 +42,10 @@ public class RecipeValidator {
         // 5. Deep Logic: Cross-Field Consistency Check
         validateTagConsistency(recipe);
     }
+    public static void validateRecipeForUpdate(Recipe recipe) {
+        BaseValidator.validateId(recipe.getId());
+        validateRecipe(recipe);
+    }
 
     /**
      * Verifies that the 'Quick Meal' tag isn't misapplied to recipes with long cook times.
@@ -61,12 +54,10 @@ public class RecipeValidator {
     private static void validateTagConsistency(Recipe recipe) {
         boolean isQuickMeal = false;
 
-        if (recipe.getRecipeTags() != null) {
-            for (RecipeTag tag : recipe.getRecipeTags()) {
-                if (tag.getTagName().equalsIgnoreCase(BusinessRuleConstants.QUICK_MEAL_TAG_NAME)) {
-                    isQuickMeal = true;
-                    break;
-                }
+        for (RecipeTag tag : recipe.getRecipeTags()) {
+            if (tag.getTagName().equalsIgnoreCase(BusinessRuleConstants.QUICK_MEAL_TAG_NAME)) {
+                isQuickMeal = true;
+                break;
             }
         }
 

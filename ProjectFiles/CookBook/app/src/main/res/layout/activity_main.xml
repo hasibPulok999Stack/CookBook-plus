@@ -93,10 +93,11 @@
             android:layout_width="50dp"
             android:layout_height="50dp"
             android:layout_marginStart="12dp"
-            android:background="@drawable/recipe_detail_box"
+            android:background="@drawable/rounded_background"
+            android:backgroundTint="#42855B"
             android:contentDescription="Filter by tags"
             android:src="@android:drawable/ic_menu_manage"
-            app:tint="#42855B" />
+            app:tint="#FFFFFF" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

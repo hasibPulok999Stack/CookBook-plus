@@ -44,7 +44,6 @@ public class MainActivity extends AppCompatActivity {
     private SearchView searchView;
     private boolean isShowingFavorites = false;
     private List<Integer> selectedTags = new ArrayList<>();
-    private List<String> availableTags = new ArrayList<>();
     private ImageButton btnFilter;
 
     @Override
@@ -53,23 +52,19 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-
         viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         controller = Services.getRecipeController(this, viewModel);
 
-
         initViews();
-
         setupRecyclerView();
         setupSearchView();
         setupFilterButtons();
 
-
         viewModel.getRecipes().observe(this, this::handleRecipeUpdate);
-
 
         refreshCurrentList();
     }
+
     private void initViews() {
         recyclerView = findViewById(R.id.recipeRecyclerView);
         listHeader = findViewById(R.id.listHeader);
@@ -78,7 +73,6 @@ public class MainActivity extends AppCompatActivity {
         btnManageTags = findViewById(R.id.btn_manage_tags);
         searchView = findViewById(R.id.searchView);
         btnFilter = findViewById(R.id.btn_filter);
-
 
         View mainView = findViewById(R.id.main);
         if (mainView != null) {
@@ -99,14 +93,12 @@ public class MainActivity extends AppCompatActivity {
 
         btnFilter.setOnClickListener(v -> showTagDropdown());
     }
+
     private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-
         adapter = new RecipeAdapter(recipeId ->
                 controller.openRecipeDetail(this, recipeId)
         );
-
         recyclerView.setAdapter(adapter);
     }
 
@@ -121,19 +113,16 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-
     private void setupSearchView() {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                // Include selectedTags here!
                 controller.search(query, isShowingFavorites, selectedTags);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                // Real-time filtering with tags
                 controller.search(newText, isShowingFavorites, selectedTags);
                 return true;
             }
@@ -141,7 +130,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showTagDropdown() {
-        // 1. Ask for Strings only (Dumb View approach)
         List<String> tagNamesList = controller.getAvailableTagNames();
         if (tagNamesList == null || tagNamesList.isEmpty()) {
             Toast.makeText(this, "No tags available", Toast.LENGTH_SHORT).show();
@@ -149,8 +137,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         String[] tagNames = tagNamesList.toArray(new String[0]);
-
-        // 2. FIX: Initialize the checked state based on our selectedTags IDs
         boolean[] checkedItems = new boolean[tagNames.length];
         for (int i = 0; i < tagNames.length; i++) {
             int tagId = controller.getTagIdAt(i);
@@ -160,7 +146,6 @@ public class MainActivity extends AppCompatActivity {
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Filter by Tags")
                 .setMultiChoiceItems(tagNames, checkedItems, (dialog, which, isChecked) -> {
-                    // 3. Translate index to ID via Controller
                     int tagId = controller.getTagIdAt(which);
                     if (isChecked) {
                         if (!selectedTags.contains(tagId)) selectedTags.add(tagId);
@@ -168,7 +153,6 @@ public class MainActivity extends AppCompatActivity {
                         selectedTags.remove(Integer.valueOf(tagId));
                     }
                 })
-                // 4. FIX: Add the Positive Button to trigger the update
                 .setPositiveButton("Apply", (dialog, which) -> {
                     controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
                 })
@@ -176,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
                     selectedTags.clear();
                     controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
                 })
+                .setNeutralButton("Close", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
@@ -197,13 +182,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshCurrentList() {
-
         controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
         updateFilterUI();
     }
 
     private void updateFilterUI() {
-
         int activeColor = Color.parseColor("#98D8B9");
         int inactiveColor = Color.TRANSPARENT;
 
@@ -219,9 +202,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         searchView.setQuery("", false);
         searchView.clearFocus();
-
         selectedTags.clear();
-
         refreshCurrentList();
     }
 }

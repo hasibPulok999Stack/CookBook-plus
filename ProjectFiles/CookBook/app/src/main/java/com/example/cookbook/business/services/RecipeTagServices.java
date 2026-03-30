@@ -1,6 +1,7 @@
 package com.example.cookbook.business.services;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
+import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeTagValidator;
 import com.example.cookbook.business.validation.RecipeValidator;
 import com.example.cookbook.models.RecipeTag;
@@ -35,7 +36,7 @@ public class RecipeTagServices {
      * @param id must be > 0
      */
     public RecipeTag getTagById(int id) {
-        RecipeValidator.validateId(id);
+        BaseValidator.validateId(id);
         return recipeTagDataAccess.getTagById(id);
     }
 
@@ -84,7 +85,7 @@ public class RecipeTagServices {
      * @return the deleted tag
      */
     public RecipeTag deleteTag(int id) {
-        RecipeValidator.validateId(id);
+        BaseValidator.validateId(id);
         RecipeTag existing = recipeTagDataAccess.getTagById(id);
         return recipeTagDataAccess.deleteTag(existing);
     }

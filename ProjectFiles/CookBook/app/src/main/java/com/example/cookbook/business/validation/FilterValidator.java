@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class FilterValidator {
+public final class FilterValidator {
 
     /**
      * Validates a list of tag IDs for a filter request.
@@ -29,7 +29,7 @@ public class FilterValidator {
             if (id == null) {
                 throw new IllegalArgumentException(BusinessExceptionStrings.NULL_ID_IN_LIST);
             }
-            RecipeValidator.validateId(id);
+            BaseValidator.validateId(id);
         }
 
         // 3. Logic Check: Are there duplicates?

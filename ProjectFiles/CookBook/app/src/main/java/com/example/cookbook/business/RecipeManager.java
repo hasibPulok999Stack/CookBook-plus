@@ -102,6 +102,9 @@ public class RecipeManager {
     public RecipeTag createNewTag(String name) {
         return tagServices.createTag(name);
     }
+    public void deleteTag(int tagId) {
+        tagServices.deleteTag(tagId);
+    }
 
     private void validateRecipeData(String name, String prepTime, String servings) {
         if (name == null || name.trim().isEmpty()) {

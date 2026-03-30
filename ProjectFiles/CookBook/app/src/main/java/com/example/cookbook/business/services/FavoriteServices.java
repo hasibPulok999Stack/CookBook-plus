@@ -1,6 +1,7 @@
 package com.example.cookbook.business.services;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
+import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.FavoriteValidator;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
@@ -37,7 +38,7 @@ public class FavoriteServices {
      * @return the updated recipe with the new favorite status
      */
     public Recipe toggleFavorite(int id) {
-        FavoriteValidator.validateFavoriteId(id);
+        BaseValidator.validateId(id);
         Recipe current = recipeDataAccess.getRecipeById(id);
         if (current == null) {
             throw new IllegalArgumentException("Recipe not found");

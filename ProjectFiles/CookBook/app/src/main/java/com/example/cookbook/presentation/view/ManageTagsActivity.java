@@ -1,13 +1,15 @@
 package com.example.cookbook.presentation.view;
 
 import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.cookbook.R;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.example.cookbook.presentation.adapter.TagAdapter;
 import com.example.cookbook.application.Services;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.presentation.controller.RecipeController;
@@ -15,30 +17,57 @@ import com.example.cookbook.presentation.controller.RecipeController;
 
 public class ManageTagsActivity extends AppCompatActivity {
     private RecipeController controller;
+    private RecipeViewModel viewModel;
     private EditText tagInput;
-    private View btnSaveTag;
+    private RecyclerView recyclerView;
+    private TagAdapter adapter;
+    private ImageButton btnBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_manage_tags);
 
-        // Standard setup
-        RecipeViewModel viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().hide();
+        }
+        btnBack = findViewById(R.id.btn_back);
+        btnBack.setOnClickListener(v -> finish());
+
+        viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         controller = Services.getRecipeController(this, viewModel);
 
-        tagInput = findViewById(R.id.et_tag_name);
-        btnSaveTag = findViewById(R.id.btn_save_tag);
+        setupRecyclerView();
 
-        btnSaveTag.setOnClickListener(v -> {
-            String name = tagInput.getText().toString().trim();
-            if (!name.isEmpty()) {
-                controller.createNewTag(name);
-                Toast.makeText(this, "Tag '" + name + "' created!", Toast.LENGTH_SHORT).show();
-                tagInput.setText(""); // Clear for next tag
-            } else {
-                tagInput.setError("Tag name cannot be empty");
-            }
+        tagInput = findViewById(R.id.et_tag_name);
+        findViewById(R.id.btn_save_tag).setOnClickListener(v -> saveTag());
+
+        viewModel.getAvailableTags().observe(this, tags -> {
+            adapter.setTags(tags);
         });
+
+        controller.refreshTags();
+    }
+
+    private void setupRecyclerView() {
+        recyclerView = findViewById(R.id.rv_tags_list);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        adapter = new TagAdapter(tagId -> {
+            controller.deleteTag(tagId);
+            Toast.makeText(this, "Tag deleted", Toast.LENGTH_SHORT).show();
+        });
+        recyclerView.setAdapter(adapter);
+    }
+
+    private void saveTag() {
+        String name = tagInput.getText().toString().trim();
+        if (!name.isEmpty()) {
+            controller.createNewTag(name);
+            tagInput.setText("");
+            Toast.makeText(this, "Tag saved!", Toast.LENGTH_SHORT).show();
+        } else {
+            tagInput.setError("Required");
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.example.cookbook.business.services;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeValidator;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
@@ -30,7 +31,7 @@ public class RecipeServices {
     }
 
     public Recipe getRecipeById(int id) {
-        RecipeValidator.validateId(id);
+        BaseValidator.validateId(id);
         return recipeDataAccess.getRecipeById(id);
     }
 
