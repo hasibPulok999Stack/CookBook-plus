@@ -2,6 +2,8 @@ package com.example.cookbook.application;
 
 import android.content.Context;
 import com.example.cookbook.business.RecipeManager;
+import com.example.cookbook.business.services.*;
+import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.persistence.RealDB.DatabaseHelper;
 import com.example.cookbook.persistence.RealDB.SQLiteRecipePersistence;
 import com.example.cookbook.persistence.RealDB.SQLiteRecipeTagPersistence;
@@ -30,9 +32,27 @@ public class Services {
             RecipeDataAccess recipeDB = new SQLiteRecipePersistence(dbHelper);
             RecipeTagDataAccess tagDB = new SQLiteRecipeTagPersistence(dbHelper);
 
-            // 2. Injection: Wire the Persistence into the Business Facade
-            // The Manager will then internally wire the Services and Use Cases.
-            recipeManager = new RecipeManager(recipeDB, tagDB);
+            // 2. Composition: Build the Business Services
+            RecipeServices recipeServices = new RecipeServices(recipeDB);
+            RecipeTagServices tagServices = new RecipeTagServices(tagDB);
+            FavoriteServices favoriteServices = new FavoriteServices(recipeDB);
+            SearchServices searchServices = new SearchServices(recipeDB);
+            FilterServices filterServices = new FilterServices(recipeDB);
+
+            // 3. Composition: Build the Use Cases
+            GetFilteredRecipesUseCase filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
+            CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
+            UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
+
+            // 4. Injection: Wire everything into the Manager
+            recipeManager = new RecipeManager(
+                    recipeServices,
+                    tagServices,
+                    favoriteServices,
+                    filteredRecipesUseCase,
+                    createRecipeWithTagsUseCase,
+                    updateRecipeWithTagsUseCase
+            );
         }
         return recipeManager;
     }

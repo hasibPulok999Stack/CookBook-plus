@@ -6,8 +6,6 @@ import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
-import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +18,6 @@ public class RecipeManager {
     private final RecipeServices recipeServices;
     private final RecipeTagServices tagServices;
     private final FavoriteServices favoriteServices;
-    private final SearchServices searchServices;
-    private final FilterServices filterServices;
 
     private final GetFilteredRecipesUseCase filteredRecipesUseCase;
     private final CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase;
@@ -29,30 +25,28 @@ public class RecipeManager {
 
 
     /**
-     * INTERNAL WIRING: The Manager receives the Data Access interfaces
-     * and constructs the entire internal business logic tree.
+     * Dependency Injection Constructor: Receives its internal components
+     * pre-constructed from the Composition Root (Services.java).
      */
-    public RecipeManager(RecipeDataAccess recipeDB, RecipeTagDataAccess tagDB) {
-        this.recipeServices = new RecipeServices(recipeDB);
-        this.tagServices = new RecipeTagServices(tagDB);
-        this.favoriteServices = new FavoriteServices(recipeDB);
-
-        this.searchServices = new SearchServices(recipeDB);
-        this.filterServices = new FilterServices(recipeDB, tagDB);
-
-        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices, recipeServices);
-        this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
-        this.updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
+    public RecipeManager(RecipeServices recipeServices,
+                         RecipeTagServices tagServices,
+                         FavoriteServices favoriteServices,
+                         GetFilteredRecipesUseCase filteredRecipesUseCase,
+                         CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase,
+                         UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase) {
+        
+        this.recipeServices = recipeServices;
+        this.tagServices = tagServices;
+        this.favoriteServices = favoriteServices;
+        this.filteredRecipesUseCase = filteredRecipesUseCase;
+        this.createRecipeWithTagsUseCase = createRecipeWithTagsUseCase;
+        this.updateRecipeWithTagsUseCase = updateRecipeWithTagsUseCase;
     }
 
     // --- High-Level Orchestrated Use Cases ---
 
     public List<Recipe> getFilteredResults(String query, List<Integer> tagIds, boolean favsOnly) {
         return filteredRecipesUseCase.execute(query, tagIds, favsOnly);
-    }
-
-    public List<Recipe> getFavoriteRecipes() {
-        return filteredRecipesUseCase.execute("", new ArrayList<>(), true);
     }
 
     public Recipe createRecipeWithTags(String name, List<RawIngredientData> rawIngredients, String instructions,

@@ -3,6 +3,7 @@ package com.example.cookbook.persistence.StubDatabase;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.cookbook.exceptions.DataAccessException;
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.Recipe;
@@ -37,28 +38,37 @@ public class StubRecipePersistence implements RecipeDataAccess {
         if (recipe == null) {
             throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
-        if (recipe.getId() > 0 && containsId(recipe.getId())) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
-        }
 
-        final Recipe recipeToStore;
-        if (recipe.getId() <= 0) {
-            recipeToStore = new Recipe(
-                    nextId++,
-                    recipe.getName(),
-                    recipe.getIngredients(),
-                    recipe.getInstructions(),
-                    recipe.getCookingTime(),
-                    recipe.getServings(),
-                    recipe.getRecipeTags(),
-                    recipe.isFavorite());
-        } else {
-            recipeToStore = new Recipe(recipe);
-            nextId = Math.max(nextId, recipe.getId() + 1);
-        }
+        try {
+            // ID Collision Check
+            if (recipe.getId() > 0 && containsId(recipe.getId())) {
+                throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
+            }
 
-        recipes.add(new Recipe(recipeToStore));
-        return new Recipe(recipeToStore);
+            final Recipe recipeToStore;
+            if (recipe.getId() <= 0) {
+                recipeToStore = new Recipe(
+                        nextId++,
+                        recipe.getName(),
+                        recipe.getIngredients(),
+                        recipe.getInstructions(),
+                        recipe.getCookingTime(),
+                        recipe.getServings(),
+                        recipe.getRecipeTags(),
+                        recipe.isFavorite());
+            } else {
+                recipeToStore = new Recipe(recipe);
+                nextId = Math.max(nextId, recipe.getId() + 1);
+            }
+
+            recipes.add(new Recipe(recipeToStore));
+            return new Recipe(recipeToStore);
+        } catch (IllegalArgumentException e) {
+            throw e; // Pass through validation errors
+        } catch (Exception e) {
+            // Catch-all for any unexpected memory/logic issues
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+        }
     }
 
     @Override
@@ -66,16 +76,19 @@ public class StubRecipePersistence implements RecipeDataAccess {
         if (recipe == null) {
             throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
-        if (recipe.getId() <= 0) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
-        }
 
-        for (int i = 0; i < recipes.size(); i++) {
-            if (recipes.get(i).getId() == recipe.getId()) {
-                return new Recipe(recipes.remove(i));
+        try {
+            for (int i = 0; i < recipes.size(); i++) {
+                if (recipes.get(i).getId() == recipe.getId()) {
+                    return new Recipe(recipes.remove(i));
+                }
             }
+            throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+        } catch (RecipeNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override
@@ -83,17 +96,20 @@ public class StubRecipePersistence implements RecipeDataAccess {
         if (recipe == null) {
             throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
-        if (recipe.getId() <= 0) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
-        }
 
-        for (int i = 0; i < recipes.size(); i++) {
-            if (recipes.get(i).getId() == recipe.getId()) {
-                recipes.set(i, new Recipe(recipe));
-                return new Recipe(recipe);
+        try {
+            for (int i = 0; i < recipes.size(); i++) {
+                if (recipes.get(i).getId() == recipe.getId()) {
+                    recipes.set(i, new Recipe(recipe));
+                    return new Recipe(recipe);
+                }
             }
+            throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+        } catch (RecipeNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override
@@ -148,21 +164,6 @@ public class StubRecipePersistence implements RecipeDataAccess {
             }
         }
 
-        return results;
-    }
-
-    @Override
-    public List<Recipe> getRecipesByTags(List<RecipeTag> tags) {
-        if (tags == null || tags.isEmpty()) {
-            return getAllRecipes();
-        }
-
-        List<Recipe> results = new ArrayList<>();
-        for (Recipe recipe : recipes) {
-            if (recipe.getRecipeTags().containsAll(tags)) {
-                results.add(new Recipe(recipe));
-            }
-        }
         return results;
     }
 

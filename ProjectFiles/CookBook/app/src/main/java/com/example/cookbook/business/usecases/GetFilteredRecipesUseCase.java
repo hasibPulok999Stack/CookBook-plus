@@ -3,14 +3,9 @@ package com.example.cookbook.business.usecases;
 import com.example.cookbook.business.services.SearchServices;
 import com.example.cookbook.business.services.FilterServices;
 import com.example.cookbook.business.services.FavoriteServices;
-import com.example.cookbook.business.services.RecipeServices;
 import com.example.cookbook.models.Recipe;
-import com.example.cookbook.models.RecipeTag;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Use Case: High-level orchestration for finding recipes.
@@ -21,16 +16,13 @@ public class GetFilteredRecipesUseCase {
     private final SearchServices searchServices;
     private final FilterServices filterServices;
     private final FavoriteServices favoriteServices;
-    private final RecipeServices recipeServices;
 
     public GetFilteredRecipesUseCase(SearchServices searchServices,
                                      FilterServices filterServices,
-                                     FavoriteServices favoriteServices,
-                                     RecipeServices recipeServices) {
+                                     FavoriteServices favoriteServices) {
         this.searchServices = searchServices;
         this.filterServices = filterServices;
         this.favoriteServices = favoriteServices;
-        this.recipeServices = recipeServices;
     }
 
     /**
@@ -43,39 +35,23 @@ public class GetFilteredRecipesUseCase {
      */
     public List<Recipe> execute(String query, List<Integer> tagIds, boolean favoritesOnly) {
         boolean isQueryEmpty = (query == null || query.trim().isEmpty());
-        boolean areTagsEmpty = (tagIds == null || tagIds.isEmpty());
 
-        List<Recipe> resultPool;
-
-        // STEP 1: Get the "Source Pool" (All vs Favorites, Searched vs Everything)
         if (favoritesOnly) {
-            resultPool = isQueryEmpty ?
+            List<Recipe> favoritesPool = isQueryEmpty ?
                     favoriteServices.getFavoriteRecipes() :
                     searchServices.searchFavoriteRecipesByName(query);
+            
+            return filterServices.applyStrictAndFilter(favoritesPool, tagIds);
         } else {
-            resultPool = isQueryEmpty ?
-                    recipeServices.getAllRecipes() :
-                    searchServices.searchRecipesByName(query);
+            if (isQueryEmpty) {
+                // IMPORTANT: When query is empty in All Recipes mode, 
+                // we call getRecipesByTagIds which uses the efficient DB query.
+                return filterServices.getRecipesByTagIds(tagIds);
+            } else {
+                // If there is a name search, fetch those and refine by tags in-memory.
+                List<Recipe> searchPool = searchServices.searchRecipesByName(query);
+                return filterServices.applyStrictAndFilter(searchPool, tagIds);
+            }
         }
-
-        // STEP 2: Apply the "AND" Tag Filter to whatever is in the pool
-        // This now works even if search is empty because the pool contains ALL recipes.
-        if (!areTagsEmpty) {
-            resultPool = applyConsistentTagFilter(resultPool, tagIds);
-        }
-
-        return resultPool;
-    }
-
-    private List<Recipe> applyConsistentTagFilter(List<Recipe> pool, List<Integer> tagIds) {
-        if (tagIds == null || tagIds.isEmpty()) return pool;
-        return pool.stream()
-                .filter(recipe -> {
-                    Set<Integer> recipeTagIds = recipe.getRecipeTags().stream()
-                            .map(RecipeTag::getTagId)
-                            .collect(Collectors.toSet());
-                    return recipeTagIds.containsAll(tagIds);
-                })
-                .collect(Collectors.toList());
     }
 }
