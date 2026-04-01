@@ -11,7 +11,6 @@ public final class ValidationMessages {
 
     // Ingredient Errors
     public static final String INGREDIENT_NAME_EMPTY = "Ingredient name cannot be empty.";
-    public static final String SELECT_UNIT_PROMPT = "Select Unit";
     public static final String UNIT_REQUIRED = "Please select a unit for %s"; // Uses %s for the name
     public static final String QTY_POSITIVE = "Quantity for %s must be greater than zero.";
     public static final int MAX_DECIMAL_PLACES = 2;

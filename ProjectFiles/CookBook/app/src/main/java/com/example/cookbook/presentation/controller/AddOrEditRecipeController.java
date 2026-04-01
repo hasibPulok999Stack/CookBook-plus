@@ -3,6 +3,8 @@ package com.example.cookbook.presentation.controller;
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.exceptions.DataAccessException;
+import com.example.cookbook.exceptions.RecipeNotFoundException;
+import com.example.cookbook.presentation.constants.ViewConstants;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.Ingredient;
@@ -12,6 +14,7 @@ import com.example.cookbook.exceptions.InvalidInputException;
 import com.example.cookbook.business.RecipeManager;
 
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -32,9 +35,8 @@ public class AddOrEditRecipeController {
     public void loadRecipeForEditing(int recipeId) {
         this.currentRecipeId = recipeId;
 
-        Recipe recipe = manager.getRecipeById(recipeId);
-
         try {
+            Recipe recipe = manager.getRecipeById(recipeId);
             if (recipe != null) {
                 viewModel.clearDraft();
 
@@ -50,19 +52,19 @@ public class AddOrEditRecipeController {
 
                 viewModel.setSelectedRecipe(recipe);
             }
-        } catch (DataAccessException e) {
-            viewModel.setErrorMessage("Could not load recipe: " + e.getMessage());
+        } catch (RecipeNotFoundException | DataAccessException | IllegalArgumentException e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_RECIPE_PREFIX + e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_RECIPE_UNEXPECTED);
         }
     }
 
     /**
      * The Master "Save" method.
-     * Returns the error message if failed, or null if successful.
      */
     public void handleSave(String name, List<RawIngredientData> ingredients,
-                             String instructions, String prepTime, String servings, List<Integer> selectedTagIds) {
+                           String instructions, String prepTime, String servings, List<Integer> selectedTagIds) {
         try {
-
             RecipeInputValidator.validate(name, ingredients, instructions, prepTime, servings);
 
             if (currentRecipeId == 0) {
@@ -72,19 +74,24 @@ public class AddOrEditRecipeController {
             }
             viewModel.setErrorMessage(null);
             viewModel.setSaveSuccess(true);
-        } catch (InvalidInputException | IllegalArgumentException |
-                 BusinessRuleException | DataAccessException e) {
-
+        } catch (InvalidInputException | IllegalArgumentException | BusinessRuleException | DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
             viewModel.setSaveSuccess(false);
-
         } catch (Exception e) {
-            viewModel.setErrorMessage("An unexpected error occurred: " + e.getMessage());
+            viewModel.setErrorMessage(ViewConstants.ERROR_SAVE_UNEXPECTED_PREFIX + e.getMessage());
             viewModel.setSaveSuccess(false);
         }
     }
 
     public List<RecipeTag> getAvailableTags() {
-        return manager.getAvailableTags();
+        try {
+            return manager.getAvailableTags();
+        } catch (DataAccessException e) {
+            viewModel.setErrorMessage(e.getMessage());
+            return new ArrayList<>();
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_AVAILABLE_TAGS);
+            return new ArrayList<>();
+        }
     }
 }

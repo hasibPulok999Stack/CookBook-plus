@@ -9,6 +9,7 @@ import com.example.cookbook.exceptions.InvalidInputException;
 import com.example.cookbook.exceptions.RecipeTagNotFoundException;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.presentation.InputValidation.RecipeTagInputValidator;
+import com.example.cookbook.presentation.constants.ViewConstants;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 
 import java.util.List;
@@ -28,12 +29,13 @@ public class RecipeTagController {
             viewModel.setAvailableTags(freshTags);
         } catch (DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_TAGS);
         }
     }
 
     public void createNewTag(String name) {
         try {
-
             RecipeTagInputValidator.validate(name);
             recipeManager.createNewTag(name);
             refreshTags();
@@ -41,7 +43,7 @@ public class RecipeTagController {
         } catch (InvalidInputException | IllegalArgumentException | BusinessRuleException | DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
         } catch (Exception e) {
-            viewModel.setErrorMessage("An unexpected error occurred.");
+            viewModel.setErrorMessage(ViewConstants.ERROR_CREATE_TAG_UNEXPECTED);
         }
     }
 
@@ -49,8 +51,11 @@ public class RecipeTagController {
         try {
             recipeManager.deleteTag(tagId);
             refreshTags();
-        } catch (RecipeTagNotFoundException | DataAccessException | IllegalArgumentException e) {
+            viewModel.setErrorMessage(null);
+        } catch (RecipeTagNotFoundException | DataAccessException | IllegalArgumentException | BusinessRuleException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_DELETE_TAG_UNEXPECTED);
         }
     }
 }

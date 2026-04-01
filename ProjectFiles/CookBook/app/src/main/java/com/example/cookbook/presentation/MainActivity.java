@@ -5,7 +5,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -20,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.presentation.constants.ViewConstants;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.application.Services;
@@ -32,7 +32,6 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private RecipeViewModel viewModel;
     private RecipeController controller;
 
     private RecyclerView recyclerView;
@@ -41,10 +40,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView listHeader;
     private TextView emptyMessage;
     private View btnAddMore;
-    private View btnManageTags;
     private SearchView searchView;
     private boolean isShowingFavorites = false;
-    private ImageButton btnFilter;
     private View filterActiveIndicator;
 
     @Override
@@ -53,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        RecipeViewModel viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         controller = Services.getRecipeController(this, viewModel);
 
         initViews();
@@ -71,9 +68,7 @@ public class MainActivity extends AppCompatActivity {
         listHeader = findViewById(R.id.listHeader);
         emptyMessage = findViewById(R.id.tv_empty_message);
         btnAddMore = findViewById(R.id.btn_add_more);
-        btnManageTags = findViewById(R.id.btn_manage_tags);
         searchView = findViewById(R.id.searchView);
-        btnFilter = findViewById(R.id.btn_filter);
         filterActiveIndicator = findViewById(R.id.filter_active_indicator);
 
         View mainView = findViewById(R.id.main);
@@ -89,18 +84,18 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(MainActivity.this, AddOrEditRecipeActivity.class))
         );
 
-        btnManageTags.setOnClickListener(v ->
+        findViewById(R.id.btn_manage_tags).setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, ManageTagsActivity.class))
         );
 
-        btnFilter.setOnClickListener(v -> showTagDropdown());
+        findViewById(R.id.btn_filter).setOnClickListener(v -> showTagDropdown());
     }
 
     private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RecipeAdapter(recipeId -> {
             Intent intent = new Intent(MainActivity.this, com.example.cookbook.presentation.view.RecipeDetailActivity.class);
-            intent.putExtra("RECIPE_ID", recipeId);
+            intent.putExtra(ViewConstants.EXTRA_RECIPE_ID, recipeId);
             startActivity(intent);
         });
         recyclerView.setAdapter(adapter);
@@ -110,14 +105,13 @@ public class MainActivity extends AppCompatActivity {
         if (recipes == null || recipes.isEmpty()) {
             emptyMessage.setVisibility(View.VISIBLE);
 
-            // Check Controller for tags instead of local list
             boolean hasTags = !controller.getCurrentSelectedTagNames().isEmpty();
             boolean hasQuery = !searchView.getQuery().toString().isEmpty();
 
             if (hasTags || hasQuery) {
-                emptyMessage.setText("No recipes match your search/filters.");
+                emptyMessage.setText(ViewConstants.MESSAGE_NO_MATCHING_RECIPES);
             } else {
-                emptyMessage.setText(isShowingFavorites ? "No favorite recipes yet." : "Your cookbook is empty!");
+                emptyMessage.setText(isShowingFavorites ? ViewConstants.MESSAGE_NO_FAVORITES_YET : ViewConstants.MESSAGE_COOKBOOK_EMPTY);
             }
             adapter.setRecipes(new ArrayList<>());
         } else {
@@ -131,7 +125,6 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 searchView.clearFocus();
-                // Pass null for tags; let the Controller use its internal currentSelectedTagIds
                 controller.search(query, isShowingFavorites, null);
                 return true;
             }
@@ -145,17 +138,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showTagDropdown() {
-        // 1. Get ONLY names from the controller
         List<String> allTagNames = controller.getAvailableTagNames();
         if (allTagNames == null || allTagNames.isEmpty()) {
-            Toast.makeText(this, "No tags available", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, ViewConstants.TOAST_NO_TAGS_AVAILABLE, Toast.LENGTH_SHORT).show();
             return;
         }
 
         String[] nameArray = allTagNames.toArray(new String[0]);
         boolean[] checkedItems = new boolean[nameArray.length];
 
-        // 2. Track selected NAMES instead of IDs in the UI layer
         List<String> tempSelectedNames = controller.getCurrentSelectedTagNames();
 
         for (int i = 0; i < nameArray.length; i++) {
@@ -163,7 +154,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Filter by Tags")
+                .setTitle(ViewConstants.DIALOG_TITLE_FILTER_TAGS)
                 .setMultiChoiceItems(nameArray, checkedItems, (dialog, which, isChecked) -> {
                     String tagName = nameArray[which];
                     if (isChecked) {
@@ -172,13 +163,11 @@ public class MainActivity extends AppCompatActivity {
                         tempSelectedNames.remove(tagName);
                     }
                 })
-                .setPositiveButton("Apply", (dialog, which) -> {
-                    // 3. Send names to the controller. Let the Controller find the IDs.
+                .setPositiveButton(ViewConstants.DIALOG_BUTTON_APPLY, (dialog, which) -> {
                     controller.updateTagFiltersByNames(tempSelectedNames);
-                    // The controller will then trigger a new search internally.
                     updateFilterIndicator();
                 })
-                .setNegativeButton("Clear All", (dialog, which) -> {
+                .setNegativeButton(ViewConstants.DIALOG_BUTTON_CLEAR_ALL, (dialog, which) -> {
                     controller.updateTagFiltersByNames(new ArrayList<>());
                     updateFilterIndicator();
                 })
@@ -209,10 +198,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateFilterUI() {
-        int activeColor = Color.parseColor("#98D8B9");
+        int activeColor = Color.parseColor(ViewConstants.COLOR_ACTIVE_FILTER);
         int inactiveColor = Color.TRANSPARENT;
 
-        listHeader.setText(isShowingFavorites ? "Favorites" : "All Recipes");
+        listHeader.setText(isShowingFavorites ? ViewConstants.HEADER_FAVORITES : ViewConstants.HEADER_ALL_RECIPES);
         findViewById(R.id.btn_favorites_filter).setBackgroundColor(isShowingFavorites ? activeColor : inactiveColor);
         findViewById(R.id.btn_all_recipes).setBackgroundColor(isShowingFavorites ? inactiveColor : activeColor);
 

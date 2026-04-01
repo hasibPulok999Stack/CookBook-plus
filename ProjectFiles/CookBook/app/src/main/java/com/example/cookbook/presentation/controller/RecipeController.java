@@ -1,16 +1,15 @@
 package com.example.cookbook.presentation.controller;
 
 import androidx.annotation.NonNull;
-import android.content.Intent;
 
+import com.example.cookbook.business.RecipeManager;
 import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.exceptions.DataAccessException;
-import com.example.cookbook.exceptions.RecipeTagNotFoundException;
+import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.presentation.constants.ViewConstants;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.business.RecipeManager;
-
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +39,9 @@ public class RecipeController {
         } catch (DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
             return new ArrayList<>();
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_TAG_NAMES);
+            return new ArrayList<>();
         }
     }
 
@@ -56,19 +58,25 @@ public class RecipeController {
     }
 
     public void updateTagFiltersByNames(List<String> names) {
-        // 1. Convert names to IDs using the Manager/Database
-        List<Integer> ids = recipeManager.getTagIdsFromNames(names);
+        try {
+            // 1. Convert names to IDs using the Manager/Database
+            List<Integer> ids = recipeManager.getTagIdsFromNames(names);
 
-        // 2. Update the local selectedTags list
-        this.currentSelectedTagIds = ids;
+            // 2. Update the local selectedTags list
+            this.currentSelectedTagIds = ids;
 
-        // 3. Trigger the search automatically
-        search(currentQuery, isShowingFavorites, currentSelectedTagIds);
+            // 3. Trigger the search automatically
+            search(currentQuery, isShowingFavorites, currentSelectedTagIds);
+        } catch (DataAccessException e) {
+            viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_UPDATE_TAG_FILTERS);
+        }
     }
 
     public void search(String query, boolean favoritesOnly, List<Integer> tags) {
         // Update the Controller's memory so it knows the latest state
-        this.currentQuery = query;
+        this.currentQuery = (query != null) ? query : "";
         this.isShowingFavorites = favoritesOnly;
         if (tags != null) {
             this.currentSelectedTagIds = tags;
@@ -86,6 +94,8 @@ public class RecipeController {
             viewModel.setRecipes(filteredRecipes);
         } catch (DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_SEARCH_UNEXPECTED);
         }
     }
 
@@ -95,16 +105,19 @@ public class RecipeController {
             viewModel.setRecipes(recipes);
         } catch (DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_ALL_RECIPES);
         }
-
     }
 
     public void loadRecipeById(int id) {
         try {
             Recipe recipe = recipeManager.getRecipeById(id);
             viewModel.setSelectedRecipe(recipe);
-        } catch (DataAccessException e) {
+        } catch (RecipeNotFoundException | DataAccessException | IllegalArgumentException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_LOAD_RECIPE_DETAIL);
         }
     }
 
@@ -112,8 +125,10 @@ public class RecipeController {
         try {
             recipeManager.deleteRecipe(id);
             loadAllRecipes();
-        } catch (DataAccessException e) {
+        } catch (RecipeNotFoundException | DataAccessException | IllegalArgumentException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_DELETE_RECIPE_UNEXPECTED);
         }
     }
 
@@ -121,9 +136,10 @@ public class RecipeController {
         try {
             recipeManager.toggleFavorite(id);
             loadRecipeById(id);
-
-        } catch (DataAccessException e) {
+        } catch (RecipeNotFoundException | DataAccessException | BusinessRuleException | IllegalArgumentException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage(ViewConstants.ERROR_UPDATE_FAVORITE);
         }
     }
 }
