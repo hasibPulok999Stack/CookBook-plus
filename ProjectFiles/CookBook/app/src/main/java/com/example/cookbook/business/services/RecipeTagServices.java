@@ -3,7 +3,6 @@ package com.example.cookbook.business.services;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeTagValidator;
-import com.example.cookbook.business.validation.RecipeValidator;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
@@ -38,24 +37,6 @@ public class RecipeTagServices {
     public RecipeTag getTagById(int id) {
         BaseValidator.validateId(id);
         return recipeTagDataAccess.getTagById(id);
-    }
-
-    /**
-     * Finds a tag by its name.
-     * Delegates to the persistence layer for an efficient DB lookup.
-     *
-     * @param name The name to search for.
-     * @return The found RecipeTag.
-     * @throws RecipeTagNotFoundException if no tag with that name exists.
-     */
-    public RecipeTag getTagByName(String name) {
-        // Basic business validation before hitting the DB
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.TAG_NAME_INVALID_FORMAT);
-        }
-
-        // Delegate to the SQLite persistence implementation you just shared
-        return recipeTagDataAccess.getTagByName(name);
     }
 
     /**

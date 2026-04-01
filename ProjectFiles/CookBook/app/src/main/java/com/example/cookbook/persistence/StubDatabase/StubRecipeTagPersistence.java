@@ -21,7 +21,15 @@ public class StubRecipeTagPersistence implements RecipeTagDataAccess {
     }
     @Override
     public List<RecipeTag> getAllTags() {
-        return new ArrayList<>(tags);
+        try {
+            List<RecipeTag> tagCopies = new ArrayList<>();
+            for (RecipeTag tag : tags) {
+                tagCopies.add(new RecipeTag(tag.getTagId(), tag.getTagName()));
+            }
+            return tagCopies;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+        }
     }
 
     @Override
@@ -31,7 +39,6 @@ public class StubRecipeTagPersistence implements RecipeTagDataAccess {
         }
 
         try {
-            // Business Rule: Check for ID and Name duplicates
             if (containsId(newTag.getTagId())) {
                 throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_TAG_ID);
             }
@@ -43,9 +50,8 @@ public class StubRecipeTagPersistence implements RecipeTagDataAccess {
             tags.add(tagToStore);
             return tagToStore;
         } catch (IllegalArgumentException e) {
-            throw e; // Pass through validation issues
+            throw e;
         } catch (Exception e) {
-            // Catch-all for unexpected memory/collection issues
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
     }
@@ -82,31 +88,11 @@ public class StubRecipeTagPersistence implements RecipeTagDataAccess {
         try {
             for (RecipeTag tag : tags) {
                 if (tag.getTagId() == id) {
-                    return tag;
+                    return new RecipeTag(tag.getTagId(), tag.getTagName());
                 }
             }
             throw new RecipeTagNotFoundException(PersistenceExceptionStrings.TAG_NOT_FOUND);
-        } catch (RecipeTagNotFoundException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
-        }
-    }
-
-    @Override
-    public RecipeTag getTagByName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_TAG);
-        }
-
-        try {
-            for (RecipeTag tag : tags) {
-                if (tag.getTagName().equalsIgnoreCase(name)) {
-                    return tag;
-                }
-            }
-            throw new RecipeTagNotFoundException(PersistenceExceptionStrings.TAG_NOT_FOUND);
-        } catch (RecipeTagNotFoundException e) {
+        } catch (RecipeTagNotFoundException | IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);

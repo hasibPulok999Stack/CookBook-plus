@@ -26,7 +26,6 @@ public class SQLiteRecipeTagPersistence implements RecipeTagDataAccess {
         List<RecipeTag> tags = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
 
-        // Using try-with-resources ensures the cursor closes even if tags.add() fails
         try (Cursor cursor = db.query(
                 DatabaseHelper.TABLE_TAGS,
                 null, null, null, null, null, null
@@ -37,6 +36,8 @@ public class SQLiteRecipeTagPersistence implements RecipeTagDataAccess {
                 } while (cursor.moveToNext());
             }
             return tags;
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -47,22 +48,21 @@ public class SQLiteRecipeTagPersistence implements RecipeTagDataAccess {
         if (tag == null) {
             throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_TAG);
         }
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
 
         try {
-            SQLiteDatabase db = dbHelper.getWritableDatabase();
             ContentValues values = new ContentValues();
             values.put(DatabaseHelper.COLUMN_NAME, tag.getTagName());
 
             long newId = db.insert(DatabaseHelper.TABLE_TAGS, null, values);
 
             if (newId == -1) {
-                // UNIQUE constraint violation or general failure
                 throw new IllegalArgumentException(PersistenceExceptionStrings.DUPLICATE_TAG_NAME);
             }
 
             return new RecipeTag((int) newId, tag.getTagName());
         } catch (IllegalArgumentException e) {
-            throw e; // Pass through our intentional "Duplicate" or "Null" errors
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -89,7 +89,7 @@ public class SQLiteRecipeTagPersistence implements RecipeTagDataAccess {
                 throw new RecipeTagNotFoundException(PersistenceExceptionStrings.TAG_NOT_FOUND);
             }
             return tag;
-        } catch (RecipeTagNotFoundException e) {
+        } catch (RecipeTagNotFoundException | IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
@@ -108,37 +108,13 @@ public class SQLiteRecipeTagPersistence implements RecipeTagDataAccess {
             if (cursor.moveToFirst()) {
                 return cursorToTag(cursor);
             }
-            throw new RecipeTagNotFoundException(PersistenceExceptionStrings.TAG_NOT_FOUND + " ID: " + id);
-        }
-    }
-
-    @Override
-    public RecipeTag getTagByName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_TAG);
-        }
-
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        // Using try-with-resources for the cursor here as well!
-        try (Cursor cursor = db.query(
-                DatabaseHelper.TABLE_TAGS,
-                null,
-                "LOWER(" + DatabaseHelper.COLUMN_NAME + ") = LOWER(?)",
-                new String[]{name},
-                null, null, null
-        )) {
-
-            if (cursor.moveToFirst()) {
-                return cursorToTag(cursor);
-            }
-            throw new RecipeTagNotFoundException(PersistenceExceptionStrings.TAG_NOT_FOUND);
-        } catch (RecipeTagNotFoundException e) {
+            throw new RecipeTagNotFoundException(String.format(PersistenceExceptionStrings.TAG_NOT_FOUND_ID, id));
+        } catch (RecipeTagNotFoundException | IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
     }
-
 
     private RecipeTag cursorToTag(Cursor cursor) {
         int    id   = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));

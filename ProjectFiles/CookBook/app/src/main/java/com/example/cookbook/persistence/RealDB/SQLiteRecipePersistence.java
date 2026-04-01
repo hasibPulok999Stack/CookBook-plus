@@ -32,6 +32,8 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null, null, null, null, null, null)) {
             return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -47,8 +49,6 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         db.beginTransaction();
         try {
             long newId = db.insert(DatabaseHelper.TABLE_RECIPES, null, recipeToContentValues(recipe));
-
-            // Basic check for insert failure
             if (newId == -1) {
                 throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
             }
@@ -64,8 +64,9 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
             db.setTransactionSuccessful();
             return new Recipe((int) newId, recipe.getName(), recipe.getIngredients(), recipe.getInstructions(),
                     recipe.getCookingTime(), recipe.getServings(), recipe.getRecipeTags(), recipe.isFavorite());
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
-            // This catches SQLiteConstraintException, DiskFull, etc.
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         } finally {
             db.endTransaction();
@@ -92,8 +93,8 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
             }
             db.setTransactionSuccessful();
             return recipe;
-        } catch (RecipeNotFoundException e) {
-            throw e; // Pass our custom "Not Found" up
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         } finally {
@@ -117,7 +118,6 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
             }
 
-            // Standard cleanup of dependent tables
             db.delete(DatabaseHelper.TABLE_INGREDIENTS, DatabaseHelper.COLUMN_RECIPE_ID + "=?",
                     new String[]{String.valueOf(recipe.getId())});
             for (Ingredient ingredient : recipe.getIngredients()) {
@@ -132,7 +132,7 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
 
             db.setTransactionSuccessful();
             return getRecipeById(recipe.getId());
-        } catch (RecipeNotFoundException e) {
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
             throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
@@ -146,7 +146,6 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         if (id <= 0) throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
 
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        // Using a try-with-resources or ensuring cursor is closed
         try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null,
                 DatabaseHelper.COLUMN_ID + "=?", new String[]{String.valueOf(id)},
                 null, null, null)) {
@@ -154,10 +153,10 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
             if (cursor.moveToFirst()) {
                 return cursorToRecipe(cursor, db);
             }
-            // Specific exception for "Not Found"
-            throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND + " ID: " + id);
+            throw new RecipeNotFoundException(String.format(PersistenceExceptionStrings.RECIPE_NOT_FOUND_ID, id));
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
-            // Generic exception for database crashes
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
     }
@@ -169,6 +168,8 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
                 new String[]{"1"}, null, null, null)) {
             return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -182,6 +183,8 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 DatabaseHelper.COLUMN_NAME + " LIKE ?",
                 new String[]{"%" + name + "%"}, null, null, null)) {
             return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -195,6 +198,8 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 DatabaseHelper.COLUMN_NAME + " LIKE ? AND " + DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
                 new String[]{"%" + name + "%", "1"}, null, null, null)) {
             return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
         } catch (Exception e) {
             throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
@@ -269,17 +274,17 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
             args[i] = String.valueOf(recipeIds.get(i));
         }
 
-        Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null, DatabaseHelper.COLUMN_RECIPE_ID + " IN (" + placeholders + ")", args, null, null, null);
-        if (cursor.moveToFirst()) {
-            do {
-                int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
-                Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
-                map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new Ingredient(name, quantity, unit));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null, DatabaseHelper.COLUMN_RECIPE_ID + " IN (" + placeholders + ")", args, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
+                    Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
+                    map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new Ingredient(name, quantity, unit));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return map;
     }
 
@@ -298,16 +303,16 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 " JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON t." + DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_TAG_ID +
                 " WHERE rt." + DatabaseHelper.COLUMN_RECIPE_ID + " IN (" + placeholders + ")";
 
-        Cursor cursor = db.rawQuery(query, args);
-        if (cursor.moveToFirst()) {
-            do {
-                int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
-                int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
-                String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new RecipeTag(tagId, tagName));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.rawQuery(query, args)) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
+                    int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+                    String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new RecipeTag(tagId, tagName));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return map;
     }
 
@@ -327,17 +332,19 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
 
     private List<Ingredient> getIngredientsForRecipe(SQLiteDatabase db, int recipeId) {
         List<Ingredient> ingredients = new ArrayList<>();
-        Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null, DatabaseHelper.COLUMN_RECIPE_ID + "=?",
-                new String[]{String.valueOf(recipeId)}, null, null, null);
-        if (cursor.moveToFirst()) {
-            do {
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
-                Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
-                ingredients.add(new Ingredient(name, quantity, unit));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null,
+                DatabaseHelper.COLUMN_RECIPE_ID + "=?",
+                new String[]{String.valueOf(recipeId)}, null, null, null)) {
+
+            if (cursor.moveToFirst()) {
+                do {
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
+                    Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
+                    ingredients.add(new Ingredient(name, quantity, unit));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return ingredients;
     }
 
@@ -348,15 +355,15 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
                 " JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON t." + DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_TAG_ID +
                 " WHERE rt." + DatabaseHelper.COLUMN_RECIPE_ID + " = ?";
 
-        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(recipeId)});
-        if (cursor.moveToFirst()) {
-            do {
-                int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
-                String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                tags.add(new RecipeTag(tagId, tagName));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(recipeId)})) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+                    String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    tags.add(new RecipeTag(tagId, tagName));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return tags;
     }
 }

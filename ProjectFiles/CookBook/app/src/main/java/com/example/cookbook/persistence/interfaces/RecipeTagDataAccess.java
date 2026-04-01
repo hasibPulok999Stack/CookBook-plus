@@ -21,8 +21,4 @@ public interface RecipeTagDataAccess {
     // Retrieves a tag by its unique identifier.
     // Throws RecipeTagNotFoundException if no tag with the given id exists.
     RecipeTag getTagById(int tagId);
-
-    // Retrieves a tag by its name (case-insensitive)
-    // Throws RecipeTagNotFoundException if not tag with the given name exists
-    RecipeTag getTagByName(String tagName);
 }
