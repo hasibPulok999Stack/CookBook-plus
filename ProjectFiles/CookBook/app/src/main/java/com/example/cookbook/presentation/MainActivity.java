@@ -44,7 +44,6 @@ public class MainActivity extends AppCompatActivity {
     private View btnManageTags;
     private SearchView searchView;
     private boolean isShowingFavorites = false;
-
     private ImageButton btnFilter;
     private View filterActiveIndicator;
 
@@ -99,9 +98,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new RecipeAdapter(recipeId ->
-                controller.openRecipeDetail(this, recipeId)
-        );
+        adapter = new RecipeAdapter(recipeId -> {
+            Intent intent = new Intent(MainActivity.this, com.example.cookbook.presentation.view.RecipeDetailActivity.class);
+            intent.putExtra("RECIPE_ID", recipeId);
+            startActivity(intent);
+        });
         recyclerView.setAdapter(adapter);
     }
 

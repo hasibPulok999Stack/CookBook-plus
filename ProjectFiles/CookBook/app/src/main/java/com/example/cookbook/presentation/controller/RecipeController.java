@@ -99,12 +99,6 @@ public class RecipeController {
 
     }
 
-    public void openRecipeDetail(android.content.Context context, int recipeId) {
-        Intent intent = new Intent(context, com.example.cookbook.presentation.view.RecipeDetailActivity.class);
-        intent.putExtra("RECIPE_ID", recipeId);
-        context.startActivity(intent);
-    }
-
     public void loadRecipeById(int id) {
         try {
             Recipe recipe = recipeManager.getRecipeById(id);

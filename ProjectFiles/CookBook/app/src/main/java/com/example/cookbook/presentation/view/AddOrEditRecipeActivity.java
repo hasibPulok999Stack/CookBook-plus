@@ -1,5 +1,8 @@
 package com.example.cookbook.presentation.view;
 
+import com.example.cookbook.exceptions.InvalidInputException;
+import com.example.cookbook.presentation.InputValidation.IngredientInputValidator;
+import com.example.cookbook.presentation.InputValidation.RecipeInputValidator;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import android.widget.TextView;
@@ -96,6 +99,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
             String qty = etIngredientQty.getText().toString().trim();
             String selectedText = unitSpinner.getSelectedItem().toString();
 
+            // Find the Unit enum
             Unit selectedUnit = null;
             for (Unit u : Unit.values()) {
                 if (u.name().equals(selectedText)) {
@@ -104,30 +108,42 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
                 }
             }
 
-            if (selectedUnit != null) {
+            try {
+                // RUN THE INGREDIENT VALIDATOR
+                IngredientInputValidator.validate(name, qty, selectedUnit);
+
+                // If valid, add to ViewModel
                 RawIngredientData newItem = new RawIngredientData(name, qty, selectedUnit);
                 viewModel.addIngredient(newItem);
 
+                // Reset fields
                 etIngredientName.setText("");
                 etIngredientQty.setText("");
                 unitSpinner.setSelection(0);
                 etIngredientName.requestFocus();
-            } else {
-                Toast.makeText(this, "Please select a valid unit", Toast.LENGTH_SHORT).show();
+
+            } catch (InvalidInputException e) {
+                Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
 
         btnSave.setOnClickListener(v -> {
-            // Just call the controller and relax.
-            // The Observers we set up will handle the Toast or the Finish().
-            controller.handleSave(
-                    etName.getText().toString().trim(),
-                    viewModel.getIngredients().getValue(),
-                    etInstructions.getText().toString().trim(),
-                    etPrepTime.getText().toString().trim(),
-                    etServings.getText().toString().trim(),
-                    selectedTagIds
-            );
+            // 1. Gather all raw strings from UI
+            String name = etName.getText().toString().trim();
+            List<RawIngredientData> ingredients = viewModel.getIngredients().getValue();
+            if (ingredients == null) {
+                ingredients = new ArrayList<>();
+            }
+            String instructions = etInstructions.getText().toString().trim();
+            String prepTime = etPrepTime.getText().toString().trim();
+            String servings = etServings.getText().toString().trim();
+
+            try {
+                RecipeInputValidator.validate(name, ingredients, instructions, prepTime, servings);
+                controller.handleSave(name, ingredients, instructions, prepTime, servings, selectedTagIds);
+            } catch (InvalidInputException e) {
+                Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show();
+            }
         });
 
         int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);

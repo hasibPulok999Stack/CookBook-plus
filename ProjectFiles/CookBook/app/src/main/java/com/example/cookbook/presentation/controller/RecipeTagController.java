@@ -5,8 +5,10 @@ import androidx.annotation.NonNull;
 import com.example.cookbook.business.RecipeManager;
 import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.exceptions.DataAccessException;
+import com.example.cookbook.exceptions.InvalidInputException;
 import com.example.cookbook.exceptions.RecipeTagNotFoundException;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.presentation.InputValidation.RecipeTagInputValidator;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 
 import java.util.List;
@@ -31,10 +33,15 @@ public class RecipeTagController {
 
     public void createNewTag(String name) {
         try {
+
+            RecipeTagInputValidator.validate(name);
             recipeManager.createNewTag(name);
             refreshTags();
-        } catch (IllegalArgumentException | BusinessRuleException | DataAccessException e) {
+            viewModel.setErrorMessage(null);
+        } catch (InvalidInputException | IllegalArgumentException | BusinessRuleException | DataAccessException e) {
             viewModel.setErrorMessage(e.getMessage());
+        } catch (Exception e) {
+            viewModel.setErrorMessage("An unexpected error occurred.");
         }
     }
 

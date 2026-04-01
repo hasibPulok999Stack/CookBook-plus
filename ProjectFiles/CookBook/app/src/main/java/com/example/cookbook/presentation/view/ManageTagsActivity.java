@@ -9,6 +9,9 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.cookbook.R;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.cookbook.exceptions.InvalidInputException;
+import com.example.cookbook.presentation.InputValidation.RecipeTagInputValidator;
 import com.example.cookbook.presentation.adapter.TagAdapter;
 import com.example.cookbook.application.Services;
 import com.example.cookbook.presentation.controller.RecipeTagController;
@@ -76,11 +79,15 @@ public class ManageTagsActivity extends AppCompatActivity {
 
     private void saveTag() {
         String name = tagInput.getText().toString().trim();
-        if (!name.isEmpty()) {
+
+        try {
+            RecipeTagInputValidator.validate(name);
             tagController.createNewTag(name);
             tagInput.setText("");
-        } else {
-            tagInput.setError("Required");
+            tagInput.setError(null);
+        } catch (InvalidInputException e) {
+            tagInput.setError(e.getMessage());
+            tagInput.requestFocus();
         }
     }
 }

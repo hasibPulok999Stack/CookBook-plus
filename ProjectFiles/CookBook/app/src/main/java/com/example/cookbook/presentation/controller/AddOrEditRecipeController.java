@@ -32,16 +32,12 @@ public class AddOrEditRecipeController {
     public void loadRecipeForEditing(int recipeId) {
         this.currentRecipeId = recipeId;
 
-        // 1. Fetch the domain object
         Recipe recipe = manager.getRecipeById(recipeId);
 
         try {
             if (recipe != null) {
-                // 2. Clear the "Draft" ingredients in the ViewModel
                 viewModel.clearDraft();
 
-                // 3. Map Domain Ingredients -> RawIngredientData (DTOs)
-                // This allows the UI's RecyclerView to display existing ingredients
                 for (Ingredient ing : recipe.getIngredients()) {
                     double qty = ing.getQuantity();
                     String qtyStr = (qty == (long) qty) ? String.format(Locale.US, "%d", (long) qty) : String.valueOf(qty);
@@ -52,7 +48,6 @@ public class AddOrEditRecipeController {
                     ));
                 }
 
-                // 4. Update the selected recipe so the Activity's observer can fill the EditTexts
                 viewModel.setSelectedRecipe(recipe);
             }
         } catch (DataAccessException e) {
