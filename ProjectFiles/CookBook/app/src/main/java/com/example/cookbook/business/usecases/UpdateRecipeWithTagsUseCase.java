@@ -25,32 +25,21 @@ public class UpdateRecipeWithTagsUseCase {
                           List<Integer> tagIds) {
 
         Recipe existingRecipe = recipeServices.getRecipeById(recipeId);
-        if (existingRecipe == null) {
-            throw new RecipeNotFoundException("Recipe not found with ID: " + recipeId);
-        }
-
-        boolean currentFavoriteStatus = existingRecipe.isFavorite();
 
         // 1. Resolve the new tags from the IDs provided by the UI
-        List<RecipeTag> updatedTags = new ArrayList<>();
-        if (tagIds != null) {
-            for (Integer id : tagIds) {
-                RecipeTag tag = tagServices.getTagById(id);
-                if (tag != null) updatedTags.add(tag);
-            }
-        }
+        List<RecipeTag> updatedTags = tagServices.getTagsByIds(tagIds);
 
         // 2. Create the updated Recipe object
         // Note: We keep the original recipeId and isFavorite status
         Recipe updatedRecipe = new Recipe(
-                recipeId,
+                existingRecipe.getId(),
                 name,
                 ingredients,
                 instructions,
                 prepTime,
                 serves,
                 updatedTags,
-                currentFavoriteStatus
+                existingRecipe.isFavorite()
         );
 
         // 3. Persist the changes

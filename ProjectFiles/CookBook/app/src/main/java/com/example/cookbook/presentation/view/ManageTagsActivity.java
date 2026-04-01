@@ -9,14 +9,18 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.cookbook.R;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.cookbook.exceptions.InvalidInputException;
+import com.example.cookbook.presentation.InputValidation.RecipeTagInputValidator;
 import com.example.cookbook.presentation.adapter.TagAdapter;
 import com.example.cookbook.application.Services;
+import com.example.cookbook.presentation.controller.RecipeTagController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.presentation.controller.RecipeController;
 
 
 public class ManageTagsActivity extends AppCompatActivity {
-    private RecipeController controller;
+    private RecipeTagController tagController;
     private RecipeViewModel viewModel;
     private EditText tagInput;
     private RecyclerView recyclerView;
@@ -35,18 +39,32 @@ public class ManageTagsActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
-        controller = Services.getRecipeController(this, viewModel);
+        tagController = Services.getRecipeTagController(this, viewModel);
 
         setupRecyclerView();
+        setupObservers();
 
         tagInput = findViewById(R.id.et_tag_name);
         findViewById(R.id.btn_save_tag).setOnClickListener(v -> saveTag());
 
+        tagController.refreshTags();
+    }
+
+    private void setupObservers() {
+        // Observe the data list
         viewModel.getAvailableTags().observe(this, tags -> {
             adapter.setTags(tags);
         });
 
-        controller.refreshTags();
+        // NEW: Observe errors from the "Fortress" logic
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                // This shows messages like "Tag name too long" or "Database error"
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                // CRITICAL: Clear the error so it doesn't pop up again on rotation
+                viewModel.clearError();
+            }
+        });
     }
 
     private void setupRecyclerView() {
@@ -54,20 +72,22 @@ public class ManageTagsActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new TagAdapter(tagId -> {
-            controller.deleteTag(tagId);
-            Toast.makeText(this, "Tag deleted", Toast.LENGTH_SHORT).show();
+            tagController.deleteTag(tagId);
         });
         recyclerView.setAdapter(adapter);
     }
 
     private void saveTag() {
         String name = tagInput.getText().toString().trim();
-        if (!name.isEmpty()) {
-            controller.createNewTag(name);
+
+        try {
+            RecipeTagInputValidator.validate(name);
+            tagController.createNewTag(name);
             tagInput.setText("");
-            Toast.makeText(this, "Tag saved!", Toast.LENGTH_SHORT).show();
-        } else {
-            tagInput.setError("Required");
+            tagInput.setError(null);
+        } catch (InvalidInputException e) {
+            tagInput.setError(e.getMessage());
+            tagInput.requestFocus();
         }
     }
 }

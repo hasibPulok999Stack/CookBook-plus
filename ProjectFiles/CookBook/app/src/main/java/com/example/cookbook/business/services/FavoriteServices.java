@@ -40,9 +40,7 @@ public class FavoriteServices {
     public Recipe toggleFavorite(int id) {
         BaseValidator.validateId(id);
         Recipe current = recipeDataAccess.getRecipeById(id);
-        if (current == null) {
-            throw new IllegalArgumentException("Recipe not found");
-        }
+
         if (current.isFavorite()) {
             return removeFromFavorites(current);
         } else {

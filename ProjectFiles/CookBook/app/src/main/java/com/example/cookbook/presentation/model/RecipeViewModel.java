@@ -16,10 +16,24 @@ public class RecipeViewModel extends ViewModel {
 
     private final MutableLiveData<List<Recipe>> recipes = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Recipe> selectedRecipe = new MutableLiveData<>();
-
     private final MutableLiveData<List<RawIngredientData>> currentIngredients = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<RecipeTag>> availableTags = new MutableLiveData<>();
+    private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
+    private final MutableLiveData<Boolean> saveSuccess = new MutableLiveData<>(false);
 
+    public LiveData<String> getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String message) {
+        errorMessage.setValue(message);
+    }
+
+    public void clearError() {
+        errorMessage.setValue(null);
+    }
+    public LiveData<Boolean> getSaveSuccess() { return saveSuccess; }
+    public void setSaveSuccess(boolean status) { saveSuccess.setValue(status); }
     public LiveData<List<RecipeTag>> getAvailableTags() {
         return availableTags;
     }
@@ -44,17 +58,14 @@ public class RecipeViewModel extends ViewModel {
 
     public void addIngredient(RawIngredientData data) {
         List<RawIngredientData> current = currentIngredients.getValue();
-        if (current != null) {
-            // Create a new list copy to ensure LiveData triggers the observer
-            List<RawIngredientData> updated = new ArrayList<>(current);
-            updated.add(data);
-            currentIngredients.setValue(updated);
-        }
+        List<RawIngredientData> updated = (current == null) ? new ArrayList<>() : new ArrayList<>(current);
+        updated.add(data);
+        currentIngredients.setValue(updated);
     }
 
     public void removeIngredient(int position) {
         List<RawIngredientData> current = currentIngredients.getValue();
-        if (current != null && position < current.size()) {
+        if (current != null && position >= 0 && position < current.size()) {
             List<RawIngredientData> updated = new ArrayList<>(current);
             updated.remove(position);
             currentIngredients.setValue(updated);
@@ -63,5 +74,6 @@ public class RecipeViewModel extends ViewModel {
 
     public void clearDraft() {
         currentIngredients.setValue(new ArrayList<>());
+        saveSuccess.setValue(false);
     }
 }

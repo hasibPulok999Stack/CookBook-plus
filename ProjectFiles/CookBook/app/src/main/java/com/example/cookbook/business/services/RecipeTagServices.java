@@ -3,10 +3,12 @@ package com.example.cookbook.business.services;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeTagValidator;
-import com.example.cookbook.business.validation.RecipeValidator;
+import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,12 +16,14 @@ import java.util.List;
  */
 public class RecipeTagServices {
 
+    private final RecipeDataAccess recipeDataAccess;
     private final RecipeTagDataAccess recipeTagDataAccess;
 
-    public RecipeTagServices(RecipeTagDataAccess recipeTagDataAccess) {
-        if (recipeTagDataAccess == null) {
+    public RecipeTagServices(RecipeDataAccess recipeDataAccess, RecipeTagDataAccess recipeTagDataAccess) {
+        if (recipeDataAccess == null || recipeTagDataAccess == null) {
             throw new IllegalArgumentException(BusinessExceptionStrings.NULL_DATA_ACCESS);
         }
+        this.recipeDataAccess = recipeDataAccess;
         this.recipeTagDataAccess = recipeTagDataAccess;
     }
 
@@ -28,6 +32,17 @@ public class RecipeTagServices {
      */
     public List<RecipeTag> getAllTags() {
         return recipeTagDataAccess.getAllTags();
+    }
+
+    public List<RecipeTag> getTagsByIds(List<Integer> ids) {
+        List<RecipeTag> tags = new ArrayList<>();
+        if (ids != null) {
+            for (Integer id : ids) {
+                RecipeTag tag = getTagById(id);
+                if (tag != null) tags.add(tag);
+            }
+        }
+        return tags;
     }
 
     /**
@@ -39,23 +54,35 @@ public class RecipeTagServices {
         BaseValidator.validateId(id);
         return recipeTagDataAccess.getTagById(id);
     }
-
     /**
-     * Finds a tag by its name.
-     * Delegates to the persistence layer for an efficient DB lookup.
-     *
-     * @param name The name to search for.
-     * @return The found RecipeTag.
-     * @throws RecipeTagNotFoundException if no tag with that name exists.
+     * Maps a list of tag names to their corresponding database IDs.
+     * * @param names The list of tag names from the UI
+     * @return A list of unique IDs matching those names
      */
-    public RecipeTag getTagByName(String name) {
-        // Basic business validation before hitting the DB
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.TAG_NAME_INVALID_FORMAT);
+    public List<Integer> getIdsFromNames(List<String> names) {
+        List<Integer> selectedIds = new ArrayList<>();
+
+        // 1. Return early if input is empty to save a database call
+        if (names == null || names.isEmpty()) {
+            return selectedIds;
         }
 
-        // Delegate to the SQLite persistence implementation you just shared
-        return recipeTagDataAccess.getTagByName(name);
+        // 2. Fetch all tags (your existing method)
+        List<RecipeTag> allTags = getAllTags();
+
+        // 3. Match names to IDs (Case-Insensitive for robustness)
+        if (allTags != null) {
+            for (RecipeTag tag : allTags) {
+                for (String searchName : names) {
+                    if (tag.getTagName().equalsIgnoreCase(searchName.trim())) {
+                        selectedIds.add(tag.getTagId());
+                        break; // Found the match for this specific tag, move to next
+                    }
+                }
+            }
+        }
+
+        return selectedIds;
     }
 
     /**
@@ -78,15 +105,21 @@ public class RecipeTagServices {
 
     /**
      * Deletes a tag by ID.
-     * In the real DB, ON DELETE CASCADE removes it from all recipes automatically.
-     * In the stub, the caller is responsible for removing it from affected recipes.
+     * If the tag is used in any recipe, removes it from all recipes automatically.
      *
      * @param id must be > 0
      * @return the deleted tag
      */
     public RecipeTag deleteTag(int id) {
-        BaseValidator.validateId(id);
         RecipeTag existing = recipeTagDataAccess.getTagById(id);
+
+        List<Recipe> allRecipes = recipeDataAccess.getAllRecipes();
+        for (Recipe recipe : allRecipes) {
+            if (recipe.getRecipeTags().contains(existing)) {
+                recipe.getRecipeTags().remove(existing);
+                recipeDataAccess.updateRecipe(recipe);
+            }
+        }
         return recipeTagDataAccess.deleteTag(existing);
     }
 }

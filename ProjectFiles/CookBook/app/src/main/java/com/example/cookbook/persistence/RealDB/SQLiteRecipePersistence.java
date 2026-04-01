@@ -4,6 +4,7 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import com.example.cookbook.exceptions.DataAccessException;
 import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.Recipe;
@@ -13,7 +14,9 @@ import com.example.cookbook.persistence.constants.PersistenceExceptionStrings;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SQLiteRecipePersistence implements RecipeDataAccess {
 
@@ -26,21 +29,14 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
 
     @Override
     public List<Recipe> getAllRecipes() {
-        List<Recipe> recipes = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_RECIPES,
-                null, null, null, null, null, null
-        );
-
-        if (cursor.moveToFirst()) {
-            do {
-                recipes.add(cursorToRecipe(cursor, db));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null, null, null, null, null, null)) {
+            return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        cursor.close();
-        return recipes;
     }
 
     @Override
@@ -50,34 +46,31 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         }
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long newId = db.insert(DatabaseHelper.TABLE_RECIPES, null, recipeToContentValues(recipe));
+            if (newId == -1) {
+                throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+            }
 
-        // Insert the recipe row
-        long newId = db.insert(
-                DatabaseHelper.TABLE_RECIPES,
-                null,
-                recipeToContentValues(recipe)
-        );
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                insertIngredient(db, newId, ingredient);
+            }
 
-        // Insert each ingredient linked to the new recipe
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            insertIngredient(db, newId, ingredient);
+            for (RecipeTag tag : recipe.getRecipeTags()) {
+                insertRecipeTag(db, newId, tag.getTagId());
+            }
+
+            db.setTransactionSuccessful();
+            return new Recipe((int) newId, recipe.getName(), recipe.getIngredients(), recipe.getInstructions(),
+                    recipe.getCookingTime(), recipe.getServings(), recipe.getRecipeTags(), recipe.isFavorite());
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+        } finally {
+            db.endTransaction();
         }
-
-        // Insert each tag link into recipe_tags
-        for (RecipeTag tag : recipe.getRecipeTags()) {
-            insertRecipeTag(db, newId, tag.getTagId());
-        }
-
-        return new Recipe(
-                (int) newId,
-                recipe.getName(),
-                recipe.getIngredients(),
-                recipe.getInstructions(),
-                recipe.getCookingTime(),
-                recipe.getServings(),
-                recipe.getRecipeTags(),
-                recipe.isFavorite()
-        );
     }
 
     @Override
@@ -90,18 +83,23 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         }
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int rowsDeleted = db.delete(DatabaseHelper.TABLE_RECIPES, DatabaseHelper.COLUMN_ID + "=?",
+                    new String[]{String.valueOf(recipe.getId())});
 
-        // ON DELETE CASCADE handles ingredients and recipe_tags automatically
-        int rowsDeleted = db.delete(
-                DatabaseHelper.TABLE_RECIPES,
-                DatabaseHelper.COLUMN_ID + "=?",
-                new String[]{String.valueOf(recipe.getId())}
-        );
-
-        if (rowsDeleted == 0) {
-            throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+            if (rowsDeleted == 0) {
+                throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+            }
+            db.setTransactionSuccessful();
+            return recipe;
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+        } finally {
+            db.endTransaction();
         }
-        return recipe;
     }
 
     @Override
@@ -109,179 +107,103 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         if (recipe == null) {
             throw new IllegalArgumentException(PersistenceExceptionStrings.NULL_RECIPE);
         }
-        if (recipe.getId() <= 0) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
-        }
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            int rowsUpdated = db.update(DatabaseHelper.TABLE_RECIPES, recipeToContentValues(recipe),
+                    DatabaseHelper.COLUMN_ID + "=?", new String[]{String.valueOf(recipe.getId())});
 
-        // Update the recipe row
-        int rowsUpdated = db.update(
-                DatabaseHelper.TABLE_RECIPES,
-                recipeToContentValues(recipe),
-                DatabaseHelper.COLUMN_ID + "=?",
-                new String[]{String.valueOf(recipe.getId())}
-        );
+            if (rowsUpdated == 0) {
+                throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+            }
 
-        if (rowsUpdated == 0) {
-            throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
+            db.delete(DatabaseHelper.TABLE_INGREDIENTS, DatabaseHelper.COLUMN_RECIPE_ID + "=?",
+                    new String[]{String.valueOf(recipe.getId())});
+            for (Ingredient ingredient : recipe.getIngredients()) {
+                insertIngredient(db, recipe.getId(), ingredient);
+            }
+
+            db.delete(DatabaseHelper.TABLE_RECIPE_TAGS, DatabaseHelper.COLUMN_RECIPE_ID + "=?",
+                    new String[]{String.valueOf(recipe.getId())});
+            for (RecipeTag tag : recipe.getRecipeTags()) {
+                insertRecipeTag(db, recipe.getId(), tag.getTagId());
+            }
+
+            db.setTransactionSuccessful();
+            return getRecipeById(recipe.getId());
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
+        } finally {
+            db.endTransaction();
         }
-
-        // Replace ingredients — delete old ones, insert new ones
-        db.delete(
-                DatabaseHelper.TABLE_INGREDIENTS,
-                DatabaseHelper.COLUMN_RECIPE_ID + "=?",
-                new String[]{String.valueOf(recipe.getId())}
-        );
-        for (Ingredient ingredient : recipe.getIngredients()) {
-            insertIngredient(db, recipe.getId(), ingredient);
-        }
-
-        // Replace recipe_tags — delete old links, insert new ones
-        db.delete(
-                DatabaseHelper.TABLE_RECIPE_TAGS,
-                DatabaseHelper.COLUMN_RECIPE_ID + "=?",
-                new String[]{String.valueOf(recipe.getId())}
-        );
-        for (RecipeTag tag : recipe.getRecipeTags()) {
-            insertRecipeTag(db, recipe.getId(), tag.getTagId());
-        }
-
-        return getRecipeById(recipe.getId());
     }
 
     @Override
     public Recipe getRecipeById(int id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
-        }
+        if (id <= 0) throw new IllegalArgumentException(PersistenceExceptionStrings.INVALID_RECIPE_ID);
 
         SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null,
+                DatabaseHelper.COLUMN_ID + "=?", new String[]{String.valueOf(id)},
+                null, null, null)) {
 
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_RECIPES,
-                null,
-                DatabaseHelper.COLUMN_ID + "=?",
-                new String[]{String.valueOf(id)},
-                null, null, null
-        );
-
-        if (cursor.moveToFirst()) {
-            Recipe recipe = cursorToRecipe(cursor, db);
-            cursor.close();
-            return recipe;
+            if (cursor.moveToFirst()) {
+                return cursorToRecipe(cursor, db);
+            }
+            throw new RecipeNotFoundException(String.format(PersistenceExceptionStrings.RECIPE_NOT_FOUND_ID, id));
+        } catch (RecipeNotFoundException | IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-
-        cursor.close();
-        throw new RecipeNotFoundException(PersistenceExceptionStrings.RECIPE_NOT_FOUND);
     }
 
     @Override
     public List<Recipe> getFavoriteRecipes() {
-        List<Recipe> recipes = new ArrayList<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_RECIPES,
-                null,
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null,
                 DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
-                new String[]{"1"},
-                null, null, null
-        );
-
-        if (cursor.moveToFirst()) {
-            do {
-                recipes.add(cursorToRecipe(cursor, db));
-            } while (cursor.moveToNext());
+                new String[]{"1"}, null, null, null)) {
+            return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        cursor.close();
-        return recipes;
     }
 
     @Override
     public List<Recipe> searchRecipesByName(String name) {
-        List<Recipe> recipes = new ArrayList<>();
+        if (name == null) name = "";
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_RECIPES,
-                null,
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null,
                 DatabaseHelper.COLUMN_NAME + " LIKE ?",
-                new String[]{"%" + name + "%"},
-                null, null, null
-        );
-
-        if (cursor.moveToFirst()) {
-            do {
-                recipes.add(cursorToRecipe(cursor, db));
-            } while (cursor.moveToNext());
+                new String[]{"%" + name + "%"}, null, null, null)) {
+            return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        cursor.close();
-        return recipes;
     }
 
     @Override
     public List<Recipe> searchFavoriteRecipesByName(String name) {
-        List<Recipe> recipes = new ArrayList<>();
+        if (name == null) name = "";
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_RECIPES,
-                null,
-                DatabaseHelper.COLUMN_NAME + " LIKE ? AND " +
-                        DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
-                new String[]{"%" + name + "%", "1"},
-                null, null, null
-        );
-
-        if (cursor.moveToFirst()) {
-            do {
-                recipes.add(cursorToRecipe(cursor, db));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_RECIPES, null,
+                DatabaseHelper.COLUMN_NAME + " LIKE ? AND " + DatabaseHelper.COLUMN_IS_FAVORITE + "=?",
+                new String[]{"%" + name + "%", "1"}, null, null, null)) {
+            return cursorToRecipeList(cursor, db);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new DataAccessException(PersistenceExceptionStrings.DATABASE_ERROR);
         }
-        cursor.close();
-        return recipes;
     }
-
-    @Override
-    public List<Recipe> getRecipesByTags(List<RecipeTag> tags) {
-        if (tags == null || tags.isEmpty()) {
-            return getAllRecipes();
-        }
-
-        // Build a query that returns only recipes which have ALL specified tags
-        // using a GROUP BY + HAVING COUNT trick
-        StringBuilder placeholders = new StringBuilder();
-        String[] args = new String[tags.size() + 1];
-
-        for (int i = 0; i < tags.size(); i++) {
-            if (i > 0) placeholders.append(",");
-            placeholders.append("?");
-            args[i] = String.valueOf(tags.get(i).getTagId());
-        }
-        args[tags.size()] = String.valueOf(tags.size());
-
-        String query =
-                "SELECT r.* FROM " + DatabaseHelper.TABLE_RECIPES + " r " +
-                        "JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON r." +
-                        DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_RECIPE_ID + " " +
-                        "WHERE rt." + DatabaseHelper.COLUMN_TAG_ID + " IN (" + placeholders + ") " +
-                        "GROUP BY r." + DatabaseHelper.COLUMN_ID + " " +
-                        "HAVING COUNT(DISTINCT rt." + DatabaseHelper.COLUMN_TAG_ID + ") = ?";
-
-        List<Recipe> recipes = new ArrayList<>();
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor cursor = db.rawQuery(query, args);
-
-        if (cursor.moveToFirst()) {
-            do {
-                recipes.add(cursorToRecipe(cursor, db));
-            } while (cursor.moveToNext());
-        }
-        cursor.close();
-        return recipes;
-    }
-
 
     private ContentValues recipeToContentValues(Recipe recipe) {
         ContentValues values = new ContentValues();
@@ -309,66 +231,139 @@ public class SQLiteRecipePersistence implements RecipeDataAccess {
         db.insert(DatabaseHelper.TABLE_RECIPE_TAGS, null, values);
     }
 
-    // Converts a cursor row into a Recipe, loading its ingredients and tags
+    private List<Recipe> cursorToRecipeList(Cursor cursor, SQLiteDatabase db) {
+        List<Recipe> recipes = new ArrayList<>();
+        List<Integer> recipeIds = new ArrayList<>();
+        if (cursor.moveToFirst()) {
+            do {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+                recipeIds.add(id);
+            } while (cursor.moveToNext());
+        }
+
+        if (recipeIds.isEmpty()) return recipes;
+
+        Map<Integer, List<Ingredient>> ingredientsMap = getAllIngredientsForRecipes(db, recipeIds);
+        Map<Integer, List<RecipeTag>> tagsMap = getAllTagsForRecipes(db, recipeIds);
+
+        cursor.moveToFirst();
+        do {
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+            String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+            String instructions = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_INSTRUCTIONS));
+            int cookingTime = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_COOKING_TIME));
+            int servings = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_SERVINGS));
+            boolean isFavorite = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_IS_FAVORITE)) == 1;
+
+            List<Ingredient> ingredients = ingredientsMap.getOrDefault(id, new ArrayList<>());
+            List<RecipeTag> tags = tagsMap.getOrDefault(id, new ArrayList<>());
+
+            recipes.add(new Recipe(id, name, ingredients, instructions, cookingTime, servings, tags, isFavorite));
+        } while (cursor.moveToNext());
+
+        return recipes;
+    }
+
+    private Map<Integer, List<Ingredient>> getAllIngredientsForRecipes(SQLiteDatabase db, List<Integer> recipeIds) {
+        Map<Integer, List<Ingredient>> map = new HashMap<>();
+        StringBuilder placeholders = new StringBuilder();
+        String[] args = new String[recipeIds.size()];
+        for (int i = 0; i < recipeIds.size(); i++) {
+            if (i > 0) placeholders.append(",");
+            placeholders.append("?");
+            args[i] = String.valueOf(recipeIds.get(i));
+        }
+
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null, DatabaseHelper.COLUMN_RECIPE_ID + " IN (" + placeholders + ")", args, null, null, null)) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
+                    Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
+                    map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new Ingredient(name, quantity, unit));
+                } while (cursor.moveToNext());
+            }
+        }
+        return map;
+    }
+
+    private Map<Integer, List<RecipeTag>> getAllTagsForRecipes(SQLiteDatabase db, List<Integer> recipeIds) {
+        Map<Integer, List<RecipeTag>> map = new HashMap<>();
+        StringBuilder placeholders = new StringBuilder();
+        String[] args = new String[recipeIds.size()];
+        for (int i = 0; i < recipeIds.size(); i++) {
+            if (i > 0) placeholders.append(",");
+            placeholders.append("?");
+            args[i] = String.valueOf(recipeIds.get(i));
+        }
+
+        String query = "SELECT rt." + DatabaseHelper.COLUMN_RECIPE_ID + ", t." + DatabaseHelper.COLUMN_ID + ", t." + DatabaseHelper.COLUMN_NAME +
+                " FROM " + DatabaseHelper.TABLE_TAGS + " t " +
+                " JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON t." + DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_TAG_ID +
+                " WHERE rt." + DatabaseHelper.COLUMN_RECIPE_ID + " IN (" + placeholders + ")";
+
+        try (Cursor cursor = db.rawQuery(query, args)) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int recipeId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_RECIPE_ID));
+                    int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+                    String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    map.computeIfAbsent(recipeId, k -> new ArrayList<>()).add(new RecipeTag(tagId, tagName));
+                } while (cursor.moveToNext());
+            }
+        }
+        return map;
+    }
+
     private Recipe cursorToRecipe(Cursor cursor, SQLiteDatabase db) {
-        int     id           = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
-        String  name         = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-        String  instructions = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_INSTRUCTIONS));
-        int     cookingTime  = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_COOKING_TIME));
-        int     servings     = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_SERVINGS));
-        boolean isFavorite   = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_IS_FAVORITE)) == 1;
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+        String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+        String instructions = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_INSTRUCTIONS));
+        int cookingTime = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_COOKING_TIME));
+        int servings = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_SERVINGS));
+        boolean isFavorite = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_IS_FAVORITE)) == 1;
 
         List<Ingredient> ingredients = getIngredientsForRecipe(db, id);
-        List<RecipeTag>  tags        = getTagsForRecipe(db, id);
+        List<RecipeTag> tags = getTagsForRecipe(db, id);
 
         return new Recipe(id, name, ingredients, instructions, cookingTime, servings, tags, isFavorite);
     }
 
-    // Loads all ingredients for a given recipe id
     private List<Ingredient> getIngredientsForRecipe(SQLiteDatabase db, int recipeId) {
         List<Ingredient> ingredients = new ArrayList<>();
-
-        Cursor cursor = db.query(
-                DatabaseHelper.TABLE_INGREDIENTS,
-                null,
+        try (Cursor cursor = db.query(DatabaseHelper.TABLE_INGREDIENTS, null,
                 DatabaseHelper.COLUMN_RECIPE_ID + "=?",
-                new String[]{String.valueOf(recipeId)},
-                null, null, null
-        );
+                new String[]{String.valueOf(recipeId)}, null, null, null)) {
 
-        if (cursor.moveToFirst()) {
-            do {
-                String name     = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
-                Unit   unit     = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
-                ingredients.add(new Ingredient(name, quantity, unit));
-            } while (cursor.moveToNext());
+            if (cursor.moveToFirst()) {
+                do {
+                    String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    double quantity = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_QUANTITY));
+                    Unit unit = Unit.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_UNIT)));
+                    ingredients.add(new Ingredient(name, quantity, unit));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return ingredients;
     }
 
-    // Loads all tags for a given recipe id via the recipe_tags join table
     private List<RecipeTag> getTagsForRecipe(SQLiteDatabase db, int recipeId) {
         List<RecipeTag> tags = new ArrayList<>();
+        String query = "SELECT t." + DatabaseHelper.COLUMN_ID + ", t." + DatabaseHelper.COLUMN_NAME +
+                " FROM " + DatabaseHelper.TABLE_TAGS + " t " +
+                " JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON t." + DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_TAG_ID +
+                " WHERE rt." + DatabaseHelper.COLUMN_RECIPE_ID + " = ?";
 
-        String query =
-                "SELECT t." + DatabaseHelper.COLUMN_ID + ", t." + DatabaseHelper.COLUMN_NAME +
-                        " FROM " + DatabaseHelper.TABLE_TAGS + " t " +
-                        " JOIN " + DatabaseHelper.TABLE_RECIPE_TAGS + " rt ON t." +
-                        DatabaseHelper.COLUMN_ID + " = rt." + DatabaseHelper.COLUMN_TAG_ID +
-                        " WHERE rt." + DatabaseHelper.COLUMN_RECIPE_ID + " = ?";
-
-        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(recipeId)});
-
-        if (cursor.moveToFirst()) {
-            do {
-                int    tagId   = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
-                String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
-                tags.add(new RecipeTag(tagId, tagName));
-            } while (cursor.moveToNext());
+        try (Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(recipeId)})) {
+            if (cursor.moveToFirst()) {
+                do {
+                    int tagId = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_ID));
+                    String tagName = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COLUMN_NAME));
+                    tags.add(new RecipeTag(tagId, tagName));
+                } while (cursor.moveToNext());
+            }
         }
-        cursor.close();
         return tags;
     }
 }

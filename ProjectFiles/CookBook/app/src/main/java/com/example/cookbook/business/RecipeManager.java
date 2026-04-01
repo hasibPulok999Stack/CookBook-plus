@@ -1,13 +1,12 @@
 package com.example.cookbook.business;
 
 import com.example.cookbook.DataTransferObject.RawIngredientData;
+import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.services.*;
 import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.RecipeTag;
-import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +19,6 @@ public class RecipeManager {
     private final RecipeServices recipeServices;
     private final RecipeTagServices tagServices;
     private final FavoriteServices favoriteServices;
-    private final SearchServices searchServices;
-    private final FilterServices filterServices;
 
     private final GetFilteredRecipesUseCase filteredRecipesUseCase;
     private final CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase;
@@ -29,20 +26,22 @@ public class RecipeManager {
 
 
     /**
-     * INTERNAL WIRING: The Manager receives the Data Access interfaces
-     * and constructs the entire internal business logic tree.
+     * Dependency Injection Constructor: Receives its internal components
+     * pre-constructed from the Composition Root (Services.java).
      */
-    public RecipeManager(RecipeDataAccess recipeDB, RecipeTagDataAccess tagDB) {
-        this.recipeServices = new RecipeServices(recipeDB);
-        this.tagServices = new RecipeTagServices(tagDB);
-        this.favoriteServices = new FavoriteServices(recipeDB);
-
-        this.searchServices = new SearchServices(recipeDB);
-        this.filterServices = new FilterServices(recipeDB, tagDB);
-
-        this.filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices, recipeServices);
-        this.createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
-        this.updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
+    public RecipeManager(RecipeServices recipeServices,
+                         RecipeTagServices tagServices,
+                         FavoriteServices favoriteServices,
+                         GetFilteredRecipesUseCase filteredRecipesUseCase,
+                         CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase,
+                         UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase) {
+        
+        this.recipeServices = recipeServices;
+        this.tagServices = tagServices;
+        this.favoriteServices = favoriteServices;
+        this.filteredRecipesUseCase = filteredRecipesUseCase;
+        this.createRecipeWithTagsUseCase = createRecipeWithTagsUseCase;
+        this.updateRecipeWithTagsUseCase = updateRecipeWithTagsUseCase;
     }
 
     // --- High-Level Orchestrated Use Cases ---
@@ -51,17 +50,14 @@ public class RecipeManager {
         return filteredRecipesUseCase.execute(query, tagIds, favsOnly);
     }
 
-    public List<Recipe> getFavoriteRecipes() {
-        return filteredRecipesUseCase.execute("", new ArrayList<>(), true);
-    }
-
     public Recipe createRecipeWithTags(String name, List<RawIngredientData> rawIngredients, String instructions,
                                        String prepTime, String servings, List<Integer> tagIds) {
 
-        validateRecipeData(name, prepTime, servings);
-        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
-        int time = Integer.parseInt(prepTime);
-        int serves = Integer.parseInt(servings);
+        int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
+        int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
+
+        List<Ingredient> ingredients = recipeServices.mapToDomainIngredients(rawIngredients);
+
 
         Recipe draft = new Recipe(0, name, ingredients, instructions, time, serves, new ArrayList<>(), false);
 
@@ -71,11 +67,15 @@ public class RecipeManager {
     public Recipe updateRecipeWithTags(int recipeId, String name, List<RawIngredientData> rawIngredients, String instructions,
                                        String prepTime, String servings, List<Integer> tagIds)  {
 
-        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
-        int time = Integer.parseInt(prepTime);
-        int serves = Integer.parseInt(servings);
+        List<Ingredient> ingredients = recipeServices.mapToDomainIngredients(rawIngredients);
+        int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
+        int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
 
         return updateRecipeWithTagsUseCase.execute(recipeId, name, ingredients, instructions, time, serves, tagIds);
+    }
+
+    public List<Integer> getTagIdsFromNames(List<String> names) {
+        return tagServices.getIdsFromNames(names); // Pure delegation
     }
 
 
@@ -106,27 +106,12 @@ public class RecipeManager {
         tagServices.deleteTag(tagId);
     }
 
-    private void validateRecipeData(String name, String prepTime, String servings) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Recipe name is required.");
+    private int parseSafeInt(String value, String fieldName) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_INTEGER_FORMAT, fieldName));
         }
-        if (!prepTime.matches("\\d+")) {
-            throw new IllegalArgumentException("Preparation time must be a positive number.");
-        }
-        if (!servings.matches("\\d+")) {
-            throw new IllegalArgumentException("Servings must be a positive number.");
-        }
-    }
-    private List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
-        List<Ingredient> domainList = new ArrayList<>();
-        for (RawIngredientData dto : raw) {
-            domainList.add(new Ingredient(
-                    dto.getNameStr(),
-                    Double.parseDouble(dto.getQuantityStr()),
-                    dto.getUnit()
-            ));
-        }
-        return domainList;
     }
 
 }

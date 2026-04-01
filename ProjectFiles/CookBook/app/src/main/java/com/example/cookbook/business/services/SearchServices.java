@@ -24,27 +24,25 @@ public class SearchServices {
     }
 
     /**
-     * Searches all recipes by name.
-     *
-     * @param name search term; must not be null, blank, or exceed 100 characters
-     * @return list of matching recipes
+     * Unified search method.
+     * * @param query         The search term (validated and normalized).
+     * @param favoritesOnly If true, filters results to only show favorites.
+     * @return A list of matching recipes.
+     * @throws IllegalArgumentException if the query fails validation.
      */
-    public List<Recipe> searchRecipesByName(String name) {
-        String validated = SearchValidator.process(name);
-        return recipeDataAccess.searchRecipesByName(validated);
+    public List<Recipe> searchRecipes(String query, boolean favoritesOnly) {
+        // 1. Validation & Normalization (Bubbles up IllegalArgumentException if bad)
+        String validatedQuery = SearchValidator.process(query);
+
+        // 2. Orchestration based on the boolean flag
+        if (favoritesOnly) {
+            return recipeDataAccess.searchFavoriteRecipesByName(validatedQuery);
+        } else {
+            return recipeDataAccess.searchRecipesByName(validatedQuery);
+        }
     }
 
-    /**
-     * Searches only favorite recipes by name.
-     *
-     * @param name search term; must not be null, blank, or exceed 100 characters
-     * @return list of matching favorite recipes
-     */
-    public List<Recipe> searchFavoriteRecipesByName(String name) {
-        String validated = SearchValidator.process(name);
-        return recipeDataAccess.searchFavoriteRecipesByName(validated);
-    }
-
+    // Keep this for the "Initial Load" of the search screen
     public List<Recipe> getAllRecipes() {
         return recipeDataAccess.getAllRecipes();
     }

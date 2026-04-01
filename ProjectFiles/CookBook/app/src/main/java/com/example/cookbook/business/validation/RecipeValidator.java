@@ -2,8 +2,11 @@ package com.example.cookbook.business.validation;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
+
+import java.util.List;
 
 public final class RecipeValidator {
 
@@ -35,9 +38,11 @@ public final class RecipeValidator {
         // 3. Deep Logic: Orchestrated Ingredient Validation
         // This handles nulls, empty lists, and internal duplicates
         IngredientValidator.validateIngredientList(recipe.getIngredients());
+        validateInstructionDepth(recipe.getInstructions());
+        validateServingsConsistency(recipe);
 
         // 4. Deep Logic: Orchestrated Tag Validation
-        RecipeTagValidator.validateTagCount(recipe.getRecipeTags());
+        validateTagCount(recipe.getRecipeTags());
 
         // 5. Deep Logic: Cross-Field Consistency Check
         validateTagConsistency(recipe);
@@ -45,6 +50,40 @@ public final class RecipeValidator {
     public static void validateRecipeForUpdate(Recipe recipe) {
         BaseValidator.validateId(recipe.getId());
         validateRecipe(recipe);
+    }
+
+    /**
+     * Ensures instructions aren't just "Cook it" or "Eat it."
+     */
+    private static void validateInstructionDepth(String instructions) {
+        if (instructions.trim().length() < BusinessRuleConstants.MIN_INSTRUCTION_LENGTH) {
+            throw new IllegalArgumentException(BusinessExceptionStrings.INSTRUCTIONS_TOO_SHORT);
+        }
+    }
+
+    /**
+     * Checks for "Sensible Servings."
+     * If there are > 20 ingredients, it's likely a bulk meal/stew and should serve > 1.
+     */
+    private static void validateServingsConsistency(Recipe recipe) {
+        int ingredientCount = recipe.getIngredients().size();
+
+        if (ingredientCount > BusinessRuleConstants.INGREDIENT_COUNT_THRESHOLD
+                && recipe.getServings() < BusinessRuleConstants.MIN_SERVINGS_FOR_COMPLEX_RECIPE) {
+
+            throw new BusinessRuleException(BusinessExceptionStrings.INCONSISTENT_SERVINGS);
+        }
+    }
+
+    /**
+     * Ensures a recipe does not exceed the maximum allowed number of tags.
+     * Called from RecipeValidator when validating a recipe.
+     */
+    public static void validateTagCount(List<RecipeTag> tags) {
+        if (tags != null && tags.size() > BusinessRuleConstants.MAX_TAGS_PER_RECIPE) {
+            throw new BusinessRuleException(
+                    BusinessExceptionStrings.TOO_MANY_TAGS);
+        }
     }
 
     /**
@@ -62,7 +101,7 @@ public final class RecipeValidator {
         }
 
         if (isQuickMeal && recipe.getCookingTime() > BusinessRuleConstants.QUICK_MEAL_THRESHOLD) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.INCONSISTENT_QUICK_MEAL);
+            throw new BusinessRuleException(BusinessExceptionStrings.INCONSISTENT_QUICK_MEAL);
         }
     }
 }

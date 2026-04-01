@@ -5,7 +5,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -20,18 +19,19 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.cookbook.R;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.presentation.constants.ViewConstants;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.application.Services;
 import com.example.cookbook.presentation.view.AddOrEditRecipeActivity;
 import com.example.cookbook.presentation.adapter.RecipeAdapter;
+import com.example.cookbook.presentation.view.ManageTagsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private RecipeViewModel viewModel;
     private RecipeController controller;
 
     private RecyclerView recyclerView;
@@ -40,11 +40,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView listHeader;
     private TextView emptyMessage;
     private View btnAddMore;
-    private View btnManageTags;
     private SearchView searchView;
     private boolean isShowingFavorites = false;
-    private List<Integer> selectedTags = new ArrayList<>();
-    private ImageButton btnFilter;
     private View filterActiveIndicator;
 
     @Override
@@ -53,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        RecipeViewModel viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         controller = Services.getRecipeController(this, viewModel);
 
         initViews();
@@ -71,9 +68,7 @@ public class MainActivity extends AppCompatActivity {
         listHeader = findViewById(R.id.listHeader);
         emptyMessage = findViewById(R.id.tv_empty_message);
         btnAddMore = findViewById(R.id.btn_add_more);
-        btnManageTags = findViewById(R.id.btn_manage_tags);
         searchView = findViewById(R.id.searchView);
-        btnFilter = findViewById(R.id.btn_filter);
         filterActiveIndicator = findViewById(R.id.filter_active_indicator);
 
         View mainView = findViewById(R.id.main);
@@ -89,26 +84,36 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(MainActivity.this, AddOrEditRecipeActivity.class))
         );
 
-        btnManageTags.setOnClickListener(v ->
-                controller.openManageTags(this)
+        findViewById(R.id.btn_manage_tags).setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, ManageTagsActivity.class))
         );
 
-        btnFilter.setOnClickListener(v -> showTagDropdown());
+        findViewById(R.id.btn_filter).setOnClickListener(v -> showTagDropdown());
     }
 
     private void setupRecyclerView() {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new RecipeAdapter(recipeId ->
-                controller.openRecipeDetail(this, recipeId)
-        );
+        adapter = new RecipeAdapter(recipeId -> {
+            Intent intent = new Intent(MainActivity.this, com.example.cookbook.presentation.view.RecipeDetailActivity.class);
+            intent.putExtra(ViewConstants.EXTRA_RECIPE_ID, recipeId);
+            startActivity(intent);
+        });
         recyclerView.setAdapter(adapter);
     }
 
     private void handleRecipeUpdate(List<Recipe> recipes) {
         if (recipes == null || recipes.isEmpty()) {
             emptyMessage.setVisibility(View.VISIBLE);
-            emptyMessage.setText(isShowingFavorites ? "No favorite recipes" : "No recipes found.");
-            adapter.setRecipes(null);
+
+            boolean hasTags = !controller.getCurrentSelectedTagNames().isEmpty();
+            boolean hasQuery = !searchView.getQuery().toString().isEmpty();
+
+            if (hasTags || hasQuery) {
+                emptyMessage.setText(ViewConstants.MESSAGE_NO_MATCHING_RECIPES);
+            } else {
+                emptyMessage.setText(isShowingFavorites ? ViewConstants.MESSAGE_NO_FAVORITES_YET : ViewConstants.MESSAGE_COOKBOOK_EMPTY);
+            }
+            adapter.setRecipes(new ArrayList<>());
         } else {
             emptyMessage.setVisibility(View.GONE);
             adapter.setRecipes(recipes);
@@ -119,56 +124,53 @@ public class MainActivity extends AppCompatActivity {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                controller.search(query, isShowingFavorites, selectedTags);
+                searchView.clearFocus();
+                controller.search(query, isShowingFavorites, null);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                controller.search(newText, isShowingFavorites, selectedTags);
+                controller.search(newText, isShowingFavorites, null);
                 return true;
             }
         });
     }
 
     private void showTagDropdown() {
-        List<String> tagNamesList = controller.getAvailableTagNames();
-        if (tagNamesList == null || tagNamesList.isEmpty()) {
-            Toast.makeText(this, "No tags available", Toast.LENGTH_SHORT).show();
+        List<String> allTagNames = controller.getAvailableTagNames();
+        if (allTagNames == null || allTagNames.isEmpty()) {
+            Toast.makeText(this, ViewConstants.TOAST_NO_TAGS_AVAILABLE, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String[] tagNames = tagNamesList.toArray(new String[0]);
-        boolean[] checkedItems = new boolean[tagNames.length];
-        List<Integer> tempSelectedTags = new ArrayList<>(selectedTags);
+        String[] nameArray = allTagNames.toArray(new String[0]);
+        boolean[] checkedItems = new boolean[nameArray.length];
 
-        for (int i = 0; i < tagNames.length; i++) {
-            int tagId = controller.getTagIdAt(i);
-            checkedItems[i] = tempSelectedTags.contains(tagId);
+        List<String> tempSelectedNames = controller.getCurrentSelectedTagNames();
+
+        for (int i = 0; i < nameArray.length; i++) {
+            checkedItems[i] = tempSelectedNames.contains(nameArray[i]);
         }
 
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Filter by Tags")
-                .setMultiChoiceItems(tagNames, checkedItems, (dialog, which, isChecked) -> {
-                    int tagId = controller.getTagIdAt(which);
+                .setTitle(ViewConstants.DIALOG_TITLE_FILTER_TAGS)
+                .setMultiChoiceItems(nameArray, checkedItems, (dialog, which, isChecked) -> {
+                    String tagName = nameArray[which];
                     if (isChecked) {
-                        if (!tempSelectedTags.contains(tagId)) tempSelectedTags.add(tagId);
+                        if (!tempSelectedNames.contains(tagName)) tempSelectedNames.add(tagName);
                     } else {
-                        tempSelectedTags.remove(Integer.valueOf(tagId));
+                        tempSelectedNames.remove(tagName);
                     }
                 })
-                .setPositiveButton("Apply", (dialog, which) -> {
-                    selectedTags.clear();
-                    selectedTags.addAll(tempSelectedTags);
-                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                .setPositiveButton(ViewConstants.DIALOG_BUTTON_APPLY, (dialog, which) -> {
+                    controller.updateTagFiltersByNames(tempSelectedNames);
                     updateFilterIndicator();
                 })
-                .setNegativeButton("Clear All", (dialog, which) -> {
-                    selectedTags.clear();
-                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                .setNegativeButton(ViewConstants.DIALOG_BUTTON_CLEAR_ALL, (dialog, which) -> {
+                    controller.updateTagFiltersByNames(new ArrayList<>());
                     updateFilterIndicator();
                 })
-                .setNeutralButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
@@ -178,28 +180,28 @@ public class MainActivity extends AppCompatActivity {
 
         btnAll.setOnClickListener(v -> {
             isShowingFavorites = false;
-            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
             updateFilterUI();
         });
 
         btnFavs.setOnClickListener(v -> {
             isShowingFavorites = true;
-            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
             updateFilterUI();
         });
     }
 
     private void refreshCurrentList() {
-        controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+        controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
         updateFilterUI();
         updateFilterIndicator();
     }
 
     private void updateFilterUI() {
-        int activeColor = Color.parseColor("#98D8B9");
+        int activeColor = Color.parseColor(ViewConstants.COLOR_ACTIVE_FILTER);
         int inactiveColor = Color.TRANSPARENT;
 
-        listHeader.setText(isShowingFavorites ? "Favorites" : "All Recipes");
+        listHeader.setText(isShowingFavorites ? ViewConstants.HEADER_FAVORITES : ViewConstants.HEADER_ALL_RECIPES);
         findViewById(R.id.btn_favorites_filter).setBackgroundColor(isShowingFavorites ? activeColor : inactiveColor);
         findViewById(R.id.btn_all_recipes).setBackgroundColor(isShowingFavorites ? inactiveColor : activeColor);
 
@@ -208,7 +210,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateFilterIndicator() {
         if (filterActiveIndicator != null) {
-            filterActiveIndicator.setVisibility(selectedTags.isEmpty() ? View.GONE : View.VISIBLE);
+            boolean hasFilters = !controller.getCurrentSelectedTagNames().isEmpty();
+            filterActiveIndicator.setVisibility(hasFilters ? View.VISIBLE : View.GONE);
         }
     }
 

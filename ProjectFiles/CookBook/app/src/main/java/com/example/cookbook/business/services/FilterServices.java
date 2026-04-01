@@ -5,79 +5,45 @@ import com.example.cookbook.business.validation.FilterValidator;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Handles filtering recipes by tags.
- * Coordinates between RecipeDataAccess and RecipeTagDataAccess
- * to validate tags exist before filtering.
+ * Handles filtering recipes by tags using a consistent AND-logic approach.
  */
 public class FilterServices {
 
-    private final RecipeDataAccess    recipeDataAccess;
-    private final RecipeTagDataAccess recipeTagDataAccess;
+    private final RecipeDataAccess recipeDataAccess;
 
-    public FilterServices(RecipeDataAccess recipeDataAccess,
-                          RecipeTagDataAccess recipeTagDataAccess) {
-        if (recipeDataAccess == null || recipeTagDataAccess == null) {
+    public FilterServices(RecipeDataAccess recipeDataAccess) {
+        if (recipeDataAccess == null) {
             throw new IllegalArgumentException(BusinessExceptionStrings.NULL_DATA_ACCESS);
         }
-        this.recipeDataAccess    = recipeDataAccess;
-        this.recipeTagDataAccess = recipeTagDataAccess;
+        this.recipeDataAccess = recipeDataAccess;
     }
 
-    /**
-     * Returns all recipes that match ALL  the given tag IDs.
-     * Validates each tag ID exists before querying recipes.
-     *
-     * @param tagIds list of tag IDs to filter by; must not be null
-     * @return list of matching recipes, or all recipes if tagIds is empty
-     */
-    public List<Recipe> getRecipesByTagIds(List<Integer> tagIds) {
-        // 1. Step 1: Validate the "Shape" and "Rules" of the request
+    public List<Recipe> getRecipesByTagIds(List<Recipe> recipes, List<Integer> tagIds) {
         FilterValidator.validateFilterIds(tagIds);
-
-        // 2. Step 2: Handle the empty case immediately (Fail-fast)
-        if (tagIds.isEmpty()) {
-            return recipeDataAccess.getAllRecipes();
-        }
-
-        // 3. Step 3: Check Referential Integrity (The "Deep" DB check)
-        List<RecipeTag> tags = new ArrayList<>();
-        for (int tagId : tagIds) {
-            // This will throw RecipeTagNotFoundException if a "phantom" ID is passed
-            RecipeTag tag = recipeTagDataAccess.getTagById(tagId);
-            tags.add(tag);
-        }
-
-        // 4. Step 4: Execute the coordinated query
-        return recipeDataAccess.getRecipesByTags(tags);
+        return applyStrictAndFilter(recipes, tagIds);
     }
 
     /**
-     * Returns all recipes that match ALL  the given tags directly.
-     *
-     * @param tags list of RecipeTag objects; must not be null
-     * @return list of matching recipes, or all recipes if tags is empty
+     * Shared logic for AND-filtering any pool of recipes (Favorites, Search, etc.)
      */
-    public List<Recipe> getRecipesByTags(List<RecipeTag> tags) {
-        if (tags == null) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.NULL_TAG_LIST);
+    private List<Recipe> applyStrictAndFilter(List<Recipe> pool, List<Integer> tagIds) {
+        if (tagIds == null || tagIds.isEmpty() || pool == null) {
+            return pool;
         }
 
-        if (tags.isEmpty()) {
-            return recipeDataAccess.getAllRecipes();
-        }
-
-        for (RecipeTag tag : tags) {
-            if (tag == null) {
-                throw new IllegalArgumentException(BusinessExceptionStrings.NULL_TAG);
-            }
-        }
-
-        return recipeDataAccess.getRecipesByTags(tags);
+        return pool.stream()
+                .filter(recipe -> {
+                    Set<Integer> recipeTagIds = recipe.getRecipeTags().stream()
+                            .map(RecipeTag::getTagId)
+                            .collect(Collectors.toSet());
+                    return recipeTagIds.containsAll(tagIds);
+                })
+                .collect(Collectors.toList());
     }
 }

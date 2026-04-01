@@ -1,12 +1,17 @@
 package com.example.cookbook.business.services;
 
+import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeValidator;
+import com.example.cookbook.exceptions.BusinessRuleException;
+import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.Unit;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,6 +42,12 @@ public class RecipeServices {
 
     public Recipe createRecipe(Recipe recipe) {
         RecipeValidator.validateRecipe(recipe);
+        // 2. Business Rule: System Capacity
+        List<Recipe> currentRecipes = recipeDataAccess.getAllRecipes();
+        if (currentRecipes.size() >= BusinessRuleConstants.MAX_TOTAL_RECIPES) {
+            throw new BusinessRuleException(BusinessExceptionStrings.RECIPE_LIMIT_REACHED);
+        }
+        // 3. Business Rule: Duplicate Name
         checkDuplicateName(recipe.getName(), BusinessRuleConstants.NEW_RECIPE_ID);
         return recipeDataAccess.addRecipe(recipe);
     }
@@ -50,6 +61,30 @@ public class RecipeServices {
     public Recipe deleteRecipe(int id) {
         Recipe existingRecipe = this.getRecipeById(id);
         return recipeDataAccess.deleteRecipe(existingRecipe);
+    }
+
+    /**
+     * Transforms DTO data from the UI into domain-specific Ingredient objects.
+     * This centralizes the parsing logic and ensures consistent data types.
+     */
+    public List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
+        List<Ingredient> domainList = new ArrayList<>();
+        if (raw == null) {
+            return domainList;
+        }
+        for (RawIngredientData dto : raw) {
+            try {
+                domainList.add(new Ingredient(
+                        dto.getNameStr(),
+                        Double.parseDouble(dto.getQuantityStr()),
+                        dto.getUnit()
+                ));
+            } catch (NumberFormatException e) {
+                // Provide a clear message about which ingredient is the problem
+                throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_QUANTITY_FORMAT, dto.getNameStr()));
+            }
+        }
+        return domainList;
     }
 
     // ── Private Helpers ───────────────────────────────────────────────────────
@@ -66,7 +101,7 @@ public class RecipeServices {
         List<Recipe> existing = recipeDataAccess.searchRecipesByName(name.trim());
         for (Recipe r : existing) {
             if (r.getName().equalsIgnoreCase(name.trim()) && r.getId() != excludeId) {
-                throw new IllegalArgumentException(
+                throw new BusinessRuleException(
                         BusinessExceptionStrings.DUPLICATE_RECIPE_NAME);
             }
         }
