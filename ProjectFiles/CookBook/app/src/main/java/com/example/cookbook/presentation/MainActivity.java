@@ -25,6 +25,7 @@ import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.application.Services;
 import com.example.cookbook.presentation.view.AddOrEditRecipeActivity;
 import com.example.cookbook.presentation.adapter.RecipeAdapter;
+import com.example.cookbook.presentation.view.ManageTagsActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
     private View btnManageTags;
     private SearchView searchView;
     private boolean isShowingFavorites = false;
-    private List<Integer> selectedTags = new ArrayList<>();
+
     private ImageButton btnFilter;
     private View filterActiveIndicator;
 
@@ -90,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
         );
 
         btnManageTags.setOnClickListener(v ->
-                controller.openManageTags(this)
+                startActivity(new Intent(MainActivity.this, ManageTagsActivity.class))
         );
 
         btnFilter.setOnClickListener(v -> showTagDropdown());
@@ -107,8 +108,17 @@ public class MainActivity extends AppCompatActivity {
     private void handleRecipeUpdate(List<Recipe> recipes) {
         if (recipes == null || recipes.isEmpty()) {
             emptyMessage.setVisibility(View.VISIBLE);
-            emptyMessage.setText(isShowingFavorites ? "No favorite recipes" : "No recipes found.");
-            adapter.setRecipes(null);
+
+            // Check Controller for tags instead of local list
+            boolean hasTags = !controller.getCurrentSelectedTagNames().isEmpty();
+            boolean hasQuery = !searchView.getQuery().toString().isEmpty();
+
+            if (hasTags || hasQuery) {
+                emptyMessage.setText("No recipes match your search/filters.");
+            } else {
+                emptyMessage.setText(isShowingFavorites ? "No favorite recipes yet." : "Your cookbook is empty!");
+            }
+            adapter.setRecipes(new ArrayList<>());
         } else {
             emptyMessage.setVisibility(View.GONE);
             adapter.setRecipes(recipes);
@@ -119,56 +129,58 @@ public class MainActivity extends AppCompatActivity {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                controller.search(query, isShowingFavorites, selectedTags);
+                searchView.clearFocus();
+                // Pass null for tags; let the Controller use its internal currentSelectedTagIds
+                controller.search(query, isShowingFavorites, null);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                controller.search(newText, isShowingFavorites, selectedTags);
+                controller.search(newText, isShowingFavorites, null);
                 return true;
             }
         });
     }
 
     private void showTagDropdown() {
-        List<String> tagNamesList = controller.getAvailableTagNames();
-        if (tagNamesList == null || tagNamesList.isEmpty()) {
+        // 1. Get ONLY names from the controller
+        List<String> allTagNames = controller.getAvailableTagNames();
+        if (allTagNames == null || allTagNames.isEmpty()) {
             Toast.makeText(this, "No tags available", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String[] tagNames = tagNamesList.toArray(new String[0]);
-        boolean[] checkedItems = new boolean[tagNames.length];
-        List<Integer> tempSelectedTags = new ArrayList<>(selectedTags);
+        String[] nameArray = allTagNames.toArray(new String[0]);
+        boolean[] checkedItems = new boolean[nameArray.length];
 
-        for (int i = 0; i < tagNames.length; i++) {
-            int tagId = controller.getTagIdAt(i);
-            checkedItems[i] = tempSelectedTags.contains(tagId);
+        // 2. Track selected NAMES instead of IDs in the UI layer
+        List<String> tempSelectedNames = controller.getCurrentSelectedTagNames();
+
+        for (int i = 0; i < nameArray.length; i++) {
+            checkedItems[i] = tempSelectedNames.contains(nameArray[i]);
         }
 
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Filter by Tags")
-                .setMultiChoiceItems(tagNames, checkedItems, (dialog, which, isChecked) -> {
-                    int tagId = controller.getTagIdAt(which);
+                .setMultiChoiceItems(nameArray, checkedItems, (dialog, which, isChecked) -> {
+                    String tagName = nameArray[which];
                     if (isChecked) {
-                        if (!tempSelectedTags.contains(tagId)) tempSelectedTags.add(tagId);
+                        if (!tempSelectedNames.contains(tagName)) tempSelectedNames.add(tagName);
                     } else {
-                        tempSelectedTags.remove(Integer.valueOf(tagId));
+                        tempSelectedNames.remove(tagName);
                     }
                 })
                 .setPositiveButton("Apply", (dialog, which) -> {
-                    selectedTags.clear();
-                    selectedTags.addAll(tempSelectedTags);
-                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    // 3. Send names to the controller. Let the Controller find the IDs.
+                    controller.updateTagFiltersByNames(tempSelectedNames);
+                    // The controller will then trigger a new search internally.
                     updateFilterIndicator();
                 })
                 .setNegativeButton("Clear All", (dialog, which) -> {
-                    selectedTags.clear();
-                    controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+                    controller.updateTagFiltersByNames(new ArrayList<>());
                     updateFilterIndicator();
                 })
-                .setNeutralButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 
@@ -178,19 +190,19 @@ public class MainActivity extends AppCompatActivity {
 
         btnAll.setOnClickListener(v -> {
             isShowingFavorites = false;
-            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
             updateFilterUI();
         });
 
         btnFavs.setOnClickListener(v -> {
             isShowingFavorites = true;
-            controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+            controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
             updateFilterUI();
         });
     }
 
     private void refreshCurrentList() {
-        controller.search(searchView.getQuery().toString(), isShowingFavorites, selectedTags);
+        controller.search(searchView.getQuery().toString(), isShowingFavorites, null);
         updateFilterUI();
         updateFilterIndicator();
     }
@@ -208,7 +220,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateFilterIndicator() {
         if (filterActiveIndicator != null) {
-            filterActiveIndicator.setVisibility(selectedTags.isEmpty() ? View.GONE : View.VISIBLE);
+            boolean hasFilters = !controller.getCurrentSelectedTagNames().isEmpty();
+            filterActiveIndicator.setVisibility(hasFilters ? View.VISIBLE : View.GONE);
         }
     }
 

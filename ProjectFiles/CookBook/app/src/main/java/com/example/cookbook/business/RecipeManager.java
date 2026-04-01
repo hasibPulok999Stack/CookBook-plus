@@ -56,7 +56,7 @@ public class RecipeManager {
         int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
         int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
 
-        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        List<Ingredient> ingredients = recipeServices.mapToDomainIngredients(rawIngredients);
 
 
         Recipe draft = new Recipe(0, name, ingredients, instructions, time, serves, new ArrayList<>(), false);
@@ -67,11 +67,15 @@ public class RecipeManager {
     public Recipe updateRecipeWithTags(int recipeId, String name, List<RawIngredientData> rawIngredients, String instructions,
                                        String prepTime, String servings, List<Integer> tagIds)  {
 
-        List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
+        List<Ingredient> ingredients = recipeServices.mapToDomainIngredients(rawIngredients);
         int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
         int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
 
         return updateRecipeWithTagsUseCase.execute(recipeId, name, ingredients, instructions, time, serves, tagIds);
+    }
+
+    public List<Integer> getTagIdsFromNames(List<String> names) {
+        return tagServices.getIdsFromNames(names); // Pure delegation
     }
 
 
@@ -108,23 +112,6 @@ public class RecipeManager {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_INTEGER_FORMAT, fieldName));
         }
-    }
-
-    private List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
-        List<Ingredient> domainList = new ArrayList<>();
-        for (RawIngredientData dto : raw) {
-            try {
-                domainList.add(new Ingredient(
-                        dto.getNameStr(),
-                        Double.parseDouble(dto.getQuantityStr()),
-                        dto.getUnit()
-                ));
-            } catch (NumberFormatException e) {
-                // Provide a clear message about which ingredient is the problem
-                throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_QUANTITY_FORMAT, dto.getNameStr()));
-            }
-        }
-        return domainList;
     }
 
 }

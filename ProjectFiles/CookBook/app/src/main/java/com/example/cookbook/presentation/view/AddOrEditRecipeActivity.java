@@ -23,7 +23,6 @@ import com.example.cookbook.application.Services;
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 import com.example.cookbook.models.Unit;
 import com.example.cookbook.models.RecipeTag;
-import com.example.cookbook.models.Recipe;
 import com.example.cookbook.presentation.controller.AddOrEditRecipeController;
 import com.example.cookbook.presentation.adapter.IngredientPreviewAdapter;
 import com.example.cookbook.presentation.model.RecipeViewModel;
@@ -70,6 +69,7 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         // Setup UI components
         setupUnitSpinner();
         setupRecyclerView();
+        setupObservers();
 
         viewModel.getSelectedRecipe().observe(this, recipe -> {
             if (recipe != null) {
@@ -118,7 +118,9 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
         });
 
         btnSave.setOnClickListener(v -> {
-            String errorMessage = controller.handleSave(
+            // Just call the controller and relax.
+            // The Observers we set up will handle the Toast or the Finish().
+            controller.handleSave(
                     etName.getText().toString().trim(),
                     viewModel.getIngredients().getValue(),
                     etInstructions.getText().toString().trim(),
@@ -126,13 +128,6 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
                     etServings.getText().toString().trim(),
                     selectedTagIds
             );
-
-            if (errorMessage == null) {
-                Toast.makeText(this, "Recipe Saved Successfully!", Toast.LENGTH_SHORT).show();
-                finish();
-            } else {
-                Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
-            }
         });
 
         int recipeId = getIntent().getIntExtra("RECIPE_ID", -1);
@@ -144,7 +139,25 @@ public class AddOrEditRecipeActivity extends AppCompatActivity {
             refreshTagChips();
         }
     }
+    private void setupObservers() {
+        // 1. Listen for Errors
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                // Show the "Fortress" error message (e.g., "Quick Meal must be < 30 mins")
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                viewModel.clearError();
+            }
+        });
 
+        // 2. Listen for Success (To close the activity)
+        viewModel.getSaveSuccess().observe(this, success -> {
+            if (success) {
+                viewModel.setSaveSuccess(false);
+                Toast.makeText(this, "Recipe Saved!", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+    }
     private void setupRecyclerView() {
         RecyclerView rv = findViewById(R.id.rv_ingredients_preview);
         rv.setLayoutManager(new LinearLayoutManager(this));

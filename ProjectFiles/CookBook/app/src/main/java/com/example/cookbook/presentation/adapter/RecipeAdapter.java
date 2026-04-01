@@ -26,7 +26,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     }
 
     public void setRecipes(List<Recipe> newRecipes) {
-        this.recipes = (newRecipes != null) ? newRecipes : new ArrayList<>();
+        this.recipes = (newRecipes != null) ? new ArrayList<>(newRecipes) : new ArrayList<>();
         notifyDataSetChanged(); // Refreshes the list efficiently
     }
 

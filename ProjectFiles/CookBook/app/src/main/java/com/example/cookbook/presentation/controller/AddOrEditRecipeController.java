@@ -64,7 +64,7 @@ public class AddOrEditRecipeController {
      * The Master "Save" method.
      * Returns the error message if failed, or null if successful.
      */
-    public String handleSave(String name, List<RawIngredientData> ingredients,
+    public void handleSave(String name, List<RawIngredientData> ingredients,
                              String instructions, String prepTime, String servings, List<Integer> selectedTagIds) {
         try {
 
@@ -75,15 +75,17 @@ public class AddOrEditRecipeController {
             } else {
                 manager.updateRecipeWithTags(currentRecipeId, name, ingredients, instructions, prepTime, servings, selectedTagIds);
             }
-            return null;
+            viewModel.setErrorMessage(null);
+            viewModel.setSaveSuccess(true);
         } catch (InvalidInputException | IllegalArgumentException |
                  BusinessRuleException | DataAccessException e) {
 
-            return e.getMessage();
+            viewModel.setErrorMessage(e.getMessage());
+            viewModel.setSaveSuccess(false);
 
         } catch (Exception e) {
-
-            return "An unexpected error occurred: " + e.getMessage();
+            viewModel.setErrorMessage("An unexpected error occurred: " + e.getMessage());
+            viewModel.setSaveSuccess(false);
         }
     }
 

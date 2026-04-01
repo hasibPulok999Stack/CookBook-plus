@@ -45,7 +45,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         TextView ingredientsText = findViewById(R.id.detailIngredients);
         TextView instructionsText = findViewById(R.id.detailInstructions);
         ChipGroup tagsGroup = findViewById(R.id.cg_detail_tags);
-
+        setupObservers();
         backBtn.setOnClickListener(v -> finish());
 
         // Get ID from Intent
@@ -63,14 +63,13 @@ public class RecipeDetailActivity extends AppCompatActivity {
                 controller.toggleFavorite(recipeId));
 
             deleteBtn.setOnClickListener(v -> {
-                // Best Design: Always confirm before destructive actions
                 new androidx.appcompat.app.AlertDialog.Builder(this)
                         .setTitle(R.string.delete_recipe_title)
                         .setMessage(R.string.delete_recipe_confirmation)
                         .setPositiveButton(R.string.yes, (dialog, which) -> {
+                            // Just call the controller.
+                            // The observer will handle the finish() if successful.
                             controller.deleteRecipe(recipeId);
-                            Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
-                            finish();
                         })
                         .setNegativeButton(R.string.no, null)
                         .show();
@@ -108,13 +107,30 @@ public class RecipeDetailActivity extends AppCompatActivity {
         });
     }
 
+    private void setupObservers() {
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                viewModel.clearError();
+            }
+        });
+
+        // 2. The Success Signal
+        viewModel.getSaveSuccess().observe(this, success -> {
+            if (success) {
+                viewModel.setSaveSuccess(false); // Reset the signal
+                Toast.makeText(this, R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
+                finish(); // Close the detail view and return to the list
+            }
+        });
+    }
+
     // 2. REFRESH LOGIC
     @Override
     protected void onResume() {
         super.onResume();
-        // This ensures that when you return from AddOrEditRecipeActivity,
-        // the detail screen asks the controller for the updated data.
-        if (recipeId != -1) {
+        Boolean isFinishing = viewModel.getSaveSuccess().getValue();
+        if (recipeId != -1 && (isFinishing == null || !isFinishing)) {
             controller.loadRecipeById(recipeId);
         }
     }

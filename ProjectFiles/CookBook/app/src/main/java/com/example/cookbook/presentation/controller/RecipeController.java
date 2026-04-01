@@ -19,24 +19,14 @@ public class RecipeController {
 
     private final RecipeManager recipeManager;
     private final RecipeViewModel viewModel;
+    private String currentQuery = "";
+    private boolean isShowingFavorites = false;
+    private List<Integer> currentSelectedTagIds = new ArrayList<>();
     private List<RecipeTag> cachedTags;
 
     public RecipeController(@NonNull RecipeManager recipeManager, @NonNull RecipeViewModel viewModel) {
         this.recipeManager = recipeManager;
         this.viewModel = viewModel;
-    }
-    public void openManageTags(android.content.Context context) {
-        Intent intent = new Intent(context, com.example.cookbook.presentation.view.ManageTagsActivity.class);
-        context.startActivity(intent);
-    }
-
-    public void search(String query, boolean favoritesOnly, List<Integer> tags) {
-        try {
-            List<Recipe> filteredRecipes = recipeManager.getFilteredResults(query, tags, favoritesOnly);
-            viewModel.setRecipes(filteredRecipes);
-        } catch (DataAccessException e) {
-            viewModel.setErrorMessage(e.getMessage());
-        }
     }
 
     public List<String> getAvailableTagNames() {
@@ -53,11 +43,50 @@ public class RecipeController {
         }
     }
 
-    public int getTagIdAt(int position) {
-        if (cachedTags != null && position < cachedTags.size()) {
-            return cachedTags.get(position).getTagId();
+    public List<String> getCurrentSelectedTagNames() {
+        List<String> names = new ArrayList<>();
+        if (cachedTags != null) {
+            for (RecipeTag tag : cachedTags) {
+                if (currentSelectedTagIds.contains(tag.getTagId())) {
+                    names.add(tag.getTagName());
+                }
+            }
         }
-        return -1;
+        return names;
+    }
+
+    public void updateTagFiltersByNames(List<String> names) {
+        // 1. Convert names to IDs using the Manager/Database
+        List<Integer> ids = recipeManager.getTagIdsFromNames(names);
+
+        // 2. Update the local selectedTags list
+        this.currentSelectedTagIds = ids;
+
+        // 3. Trigger the search automatically
+        search(currentQuery, isShowingFavorites, currentSelectedTagIds);
+    }
+
+    public void search(String query, boolean favoritesOnly, List<Integer> tags) {
+        // Update the Controller's memory so it knows the latest state
+        this.currentQuery = query;
+        this.isShowingFavorites = favoritesOnly;
+        if (tags != null) {
+            this.currentSelectedTagIds = tags;
+        }
+        performSearch();
+    }
+
+    private void performSearch() {
+        try {
+            List<Recipe> filteredRecipes = recipeManager.getFilteredResults(
+                    currentQuery,
+                    currentSelectedTagIds,
+                    isShowingFavorites
+            );
+            viewModel.setRecipes(filteredRecipes);
+        } catch (DataAccessException e) {
+            viewModel.setErrorMessage(e.getMessage());
+        }
     }
 
     public void loadAllRecipes() {

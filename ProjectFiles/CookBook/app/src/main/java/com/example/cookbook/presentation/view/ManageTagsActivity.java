@@ -39,15 +39,29 @@ public class ManageTagsActivity extends AppCompatActivity {
         tagController = Services.getRecipeTagController(this, viewModel);
 
         setupRecyclerView();
+        setupObservers();
 
         tagInput = findViewById(R.id.et_tag_name);
         findViewById(R.id.btn_save_tag).setOnClickListener(v -> saveTag());
 
+        tagController.refreshTags();
+    }
+
+    private void setupObservers() {
+        // Observe the data list
         viewModel.getAvailableTags().observe(this, tags -> {
             adapter.setTags(tags);
         });
 
-        tagController.refreshTags();
+        // NEW: Observe errors from the "Fortress" logic
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null) {
+                // This shows messages like "Tag name too long" or "Database error"
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                // CRITICAL: Clear the error so it doesn't pop up again on rotation
+                viewModel.clearError();
+            }
+        });
     }
 
     private void setupRecyclerView() {
@@ -56,7 +70,6 @@ public class ManageTagsActivity extends AppCompatActivity {
 
         adapter = new TagAdapter(tagId -> {
             tagController.deleteTag(tagId);
-            Toast.makeText(this, "Tag deleted", Toast.LENGTH_SHORT).show();
         });
         recyclerView.setAdapter(adapter);
     }
@@ -66,7 +79,6 @@ public class ManageTagsActivity extends AppCompatActivity {
         if (!name.isEmpty()) {
             tagController.createNewTag(name);
             tagInput.setText("");
-            Toast.makeText(this, "Tag saved!", Toast.LENGTH_SHORT).show();
         } else {
             tagInput.setError("Required");
         }

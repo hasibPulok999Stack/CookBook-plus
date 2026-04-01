@@ -54,6 +54,36 @@ public class RecipeTagServices {
         BaseValidator.validateId(id);
         return recipeTagDataAccess.getTagById(id);
     }
+    /**
+     * Maps a list of tag names to their corresponding database IDs.
+     * * @param names The list of tag names from the UI
+     * @return A list of unique IDs matching those names
+     */
+    public List<Integer> getIdsFromNames(List<String> names) {
+        List<Integer> selectedIds = new ArrayList<>();
+
+        // 1. Return early if input is empty to save a database call
+        if (names == null || names.isEmpty()) {
+            return selectedIds;
+        }
+
+        // 2. Fetch all tags (your existing method)
+        List<RecipeTag> allTags = getAllTags();
+
+        // 3. Match names to IDs (Case-Insensitive for robustness)
+        if (allTags != null) {
+            for (RecipeTag tag : allTags) {
+                for (String searchName : names) {
+                    if (tag.getTagName().equalsIgnoreCase(searchName.trim())) {
+                        selectedIds.add(tag.getTagId());
+                        break; // Found the match for this specific tag, move to next
+                    }
+                }
+            }
+        }
+
+        return selectedIds;
+    }
 
     /**
      * Creates a new tag.
