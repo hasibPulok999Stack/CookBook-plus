@@ -108,7 +108,11 @@ public class RecipeManager {
 
     private int parseSafeInt(String value, String fieldName) {
         try {
-            return Integer.parseInt(value);
+            int result = Integer.parseInt(value);
+            if (result < 0) {
+                throw new IllegalArgumentException(String.format("%s cannot be negative", fieldName));
+            }
+            return result;
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_INTEGER_FORMAT, fieldName));
         }
