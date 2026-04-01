@@ -2,6 +2,7 @@ package com.example.cookbook.business.validation;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.exceptions.BusinessRuleException;
 
 
 public final class FavoriteValidator {
@@ -16,7 +17,7 @@ public final class FavoriteValidator {
      */
     public static void validateFavoriteLimit(int currentCount) {
         if (currentCount >= BusinessRuleConstants.MAX_FAVORITES_COUNT) {
-            throw new IllegalStateException(String.format(
+            throw new BusinessRuleException(String.format(
                     BusinessExceptionStrings.FAVORITE_LIMIT_REACHED,
                     BusinessRuleConstants.MAX_FAVORITES_COUNT));
         }

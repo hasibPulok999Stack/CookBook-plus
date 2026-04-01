@@ -1,6 +1,7 @@
 package com.example.cookbook.business;
 
 import com.example.cookbook.DataTransferObject.RawIngredientData;
+import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.services.*;
 import com.example.cookbook.business.usecases.*;
 import com.example.cookbook.models.Recipe;
@@ -52,10 +53,11 @@ public class RecipeManager {
     public Recipe createRecipeWithTags(String name, List<RawIngredientData> rawIngredients, String instructions,
                                        String prepTime, String servings, List<Integer> tagIds) {
 
-        validateRecipeData(name, prepTime, servings);
+        int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
+        int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
+
         List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
-        int time = Integer.parseInt(prepTime);
-        int serves = Integer.parseInt(servings);
+
 
         Recipe draft = new Recipe(0, name, ingredients, instructions, time, serves, new ArrayList<>(), false);
 
@@ -66,8 +68,8 @@ public class RecipeManager {
                                        String prepTime, String servings, List<Integer> tagIds)  {
 
         List<Ingredient> ingredients = mapToDomainIngredients(rawIngredients);
-        int time = Integer.parseInt(prepTime);
-        int serves = Integer.parseInt(servings);
+        int time = parseSafeInt(prepTime, BusinessExceptionStrings.FIELD_PREP_TIME);
+        int serves = parseSafeInt(servings, BusinessExceptionStrings.FIELD_SERVINGS);
 
         return updateRecipeWithTagsUseCase.execute(recipeId, name, ingredients, instructions, time, serves, tagIds);
     }
@@ -100,25 +102,27 @@ public class RecipeManager {
         tagServices.deleteTag(tagId);
     }
 
-    private void validateRecipeData(String name, String prepTime, String servings) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("Recipe name is required.");
-        }
-        if (!prepTime.matches("\\d+")) {
-            throw new IllegalArgumentException("Preparation time must be a positive number.");
-        }
-        if (!servings.matches("\\d+")) {
-            throw new IllegalArgumentException("Servings must be a positive number.");
+    private int parseSafeInt(String value, String fieldName) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_INTEGER_FORMAT, fieldName));
         }
     }
+
     private List<Ingredient> mapToDomainIngredients(List<RawIngredientData> raw) {
         List<Ingredient> domainList = new ArrayList<>();
         for (RawIngredientData dto : raw) {
-            domainList.add(new Ingredient(
-                    dto.getNameStr(),
-                    Double.parseDouble(dto.getQuantityStr()),
-                    dto.getUnit()
-            ));
+            try {
+                domainList.add(new Ingredient(
+                        dto.getNameStr(),
+                        Double.parseDouble(dto.getQuantityStr()),
+                        dto.getUnit()
+                ));
+            } catch (NumberFormatException e) {
+                // Provide a clear message about which ingredient is the problem
+                throw new IllegalArgumentException(String.format(BusinessExceptionStrings.INVALID_QUANTITY_FORMAT, dto.getNameStr()));
+            }
         }
         return domainList;
     }

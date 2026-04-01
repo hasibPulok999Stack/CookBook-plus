@@ -15,14 +15,11 @@ public class GetFilteredRecipesUseCase {
 
     private final SearchServices searchServices;
     private final FilterServices filterServices;
-    private final FavoriteServices favoriteServices;
 
     public GetFilteredRecipesUseCase(SearchServices searchServices,
-                                     FilterServices filterServices,
-                                     FavoriteServices favoriteServices) {
+                                     FilterServices filterServices) {
         this.searchServices = searchServices;
         this.filterServices = filterServices;
-        this.favoriteServices = favoriteServices;
     }
 
     /**
@@ -34,24 +31,8 @@ public class GetFilteredRecipesUseCase {
      * 3. Uses AND logic for tags: Recipe must match ALL selected tags.
      */
     public List<Recipe> execute(String query, List<Integer> tagIds, boolean favoritesOnly) {
-        boolean isQueryEmpty = (query == null || query.trim().isEmpty());
 
-        if (favoritesOnly) {
-            List<Recipe> favoritesPool = isQueryEmpty ?
-                    favoriteServices.getFavoriteRecipes() :
-                    searchServices.searchFavoriteRecipesByName(query);
-            
-            return filterServices.applyStrictAndFilter(favoritesPool, tagIds);
-        } else {
-            if (isQueryEmpty) {
-                // IMPORTANT: When query is empty in All Recipes mode, 
-                // we call getRecipesByTagIds which uses the efficient DB query.
-                return filterServices.getRecipesByTagIds(tagIds);
-            } else {
-                // If there is a name search, fetch those and refine by tags in-memory.
-                List<Recipe> searchPool = searchServices.searchRecipesByName(query);
-                return filterServices.applyStrictAndFilter(searchPool, tagIds);
-            }
-        }
+        List<Recipe> pool = searchServices.searchRecipes(query, favoritesOnly);
+        return filterServices.getRecipesByTagIds(pool, tagIds);
     }
 }

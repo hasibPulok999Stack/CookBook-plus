@@ -34,13 +34,13 @@ public class Services {
 
             // 2. Composition: Build the Business Services
             RecipeServices recipeServices = new RecipeServices(recipeDB);
-            RecipeTagServices tagServices = new RecipeTagServices(tagDB);
+            RecipeTagServices tagServices = new RecipeTagServices(recipeDB, tagDB);
             FavoriteServices favoriteServices = new FavoriteServices(recipeDB);
             SearchServices searchServices = new SearchServices(recipeDB);
             FilterServices filterServices = new FilterServices(recipeDB);
 
             // 3. Composition: Build the Use Cases
-            GetFilteredRecipesUseCase filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices, favoriteServices);
+            GetFilteredRecipesUseCase filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices);
             CreateRecipeWithTagsUseCase createRecipeWithTagsUseCase = new CreateRecipeWithTagsUseCase(recipeServices, tagServices);
             UpdateRecipeWithTagsUseCase updateRecipeWithTagsUseCase = new UpdateRecipeWithTagsUseCase(recipeServices, tagServices);
 

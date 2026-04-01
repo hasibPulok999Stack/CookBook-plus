@@ -19,6 +19,19 @@ public class RecipeViewModel extends ViewModel {
 
     private final MutableLiveData<List<RawIngredientData>> currentIngredients = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<List<RecipeTag>> availableTags = new MutableLiveData<>();
+    private final MutableLiveData<String> errorMessage = new MutableLiveData<>(null);
+
+    public LiveData<String> getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String message) {
+        errorMessage.setValue(message);
+    }
+
+    public void clearError() {
+        errorMessage.setValue(null);
+    }
 
     public LiveData<List<RecipeTag>> getAvailableTags() {
         return availableTags;

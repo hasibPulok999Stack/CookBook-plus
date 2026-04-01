@@ -3,9 +3,12 @@ package com.example.cookbook.business.services;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeTagValidator;
+import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
+import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -13,12 +16,14 @@ import java.util.List;
  */
 public class RecipeTagServices {
 
+    private final RecipeDataAccess recipeDataAccess;
     private final RecipeTagDataAccess recipeTagDataAccess;
 
-    public RecipeTagServices(RecipeTagDataAccess recipeTagDataAccess) {
-        if (recipeTagDataAccess == null) {
+    public RecipeTagServices(RecipeDataAccess recipeDataAccess, RecipeTagDataAccess recipeTagDataAccess) {
+        if (recipeDataAccess == null || recipeTagDataAccess == null) {
             throw new IllegalArgumentException(BusinessExceptionStrings.NULL_DATA_ACCESS);
         }
+        this.recipeDataAccess = recipeDataAccess;
         this.recipeTagDataAccess = recipeTagDataAccess;
     }
 
@@ -27,6 +32,17 @@ public class RecipeTagServices {
      */
     public List<RecipeTag> getAllTags() {
         return recipeTagDataAccess.getAllTags();
+    }
+
+    public List<RecipeTag> getTagsByIds(List<Integer> ids) {
+        List<RecipeTag> tags = new ArrayList<>();
+        if (ids != null) {
+            for (Integer id : ids) {
+                RecipeTag tag = getTagById(id);
+                if (tag != null) tags.add(tag);
+            }
+        }
+        return tags;
     }
 
     /**
@@ -59,15 +75,21 @@ public class RecipeTagServices {
 
     /**
      * Deletes a tag by ID.
-     * In the real DB, ON DELETE CASCADE removes it from all recipes automatically.
-     * In the stub, the caller is responsible for removing it from affected recipes.
+     * If the tag is used in any recipe, removes it from all recipes automatically.
      *
      * @param id must be > 0
      * @return the deleted tag
      */
     public RecipeTag deleteTag(int id) {
-        BaseValidator.validateId(id);
         RecipeTag existing = recipeTagDataAccess.getTagById(id);
+
+        List<Recipe> allRecipes = recipeDataAccess.getAllRecipes();
+        for (Recipe recipe : allRecipes) {
+            if (recipe.getRecipeTags().contains(existing)) {
+                recipe.getRecipeTags().remove(existing);
+                recipeDataAccess.updateRecipe(recipe);
+            }
+        }
         return recipeTagDataAccess.deleteTag(existing);
     }
 }

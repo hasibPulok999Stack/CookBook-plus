@@ -24,22 +24,15 @@ public class FilterServices {
         this.recipeDataAccess = recipeDataAccess;
     }
 
-    /**
-     * Entry point for pure tag filtering (no search query).
-     */
-    public List<Recipe> getRecipesByTagIds(List<Integer> tagIds) {
-        if (tagIds == null || tagIds.isEmpty()) {
-            return recipeDataAccess.getAllRecipes();
-        }
+    public List<Recipe> getRecipesByTagIds(List<Recipe> recipes, List<Integer> tagIds) {
         FilterValidator.validateFilterIds(tagIds);
-        List<Recipe> allRecipes = recipeDataAccess.getAllRecipes();
-        return applyStrictAndFilter(allRecipes, tagIds);
+        return applyStrictAndFilter(recipes, tagIds);
     }
 
     /**
      * Shared logic for AND-filtering any pool of recipes (Favorites, Search, etc.)
      */
-    public List<Recipe> applyStrictAndFilter(List<Recipe> pool, List<Integer> tagIds) {
+    private List<Recipe> applyStrictAndFilter(List<Recipe> pool, List<Integer> tagIds) {
         if (tagIds == null || tagIds.isEmpty() || pool == null) {
             return pool;
         }

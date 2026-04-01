@@ -10,10 +10,14 @@ public class BusinessExceptionStrings {
     public static final String NULL_RECIPE                  = "Recipe cannot be null.";
     public static final String INVALID_ID                   = "ID must be greater than 0.";
 
-    // Recipe name
+    // Recipe
     public static final String EMPTY_NAME                   = "Recipe name cannot be empty.";
     public static final String DUPLICATE_RECIPE_NAME        = "A recipe with this name already exists.";
-
+    public static final String RECIPE_LIMIT_REACHED         = "You have reached the maximum capacity of 500 recipes." ;
+    public static final String INVALID_INTEGER_FORMAT = "%s must be a valid number.";
+    public static final String INVALID_QUANTITY_FORMAT = "Invalid quantity for: %s. Please enter a valid number.";
+    public static final String FIELD_PREP_TIME = "Preparation time";
+    public static final String FIELD_SERVINGS = "Servings";
     // Ingredients
     public static final String NULL_INGREDIENT              = "Ingredient object cannot be null.";
     public static final String EMPTY_INGREDIENTS            = "Recipe must have at least one ingredient.";
@@ -21,6 +25,8 @@ public class BusinessExceptionStrings {
     public static final String INVALID_INGREDIENT_QUANTITY  = "All ingredient quantities must be greater than 0.";
     public static final String DUPLICATE_INGREDIENT         = "Multiple ingredients found with the name: '%s'. Please combine them.";
     public static final String NULL_UNIT                    = "Ingredient unit must be specified.";
+    public static final String INCONSISTENT_SERVINGS        = "A recipe with many ingredients should likely serve more than one person.";
+    public static final String INSTRUCTIONS_TOO_SHORT       = "Instructions are too short to be a valid recipe.";
 
     // Instructions
     public static final String EMPTY_INSTRUCTIONS           = "Recipe instructions cannot be empty.";

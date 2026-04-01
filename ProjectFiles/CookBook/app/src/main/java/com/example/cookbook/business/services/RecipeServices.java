@@ -4,6 +4,7 @@ import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.RecipeValidator;
+import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
@@ -37,6 +38,12 @@ public class RecipeServices {
 
     public Recipe createRecipe(Recipe recipe) {
         RecipeValidator.validateRecipe(recipe);
+        // 2. Business Rule: System Capacity
+        List<Recipe> currentRecipes = recipeDataAccess.getAllRecipes();
+        if (currentRecipes.size() >= BusinessRuleConstants.MAX_TOTAL_RECIPES) {
+            throw new BusinessRuleException(BusinessExceptionStrings.RECIPE_LIMIT_REACHED);
+        }
+        // 3. Business Rule: Duplicate Name
         checkDuplicateName(recipe.getName(), BusinessRuleConstants.NEW_RECIPE_ID);
         return recipeDataAccess.addRecipe(recipe);
     }
@@ -66,7 +73,7 @@ public class RecipeServices {
         List<Recipe> existing = recipeDataAccess.searchRecipesByName(name.trim());
         for (Recipe r : existing) {
             if (r.getName().equalsIgnoreCase(name.trim()) && r.getId() != excludeId) {
-                throw new IllegalArgumentException(
+                throw new BusinessRuleException(
                         BusinessExceptionStrings.DUPLICATE_RECIPE_NAME);
             }
         }

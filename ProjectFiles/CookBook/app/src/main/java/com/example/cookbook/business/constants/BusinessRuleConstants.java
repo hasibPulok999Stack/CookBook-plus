@@ -7,6 +7,7 @@ public final class BusinessRuleConstants {
     }
 
     //  Recipe Constraints
+    public static final int MAX_TOTAL_RECIPES = 500;
     public static final int NEW_RECIPE_ID              = -1;
     public static final int MIN_COOKING_TIME_MINUTES   = 0;   // Allows for "No-Cook" recipes
     public static final int MAX_COOKING_TIME_MINUTES   = 720; // 12 hours
@@ -16,6 +17,9 @@ public final class BusinessRuleConstants {
     public static final String QUICK_MEAL_TAG_NAME     = "Quick Meal";
 
     //  Ingredient Constraints
+    public static final int INGREDIENT_COUNT_THRESHOLD = 20;
+    public static final int MIN_SERVINGS_FOR_COMPLEX_RECIPE = 2;
+    public static final int MIN_INSTRUCTION_LENGTH = 10;
     public static final double MIN_INGREDIENT_QUANTITY = 0.01;
     public static final double MAX_INGREDIENT_QUANTITY = 10000.0;
 

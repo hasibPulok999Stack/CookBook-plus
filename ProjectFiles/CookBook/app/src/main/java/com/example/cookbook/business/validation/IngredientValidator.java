@@ -2,6 +2,7 @@ package com.example.cookbook.business.validation;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.Ingredient;
 import java.util.HashSet;
 import java.util.List;
@@ -28,7 +29,7 @@ public final class IngredientValidator {
             // Deep Logic: Normalize the name and check for duplicates
             String normalizedName = ing.getName().trim().toLowerCase();
             if (seenNames.contains(normalizedName)) {
-                throw new IllegalArgumentException(
+                throw new BusinessRuleException(
                         String.format(BusinessExceptionStrings.DUPLICATE_INGREDIENT, ing.getName())
                 );
             }

@@ -26,17 +26,8 @@ public class CreateRecipeWithTagsUseCase {
      * Orchestrates the multistep process of preparing a recipe for the database.
      */
     public Recipe execute(Recipe draftRecipe, List<Integer> tagIds) {
-        List<RecipeTag> finalTags = new ArrayList<>();
+        List<RecipeTag> finalTags = tagServices.getTagsByIds(tagIds);
 
-        // 1. High-Level Orchestration: Resolve string names to actual RecipeTag objects
-        if (tagIds != null && !tagIds.isEmpty()) {
-            for (Integer id : tagIds) {
-                RecipeTag existing = tagServices.getTagById(id);
-                if (existing != null) {
-                    finalTags.add(existing);
-                }
-            }
-        }
 
         // 2. Create the final Immutable Recipe object
         Recipe recipeToSave = new Recipe(

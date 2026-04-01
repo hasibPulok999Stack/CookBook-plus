@@ -2,6 +2,7 @@ package com.example.cookbook.business.validation;
 
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.RecipeTag;
 
 import java.util.List;
@@ -34,36 +35,14 @@ public final class RecipeTagValidator {
     }
 
     /**
-     * Validates a RecipeTag object — must not be null, and its name must be valid.
-     */
-    public static void validateTag(RecipeTag tag) {
-        if (tag == null) {
-            throw new IllegalArgumentException(
-                    BusinessExceptionStrings.NULL_TAG);
-        }
-        validateTagName(tag.getTagName());
-    }
-
-    /**
      * Ensures no existing tag has the same name (case-insensitive).
      */
     public static void validateNoDuplicate(String name, List<RecipeTag> existingTags) {
         for (RecipeTag tag : existingTags) {
             if (tag.getTagName().equalsIgnoreCase(name.trim())) {
-                throw new IllegalArgumentException(
+                throw new BusinessRuleException(
                         BusinessExceptionStrings.DUPLICATE_TAG_NAME);
             }
-        }
-    }
-
-    /**
-     * Ensures a recipe does not exceed the maximum allowed number of tags.
-     * Called from RecipeValidator when validating a recipe.
-     */
-    public static void validateTagCount(List<RecipeTag> tags) {
-        if (tags != null && tags.size() > BusinessRuleConstants.MAX_TAGS_PER_RECIPE) {
-            throw new IllegalArgumentException(
-                    BusinessExceptionStrings.TOO_MANY_TAGS);
         }
     }
 
@@ -73,7 +52,7 @@ public final class RecipeTagValidator {
      */
     public static void validateSystemTagLimit(List<RecipeTag> existingTags) {
         if (existingTags.size() >= BusinessRuleConstants.MAX_SYSTEM_TAGS) {
-            throw new IllegalArgumentException(
+            throw new BusinessRuleException(
                     BusinessExceptionStrings.TAG_LIMIT_REACHED);
         }
     }
