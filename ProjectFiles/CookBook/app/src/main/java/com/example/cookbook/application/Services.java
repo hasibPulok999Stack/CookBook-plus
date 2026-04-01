@@ -11,7 +11,9 @@ import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 import com.example.cookbook.persistence.interfaces.RecipeTagDataAccess;
 import com.example.cookbook.presentation.controller.AddOrEditRecipeController;
 import com.example.cookbook.presentation.controller.RecipeController;
+import com.example.cookbook.presentation.controller.RecipeTagController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
+import com.example.cookbook.presentation.view.ManageTagsActivity;
 
 
 public class Services {
@@ -72,5 +74,12 @@ public class Services {
     public static AddOrEditRecipeController getAddRecipeController(Context context, RecipeViewModel viewModel) {
         // This decouples the AddActivity from the RecipeManager directly
         return new AddOrEditRecipeController(getRecipeManager(context), viewModel);
+    }
+
+    /**
+     * NEW: Factory method for the Tag Management Controller.
+     */
+    public static RecipeTagController getRecipeTagController(Context context, RecipeViewModel viewModel) {
+        return new RecipeTagController(getRecipeManager(context), viewModel);
     }
 }

@@ -11,12 +11,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.cookbook.presentation.adapter.TagAdapter;
 import com.example.cookbook.application.Services;
+import com.example.cookbook.presentation.controller.RecipeTagController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
 import com.example.cookbook.presentation.controller.RecipeController;
 
 
 public class ManageTagsActivity extends AppCompatActivity {
-    private RecipeController controller;
+    private RecipeTagController tagController;
     private RecipeViewModel viewModel;
     private EditText tagInput;
     private RecyclerView recyclerView;
@@ -35,7 +36,7 @@ public class ManageTagsActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         viewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
-        controller = Services.getRecipeController(this, viewModel);
+        tagController = Services.getRecipeTagController(this, viewModel);
 
         setupRecyclerView();
 
@@ -46,7 +47,7 @@ public class ManageTagsActivity extends AppCompatActivity {
             adapter.setTags(tags);
         });
 
-        controller.refreshTags();
+        tagController.refreshTags();
     }
 
     private void setupRecyclerView() {
@@ -54,7 +55,7 @@ public class ManageTagsActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new TagAdapter(tagId -> {
-            controller.deleteTag(tagId);
+            tagController.deleteTag(tagId);
             Toast.makeText(this, "Tag deleted", Toast.LENGTH_SHORT).show();
         });
         recyclerView.setAdapter(adapter);
@@ -63,7 +64,7 @@ public class ManageTagsActivity extends AppCompatActivity {
     private void saveTag() {
         String name = tagInput.getText().toString().trim();
         if (!name.isEmpty()) {
-            controller.createNewTag(name);
+            tagController.createNewTag(name);
             tagInput.setText("");
             Toast.makeText(this, "Tag saved!", Toast.LENGTH_SHORT).show();
         } else {

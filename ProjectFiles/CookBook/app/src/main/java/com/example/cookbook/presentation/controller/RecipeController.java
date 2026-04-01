@@ -29,31 +29,6 @@ public class RecipeController {
         Intent intent = new Intent(context, com.example.cookbook.presentation.view.ManageTagsActivity.class);
         context.startActivity(intent);
     }
-    public void deleteTag(int tagId) {
-        try {
-            // 1. Controller calls Manager
-            recipeManager.deleteTag(tagId);
-            // 2. Success path
-            refreshTags();
-        } catch (RecipeTagNotFoundException | DataAccessException | IllegalArgumentException e) {
-            // 3. Error path: Send the message to the UI via ViewModel
-            viewModel.setErrorMessage(e.getMessage());
-        }
-    }
-
-    public void refreshTags() {
-        List<RecipeTag> freshTags = recipeManager.getAvailableTags();
-        viewModel.setAvailableTags(freshTags);
-    }
-
-    public void createNewTag(String name) {
-        try {
-            recipeManager.createNewTag(name);
-            refreshTags();
-        } catch (IllegalArgumentException | BusinessRuleException | DataAccessException e) {
-            viewModel.setErrorMessage(e.getMessage());
-        }
-    }
 
     public void search(String query, boolean favoritesOnly, List<Integer> tags) {
         try {
