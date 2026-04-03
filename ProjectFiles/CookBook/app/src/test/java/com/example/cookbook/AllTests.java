@@ -3,6 +3,12 @@ package com.example.cookbook;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 
+import com.example.cookbook.IntegrationTest.CreateRecipeWithTagsIntegrationTest;
+import com.example.cookbook.IntegrationTest.FavoriteServiceIntegrationTest;
+import com.example.cookbook.IntegrationTest.GetFilteredRecipesIntegrationTest;
+import com.example.cookbook.IntegrationTest.RecipeServiceIntegrationTest;
+import com.example.cookbook.IntegrationTest.RecipeTagServiceIntegrationTest;
+import com.example.cookbook.IntegrationTest.SearchServiceIntegrationTest;
 import com.example.cookbook.UnitTest.RecipeManagerTest;
 import com.example.cookbook.UnitTest.ServicesTest.FavoriteServicesTest;
 import com.example.cookbook.UnitTest.ServicesTest.FilterServicesTest;
@@ -22,19 +28,19 @@ import com.example.cookbook.UnitTest.ValidationTest.SearchValidatorTest;
 
 @RunWith(Suite.class)
 @Suite.SuiteClasses({
-        // Services
+        // Unit Tests — Services
         FavoriteServicesTest.class,
         FilterServicesTest.class,
         RecipeServicesTest.class,
         RecipeTagServicesTest.class,
         SearchServicesTest.class,
 
-        // Use Cases
+        // Unit Tests — Use Cases
         CreateRecipeWithTagsUseCaseTest.class,
         GetFilteredRecipesUseCaseTest.class,
         UpdateRecipeWithTagsUseCaseTest.class,
 
-        // Validation
+        // Unit Tests — Validation
         BaseValidatorTest.class,
         FavoriteValidatorTest.class,
         FilterValidatorTest.class,
@@ -43,8 +49,16 @@ import com.example.cookbook.UnitTest.ValidationTest.SearchValidatorTest;
         RecipeValidatorTest.class,
         SearchValidatorTest.class,
 
-        // Manager
-        RecipeManagerTest.class
+        // Unit Tests — Manager
+        RecipeManagerTest.class,
+
+        // Integration Tests
+        RecipeServiceIntegrationTest.class,
+        RecipeTagServiceIntegrationTest.class,
+        FavoriteServiceIntegrationTest.class,
+        SearchServiceIntegrationTest.class,
+        CreateRecipeWithTagsIntegrationTest.class,
+        GetFilteredRecipesIntegrationTest.class
 })
 public class AllTests {
 }
