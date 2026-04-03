@@ -1,4 +1,4 @@
-package com.example.cookbook.persistence.StubDatabase;
+package com.example.cookbook.persistence.StubDB;
 
 import java.util.ArrayList;
 import java.util.List;
