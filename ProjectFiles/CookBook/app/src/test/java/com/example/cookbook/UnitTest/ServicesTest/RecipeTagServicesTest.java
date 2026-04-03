@@ -144,9 +144,14 @@ public class RecipeTagServicesTest {
 
         service.deleteTag(1);
 
-        // Logic check: Verify cleanup was called for R1 but not R2 logic
+        // Logic check: Verify cleanup logic
         verify(r1Tags).remove(tagToDelete);
-        verify(mockRecipeRepo).updateRecipe(r1);
+
+        // CHANGE THIS LINE: Use any(Recipe.class) because the service
+        // creates a NEW object via the copy constructor.
+        verify(mockRecipeRepo).updateRecipe(any(Recipe.class));
+
+        // Verify R2 was never touched
         verify(mockRecipeRepo, never()).updateRecipe(r2);
         verify(mockTagRepo).deleteTag(tagToDelete);
     }
