@@ -47,10 +47,9 @@ public class GetFilteredRecipesIntegrationTest {
         assertEquals(5, results.size());
     }
 
-    @Test
-    public void testExecute_NullQueryNullTags_ReturnsAllRecipes() {
-        List<Recipe> results = useCase.execute(null, null, false);
-        assertEquals(5, results.size());
+    @Test(expected = IllegalArgumentException.class)
+    public void testExecute_NullTagIds_ThrowsIllegalArgument() {
+        useCase.execute(null, null, false);
     }
 
     // ── Search only ───────────────────────────────────────────────────────────
