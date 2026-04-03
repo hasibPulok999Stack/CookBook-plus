@@ -16,41 +16,49 @@ For more detailed information about the project, please refer to:
 - [Feature Documentation](Docs/Feature-document.md) - Complete feature list and development roadmap
 - [Work Agreement](Docs/work-agreement.pdf) - Team responsibilities and commitments
 - [Architecture Document](Docs/architecture-document.md) - System architecture and design decisions
+- [Retrospective](Docs/RETROSPECTIVE.md) - Team retrospective across all three iterations
 - [Coding standards](https://google.github.io/styleguide/javaguide.html) - Java coding style guide used for this project
 
 ---
 
-## Iteration 2 Status
+## Iteration 3 Status
 
 ### Completed Features
 
-#### Iteration 1 moved Features implemented in Iteration 2
-
-In Iteration 2, we successfully implemented the UI aspects of these features in CookBook+ left over from Iteration 1:
-
-- **Add Recipe** - Create and save recipes with basic details (name, ingredients, instructions)\
-    This has been coded but not yet added to the UI, so it is not yet accessible to users.
-- **Delete Recipe** - Remove recipes from the collection\
-    This has been coded but not yet added to the UI, so it is not yet accessible to users.
-
-#### New Iteration 2 Features
-
-In iteration 2, we also implemented the following new feature:
-
-- **Search Recipe by Name** - Users can search for recipes using their names\
-    This feature is fully implemented and accessible in the UI.
-
-- **Favorite Recipes** - Users can mark recipes as favorites for easy access\
-    This feature is fully implemented and accessible in the UI.
-
-#### Partially Completed Features moved to Iteration 3
+#### Iteration 2 Feature Carried Over
 
 - **Edit Recipe** - Modify existing recipes\
-    The UI for editing recipes is yet to be implemented and this is getting moved to Iteration 3.
+    Fully implemented and accessible in the UI via the Add/Edit Recipe screen.
+
+#### New Iteration 3 Features
+
+- **Recipe Tags** - Organize recipes with categories (e.g. Dinner, Quick Meal, Vegetarian)\
+    Fully implemented. Users can create, assign, and delete tags. Deleting a tag automatically removes it from all associated recipes.
+
+- **Filter Recipes by Tags** - Filter the recipe list by one or more tags using AND logic\
+    Fully implemented and accessible in the UI. Works in combination with search and favorites.
+
+#### Other Iteration 3 Improvements
+
+- **SQLite Persistence** - Replaced the in-memory stub with a real SQLite database\
+    All recipe and tag data is now persisted across sessions using Android's SQLiteOpenHelper.
+
+- **Architecture Refactor** - Business layer restructured into services, use cases, validators, and a facade (RecipeManager)\
+    Improves separation of concerns and makes the codebase easier to test and extend.
+
+- **Integration Tests** - Added integration tests covering the full business layer wired to the in-memory StubDB\
+    Tests cover recipe CRUD, tag lifecycle, favorites, search, and the CreateRecipe/GetFilteredRecipes use cases end-to-end without mocks.
+
+### Features Not Completed — Moved to Future
+
+- **Sort Recipes** - Sorting recipes by name, date added, cooking time, etc.
+- **User Accounts** - Creating accounts and managing personal recipe collections
+- **Track User Ingredients** - Maintaining a list of ingredients users have on hand
+- **Search Recipe by Available Ingredients** - Finding recipes based on available ingredients
 
 ### Project Structure
 
-The app is built with Android and follows this architecture pattern:
+The app is built with Android and follows a layered architecture:
 
 ```cmd
 ProjectFiles/CookBook/
@@ -58,44 +66,39 @@ ProjectFiles/CookBook/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/example/cookbook/
-│   │   │   │   ├── application/     - Application logic
-│   │   │   │   ├── business/        - Business logic (Handler, Validator)
-│   │   │   │   ├── exceptions/      - Custom exceptions
-│   │   │   │   ├── models/          - Data models (Recipe)
-│   │   │   │   ├── persistence/     - Data access layer
-│   │   │   │   └── presentation/    - UI Activities
-│   │   │   └── res/                 - UI resources
-│   │   ├── test/                    - Unit tests
-│   │   └── androidTest/             - Instrumented tests
-│   └── build.gradle.kts             - Build configuration
+│   │   │   │   ├── application/          - Composition root (Services.java)
+│   │   │   │   ├── business/
+│   │   │   │   │   ├── services/         - Core business services
+│   │   │   │   │   ├── usecases/         - Multi-step orchestration use cases
+│   │   │   │   │   ├── validation/       - Business rule validators
+│   │   │   │   │   └── constants/        - Business rules and exception strings
+│   │   │   │   ├── DataTransferObject/   - DTOs bridging UI and domain
+│   │   │   │   ├── exceptions/           - Custom exception hierarchy
+│   │   │   │   ├── models/               - Immutable domain models
+│   │   │   │   ├── persistence/
+│   │   │   │   │   ├── interfaces/       - Data access interfaces
+│   │   │   │   │   ├── StubDB/           - In-memory stub (testing/demo)
+│   │   │   │   │   └── RealDB/           - SQLite implementation
+│   │   │   │   └── presentation/         - Activities, Controllers, ViewModels
+│   │   │   └── res/                      - UI resources
+│   │   ├── test/                         - Unit and integration tests
+│   │   └── androidTest/                  - Instrumented UI tests
+│   └── build.gradle.kts                  - Build configuration
 └── gradle/
 ```
 
-### Testing strategies
+### Testing Strategies
 
 **Location:** `src/test/java`
 
-- **Unit Tests** - JUnit 4 tests for business logic using fake repositories
+- **Unit Tests** - JUnit 4 tests for each service, use case, and validator in isolation using Mockito mocks
+- **Integration Tests** - JUnit 4 tests wiring real services to the in-memory StubDB with no mocks, verifying that layers interact correctly end-to-end
 
 ### Technology Stack
 
 - **Language:** Java
 - **Build Tool:** Gradle
 - **Platform:** Android
-
----
-
-## Iteration 3 Plans
-
-### Planned Features
-
-- **Edit Recipe** - Modify existing recipes (UI implementation)
-- **Sort Recipes** - Implement sorting recipes by name, date added, cooking time, etc.
-- **User Accounts** - Create accounts and manage personal recipe collections
-- **Recipe Tags** - Organize recipes with categories (vegan, chicken, lunch, etc.)
-- **Track User Ingredients** - Maintain a list of ingredients users have on hand
-- **Filter Recipes by Tags** - Allow users to filter recipes based on tags
-- **Search Recipe by Available Ingredients** - Let users find recipes they can make with their current ingredients
 
 ---
 

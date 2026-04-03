@@ -2,7 +2,15 @@
 
 This is a high-level overview of the system architecture for CookBook+.
 
-![System Architecture](./Arch.jpeg)
+## Final Architecture
+
+### Without Interaction
+
+![Final Architecture Without Interaction](./FinalArchitectureWithoutInteraction.png)
+
+### With Interaction
+
+![Final Architecture With Interaction](./finalArchitectureWithInteraction.png)
 
 ## General Description
 
@@ -20,9 +28,9 @@ Each layer has a single responsibility and communicates only with the layer(s) d
 
 #### 1. Application
 
-* Contains the entry point (`CookBookApplication.java`) and the services (`Services.java` which switches between a stub persistence and a fully fledged database).
-* `CookBookApplication` creates and exposes a single `RecipeServices` instance using `Services.getRecipeDataAccess(...)`.
-* Responsible for wiring dependencies and launching the application.
+* Contains the composition root (`Services.java`), which wires the entire dependency graph and exposes factory methods for controllers and the manager.
+* `Services.getRecipeManager(context)` builds the persistence layer, services, use cases, and `RecipeManager` in one place.
+* Switching between the stub and SQLite persistence is done here by changing the implementation classes.
 * Does not contain business logic.
 
 #### 2. Presentation
@@ -30,69 +38,84 @@ Each layer has a single responsibility and communicates only with the layer(s) d
 * UI layer.
 * Includes:
 
-  * `MainActivity` (main screen with recipe list)
-  * `RecipeDetailActivity` (recipe details and edit)
-  * `AddRecipeActivity` (creates new recipes)
-  * `RecipeController` (coordinates UI + business layer)
-  * `AddRecipeController` (handles user input for adding recipes)
-  * `RecipeViewModel` (holds UI data via LiveData)
+  * `MainActivity` (main screen with recipe list, search, and filter)
+  * `RecipeDetailActivity` (view recipe details)
+  * `AddOrEditRecipeActivity` (create or edit a recipe)
+  * `ManageTagsActivity` (create and delete tags)
+  * `RecipeController` (coordinates recipe list UI with business layer)
+  * `AddOrEditRecipeController` (handles user input for adding/editing recipes)
+  * `RecipeTagController` (handles tag management UI)
+  * `RecipeViewModel` (holds UI state via LiveData)
 
-* Handling user interaction
-* Delegating work to the Business layer
-* Rendering results
+* Responsible for:
+  * Handling user interaction
+  * Delegating work to the Business layer via controllers
+  * Rendering results from the ViewModel
 
 #### 3. Business
 
-* Core business layer.
+* Core business layer, split into services, use cases, validators, and a facade.
 * Includes:
 
-  * `RecipeServices` (business use cases)
-  * `RecipeValidator` (input validation)
+  * `RecipeManager` (facade — single entry point for the presentation layer)
+  * `RecipeServices` (recipe CRUD and duplicate/capacity enforcement)
+  * `RecipeTagServices` (tag lifecycle, cascade deletion, name-to-ID resolution)
+  * `FavoriteServices` (toggle, mark, and remove favorites)
+  * `SearchServices` (name-based search with favorites-only mode)
+  * `FilterServices` (AND-logic tag filtering on a provided recipe list)
+  * `CreateRecipeWithTagsUseCase` (orchestrates recipe creation with tag resolution)
+  * `UpdateRecipeWithTagsUseCase` (orchestrates recipe updates preserving favorites)
+  * `GetFilteredRecipesUseCase` (combines search and filter into one operation)
+  * Validators: `RecipeValidator`, `IngredientValidator`, `RecipeTagValidator`, `SearchValidator`, `FilterValidator`, `FavoriteValidator`
 
 * Responsible for:
-  * Enforcing business rules
-  * Coordinating models
+  * Enforcing all business rules (capacity, duplicates, Quick Meal tag consistency, etc.)
+  * Coordinating models across services
   * Running validation before persistence
-  * Applying filters
   * Throwing domain-specific exceptions
-  * Communicating with repositories via interfaces
 
 #### 4. Models
 
-* Data layer.
+* Immutable domain objects shared across layers.
 * Includes:
 
-  * `Recipe`
+  * `Recipe` (id, name, ingredients, instructions, cooking time, servings, tags, favorite)
+  * `Ingredient` (name, quantity, unit)
+  * `RecipeTag` (id, name)
+  * `Unit` (enum: GRAM, MILLILITER, CUP, TABLESPOON, TEASPOON, PIECE, CLOVE)
 
 * Responsible for:
-  * Representing the data structure of recipes (id, name, ingredients, instructions, cook time, servings, favorite)
-  * Providing getters/setters and copy constructors for safe data transfer
+  * Representing domain data with immutable fields and defensive copy constructors
+  * Preventing unintended mutation across layers
 
 #### 5. Persistence
 
-* Data access layer.
+* Data access layer with swappable implementations behind interfaces.
 * Includes:
 
-  * `RecipeDataAccess` (interface)
-  * `SQLiteRecipePersistence` (real DB implementation)
-  * `StubPersistence` (in-memory implementation for tests)
-  * `DatabaseHelper` (SQLite schema + helper)
+  * `RecipeDataAccess` (interface for recipe storage)
+  * `RecipeTagDataAccess` (interface for tag storage)
+  * `SQLiteRecipePersistence` (real SQLite implementation)
+  * `SQLiteRecipeTagPersistence` (real SQLite implementation)
+  * `StubRecipePersistence` (in-memory implementation with seeded data)
+  * `StubRecipeTagPersistence` (in-memory implementation with seeded tags)
+  * `DatabaseHelper` (SQLiteOpenHelper — schema definition and migrations)
 
 * Responsible for:
-  * Saving and retrieving recipes from the data store
-  * Providing a clean interface for business logic to consume
-  * Hiding storage details (SQL, in-memory lists, etc.)
+  * Saving and retrieving recipes and tags from the data store
+  * Providing a clean interface for the business layer to consume
+  * Hiding storage details (SQL queries, in-memory lists, etc.)
 
 ## Dependency Direction
 
 High-level dependency flow:
 
-```cmd
+```
 Presentation
     ↓
-Business
+Business (RecipeManager → Services → Use Cases → Validators)
     ↓
 Persistence (via interfaces)
 ```
 
-Models are shared across layers for data transfer
+Models are shared across all layers for data transfer.
