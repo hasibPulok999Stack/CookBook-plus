@@ -15,7 +15,7 @@ For more detailed information about the project, please refer to:
 - [Vision Statement](Docs/vision-statements.md) - Project vision and long-term goals
 - [Feature Documentation](Docs/Feature-document.md) - Complete feature list and development roadmap
 - [Work Agreement](Docs/work-agreement.pdf) - Team responsibilities and commitments
-- [Architecture Document](Docs/architecture-document.md) - System architecture and design decisions
+- [Architecture Document](Docs/Architecture.md) - System architecture and design decisions
 - [Retrospective](Docs/RETROSPECTIVE.md) - Team retrospective across all three iterations
 - [Coding standards](https://google.github.io/styleguide/javaguide.html) - Java coding style guide used for this project
 
@@ -28,26 +28,26 @@ For more detailed information about the project, please refer to:
 #### Iteration 2 Feature Carried Over
 
 - **Edit Recipe** - Modify existing recipes\
-    Fully implemented and accessible in the UI via the Add/Edit Recipe screen.
+   Fully implemented and accessible in the UI via the Add/Edit Recipe screen.
 
 #### New Iteration 3 Features
 
 - **Recipe Tags** - Organize recipes with categories (e.g. Dinner, Quick Meal, Vegetarian)\
-    Fully implemented. Users can create, assign, and delete tags. Deleting a tag automatically removes it from all associated recipes.
+   Fully implemented. Users can create, assign, and delete tags. Deleting a tag automatically removes it from all associated recipes.
 
 - **Filter Recipes by Tags** - Filter the recipe list by one or more tags using AND logic\
-    Fully implemented and accessible in the UI. Works in combination with search and favorites.
+   Fully implemented and accessible in the UI. Works in combination with search and favorites.
 
 #### Other Iteration 3 Improvements
 
 - **SQLite Persistence** - Replaced the in-memory stub with a real SQLite database\
-    All recipe and tag data is now persisted across sessions using Android's SQLiteOpenHelper.
+   All recipe and tag data is now persisted across sessions using Android's SQLiteOpenHelper.
 
 - **Architecture Refactor** - Business layer restructured into services, use cases, validators, and a facade (RecipeManager)\
-    Improves separation of concerns and makes the codebase easier to test and extend.
+   Improves separation of concerns and makes the codebase easier to test and extend.
 
 - **Integration Tests** - Added integration tests covering the full business layer wired to the in-memory StubDB\
-    Tests cover recipe CRUD, tag lifecycle, favorites, search, and the CreateRecipe/GetFilteredRecipes use cases end-to-end without mocks.
+   Tests cover recipe CRUD, tag lifecycle, favorites, search, and the CreateRecipe/GetFilteredRecipes use cases end-to-end without mocks.
 
 ### Features Not Completed — Moved to Future
 
