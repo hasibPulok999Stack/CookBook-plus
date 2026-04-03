@@ -115,9 +115,20 @@ public class RecipeTagServices {
 
         List<Recipe> allRecipes = recipeDataAccess.getAllRecipes();
         for (Recipe recipe : allRecipes) {
-            if (recipe.getRecipeTags().contains(existing)) {
-                recipe.getRecipeTags().remove(existing);
-                recipeDataAccess.updateRecipe(recipe);
+            List<RecipeTag> tags = recipe.getRecipeTags();
+            if (tags.remove(existing)) {
+                // Re-create the recipe with the updated tag list
+                Recipe updated = new Recipe(
+                        recipe.getId(),
+                        recipe.getName(),
+                        recipe.getIngredients(),
+                        recipe.getInstructions(),
+                        recipe.getCookingTime(),
+                        recipe.getServings(),
+                        tags,
+                        recipe.isFavorite()
+                );
+                recipeDataAccess.updateRecipe(updated);
             }
         }
         return recipeTagDataAccess.deleteTag(existing);

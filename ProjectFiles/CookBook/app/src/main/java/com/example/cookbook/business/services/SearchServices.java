@@ -31,20 +31,19 @@ public class SearchServices {
      * @throws IllegalArgumentException if the query fails validation.
      */
     public List<Recipe> searchRecipes(String query, boolean favoritesOnly) {
+        // If empty, it's a "Fetch All" request, not a "Search" request
+        if (query == null || query.trim().isEmpty()) {
+            return favoritesOnly ?
+                    recipeDataAccess.getFavoriteRecipes() :
+                    recipeDataAccess.getAllRecipes();
+        }
         // 1. Validation & Normalization (Bubbles up IllegalArgumentException if bad)
         String validatedQuery = SearchValidator.process(query);
 
         // 2. Orchestration based on the boolean flag
-        if (favoritesOnly) {
-            return recipeDataAccess.searchFavoriteRecipesByName(validatedQuery);
-        } else {
-            return recipeDataAccess.searchRecipesByName(validatedQuery);
-        }
-    }
-
-    // Keep this for the "Initial Load" of the search screen
-    public List<Recipe> getAllRecipes() {
-        return recipeDataAccess.getAllRecipes();
+        return favoritesOnly ?
+                recipeDataAccess.searchFavoriteRecipesByName(validatedQuery) :
+                recipeDataAccess.searchRecipesByName(validatedQuery);
     }
 
 }

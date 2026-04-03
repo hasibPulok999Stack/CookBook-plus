@@ -8,7 +8,6 @@ import com.example.cookbook.business.validation.RecipeValidator;
 import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.Ingredient;
 import com.example.cookbook.models.Recipe;
-import com.example.cookbook.models.Unit;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
 import java.util.ArrayList;

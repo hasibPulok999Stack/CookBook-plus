@@ -3,10 +3,9 @@ package com.example.cookbook.business.services;
 import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.BaseValidator;
 import com.example.cookbook.business.validation.FavoriteValidator;
+import com.example.cookbook.exceptions.BusinessRuleException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-
-import java.util.List;
 
 /**
  * Handles all favorite-related business logic.
@@ -24,10 +23,6 @@ public class FavoriteServices {
         this.recipeDataAccess = recipeDataAccess;
     }
 
-    public List<Recipe> getFavoriteRecipes() {
-        return recipeDataAccess.getFavoriteRecipes();
-    }
-
     /**
      * Toggles the favorite status of a recipe.
      * Fetches a fresh copy from persistence, creates an updated copy
@@ -40,6 +35,10 @@ public class FavoriteServices {
     public Recipe toggleFavorite(int id) {
         BaseValidator.validateId(id);
         Recipe current = recipeDataAccess.getRecipeById(id);
+        
+        if (current == null) {
+            throw new BusinessRuleException(String.format(BusinessExceptionStrings.RECIPE_NOT_FOUND_ID, id));
+        }
 
         if (current.isFavorite()) {
             return removeFromFavorites(current);
@@ -49,15 +48,10 @@ public class FavoriteServices {
     }
 
     /**
-
      * Explicitly marks a recipe as a favorite.
-
      *
-
      * @param currentRecipe the recipe to mark as favorite
-
      * @return the updated recipe
-
      */
     public Recipe markAsFavorite(Recipe currentRecipe) {
         if (currentRecipe.isFavorite()) {
@@ -73,15 +67,10 @@ public class FavoriteServices {
 
 
     /**
-
      * Explicitly removes a recipe from favorites.
-
      *
-
      * @param currentRecipe the recipe to remove from favorites
-
      * @return the updated recipe
-
      */
     public Recipe removeFromFavorites(Recipe currentRecipe) {
         if (!currentRecipe.isFavorite()) {

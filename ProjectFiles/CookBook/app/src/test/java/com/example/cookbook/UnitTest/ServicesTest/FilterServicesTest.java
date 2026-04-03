@@ -1,84 +1,129 @@
 package com.example.cookbook.UnitTest.ServicesTest;
 
-import static org.mockito.Mockito.*;
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+import com.example.cookbook.business.constants.BusinessRuleConstants;
+import com.example.cookbook.business.services.FilterServices;
+import com.example.cookbook.models.Recipe;
+import com.example.cookbook.models.RecipeTag;
 
 import org.junit.Before;
 import org.junit.Test;
 
-import com.example.cookbook.business.services.FilterServices;
-import com.example.cookbook.models.Recipe;
-import com.example.cookbook.models.RecipeTag;
-import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
-
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class FilterServicesTest {
 
-    private FilterServices service;
-    private RecipeDataAccess mockRepo;
+    private FilterServices filterServices;
+    private List<Recipe> testPool;
 
     @Before
     public void setUp() {
-        // We mock the data access because FilterServices requires it in the constructor,
-        // even if some methods (like the one below) mostly operate on the provided list.
-        mockRepo = mock(RecipeDataAccess.class);
-        service = new FilterServices(mockRepo);
+        filterServices = new FilterServices();
+        testPool = new ArrayList<>();
+
+        // Set up a small pool of mocked recipes
+        // Recipe 1: Tags [1, 2]
+        testPool.add(createMockRecipeWithTags(Arrays.asList(1, 2)));
+        // Recipe 2: Tags [1, 3]
+        testPool.add(createMockRecipeWithTags(Arrays.asList(1, 3)));
+        // Recipe 3: Tags [4]
+        testPool.add(createMockRecipeWithTags(Collections.singletonList(4)));
     }
 
-    @Test
-    public void testGetRecipesByTagIds_StrictAndLogic() {
-        // 1. Arrange: Create the Tags
-        RecipeTag tag1 = new RecipeTag(1, "Vegan");
-        RecipeTag tag2 = new RecipeTag(2, "Spicy");
-
-        // 2. Arrange: Create Recipes with specific tag combinations
-        // Recipe A: Has BOTH tags (Matches AND filter)
-        Recipe recipeA = new Recipe(
-                1, "Tofu Scramble", new ArrayList<>(), "Instructions",
-                15, 2, List.of(tag1, tag2), false
-        );
-
-        // Recipe B: Has only ONE tag (Should be filtered out)
-        Recipe recipeB = new Recipe(
-                2, "Spicy Steak", new ArrayList<>(), "Instructions",
-                20, 1, List.of(tag2), false
-        );
-
-        // Recipe C: Has NO matching tags
-        Recipe recipeC = new Recipe(
-                3, "Plain Bread", new ArrayList<>(), "Instructions",
-                5, 4, new ArrayList<>(), false
-        );
-
-        List<Recipe> pool = List.of(recipeA, recipeB, recipeC);
-        List<Integer> filterIds = List.of(1, 2); // We want recipes that are BOTH Vegan(1) AND Spicy(2)
-
-        // 3. Act
-        List<Recipe> result = service.getRecipesByTagIds(pool, filterIds);
-
-        // 4. Assert
-        assertEquals("Should only find 1 recipe matching both tags", 1, result.size());
-        assertEquals("Tofu Scramble", result.get(0).getName());
-    }
+    // --- 1. VALID CASES ---
 
     @Test
-    public void testGetRecipesByTagIds_EmptyFilter_ReturnsAll() {
-        // Arrange
-        Recipe recipe = new Recipe(1, "Test", new ArrayList<>(), "...", 5, 1, new ArrayList<>(), false);
-        List<Recipe> pool = List.of(recipe);
+    public void testGetRecipesByTagIds_StrictAndMatch_MultipleTags() {
+        List<Integer> filterIds = Arrays.asList(1, 2);
+        List<Recipe> result = filterServices.getRecipesByTagIds(testPool, filterIds);
 
-        // Act: Passing an empty list or null should not filter anything
-        List<Recipe> result = service.getRecipesByTagIds(pool, new ArrayList<>());
-
-        // Assert
         assertEquals(1, result.size());
+        // Verify the result is the specific mock that has tags 1 and 2
+        assertTrue(hasTag(result.get(0), 1));
+        assertTrue(hasTag(result.get(0), 2));
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testGetRecipesByTagIds_InvalidId_ThrowsException() {
-        // This tests the FilterValidator integration inside the service
-        service.getRecipesByTagIds(new ArrayList<>(), List.of(-5));
+    public void testGetRecipesByTagIds_NullIdInList_ThrowsException() {
+        // Triggers the "if (id == null)" branch in FilterValidator
+        List<Integer> tagIdsWithNull = new ArrayList<>();
+        tagIdsWithNull.add(1);
+        tagIdsWithNull.add(null);
+
+        filterServices.getRecipesByTagIds(testPool, tagIdsWithNull);
+    }
+
+    @Test
+    public void testGetRecipesByTagIds_NoMatchFound() {
+        List<Integer> filterIds = Arrays.asList(1, 4);
+        List<Recipe> result = filterServices.getRecipesByTagIds(testPool, filterIds);
+
+        assertEquals(0, result.size());
+    }
+
+    // --- 2. EDGE CASES (Internal applyStrictAndFilter Branches) ---
+
+    @Test
+    public void testGetRecipesByTagIds_EmptyTagList_ReturnsOriginalPool() {
+        List<Recipe> result = filterServices.getRecipesByTagIds(testPool, new ArrayList<>());
+        assertEquals(testPool.size(), result.size());
+    }
+
+    @Test
+    public void testGetRecipesByTagIds_NullPool_ReturnsNull() {
+        List<Recipe> result = filterServices.getRecipesByTagIds(null, Collections.singletonList(1));
+        assertNull(result);
+    }
+
+    // --- 3. INVALID CASES (Validator Coverage) ---
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetRecipesByTagIds_NullTagList_ThrowsException() {
+        filterServices.getRecipesByTagIds(testPool, null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetRecipesByTagIds_DuplicateTags_ThrowsException() {
+        filterServices.getRecipesByTagIds(testPool, Arrays.asList(1, 1));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetRecipesByTagIds_InvalidIdValue_ThrowsException() {
+        filterServices.getRecipesByTagIds(testPool, Collections.singletonList(-1));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetRecipesByTagIds_ExceedMaxTags_ThrowsException() {
+        List<Integer> tooManyTags = new ArrayList<>();
+        for (int i = 1; i <= BusinessRuleConstants.MAX_TAGS_PER_FILTER + 1; i++) {
+            tooManyTags.add(i);
+        }
+        filterServices.getRecipesByTagIds(testPool, tooManyTags);
+    }
+
+    // --- HELPERS (Using Mocks to avoid constructor/setter issues) ---
+
+    private Recipe createMockRecipeWithTags(List<Integer> tagIds) {
+        Recipe mockRecipe = mock(Recipe.class);
+        List<RecipeTag> tags = new ArrayList<>();
+
+        for (Integer id : tagIds) {
+            // Mock the tag objects too
+            RecipeTag mockTag = mock(RecipeTag.class);
+            when(mockTag.getTagId()).thenReturn(id);
+            tags.add(mockTag);
+        }
+
+        when(mockRecipe.getRecipeTags()).thenReturn(tags);
+        return mockRecipe;
+    }
+
+    private boolean hasTag(Recipe r, int tagId) {
+        return r.getRecipeTags().stream().anyMatch(t -> t.getTagId() == tagId);
     }
 }

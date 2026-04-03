@@ -2,7 +2,6 @@ package com.example.cookbook.business.usecases;
 
 import com.example.cookbook.business.services.SearchServices;
 import com.example.cookbook.business.services.FilterServices;
-import com.example.cookbook.business.services.FavoriteServices;
 import com.example.cookbook.models.Recipe;
 
 import java.util.List;
@@ -24,7 +23,6 @@ public class GetFilteredRecipesUseCase {
 
     /**
      * Executes the filtered search logic.
-     *
      * Rules:
      * 1. If favoritesOnly is true, restricts search/filter to favorite recipes.
      * 2. If favoritesOnly is false, searches/filters among all recipes.

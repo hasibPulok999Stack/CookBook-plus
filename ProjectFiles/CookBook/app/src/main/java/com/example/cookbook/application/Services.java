@@ -13,7 +13,6 @@ import com.example.cookbook.presentation.controller.AddOrEditRecipeController;
 import com.example.cookbook.presentation.controller.RecipeController;
 import com.example.cookbook.presentation.controller.RecipeTagController;
 import com.example.cookbook.presentation.model.RecipeViewModel;
-import com.example.cookbook.presentation.view.ManageTagsActivity;
 
 
 public class Services {
@@ -39,7 +38,7 @@ public class Services {
             RecipeTagServices tagServices = new RecipeTagServices(recipeDB, tagDB);
             FavoriteServices favoriteServices = new FavoriteServices(recipeDB);
             SearchServices searchServices = new SearchServices(recipeDB);
-            FilterServices filterServices = new FilterServices(recipeDB);
+            FilterServices filterServices = new FilterServices();
 
             // 3. Composition: Build the Use Cases
             GetFilteredRecipesUseCase filteredRecipesUseCase = new GetFilteredRecipesUseCase(searchServices, filterServices);

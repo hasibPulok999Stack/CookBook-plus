@@ -1,23 +1,26 @@
 package com.example.cookbook.UnitTest;
 
 import static org.junit.Assert.*;
-import static org.mockito.Mockito.*; // CRITICAL: Import Mockito
+import static org.mockito.Mockito.*;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.MockedConstruction;
 
 import com.example.cookbook.business.RecipeManager;
 import com.example.cookbook.business.services.*;
 import com.example.cookbook.business.usecases.*;
+import com.example.cookbook.exceptions.RecipeNotFoundException;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.DataTransferObject.RawIngredientData;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class RecipeManagerTest {
     private RecipeManager manager;
 
-    // MOCKED DEPENDENCIES (No Stubs!)
+    // MOCKED DEPENDENCIES
     private RecipeServices mockRecipeServices;
     private RecipeTagServices mockTagServices;
     private FavoriteServices mockFavoriteServices;
@@ -27,7 +30,6 @@ public class RecipeManagerTest {
 
     @Before
     public void setUp() {
-        // 1. Create Mocks for all dependencies
         mockRecipeServices = mock(RecipeServices.class);
         mockTagServices = mock(RecipeTagServices.class);
         mockFavoriteServices = mock(FavoriteServices.class);
@@ -35,7 +37,6 @@ public class RecipeManagerTest {
         mockCreateUseCase = mock(CreateRecipeWithTagsUseCase.class);
         mockUpdateUseCase = mock(UpdateRecipeWithTagsUseCase.class);
 
-        // 2. Inject Mocks into the Manager
         manager = new RecipeManager(
                 mockRecipeServices, mockTagServices, mockFavoriteServices,
                 mockFilteredUseCase, mockCreateUseCase, mockUpdateUseCase
@@ -44,85 +45,141 @@ public class RecipeManagerTest {
 
     private List<RawIngredientData> getDummyIngredients() {
         List<RawIngredientData> ingredients = new ArrayList<>();
-        // Ensure you use the correct Unit enum from your models
         ingredients.add(new RawIngredientData("Salt", "1", com.example.cookbook.models.Unit.GRAM));
         return ingredients;
     }
 
+    // --- 1. COORDINATION / DELEGATION LOGIC ---
+
     @Test
     public void testCreateRecipe_CoordinatesServices() {
-        // 1. ARRANGE
         List<RawIngredientData> rawData = getDummyIngredients();
 
-        // 2. ACT
-        manager.createRecipeWithTags("Soup", rawData, "Boil", "10", "4", new ArrayList<>());
+        try (MockedConstruction<Recipe> mocked = mockConstruction(Recipe.class)) {
+            manager.createRecipeWithTags("Soup", rawData, "Boil", "10", "4", new ArrayList<>());
 
-        // 3. ASSERT / VERIFY (This is the "Meaningful" Logic)
-        // Verify the manager actually asked RecipeServices to map the DTOs to Domain objects
-        verify(mockRecipeServices).mapToDomainIngredients(rawData);
+            // Verify mapping call
+            verify(mockRecipeServices).mapToDomainIngredients(rawData);
 
-        // Verify the manager actually triggered the Create Use Case
-        verify(mockCreateUseCase).execute(any(Recipe.class), anyList());
-    }
-
-    @Test
-    public void testCreateRecipe_CallsUseCaseCorrectly() {
-        // ARRANGE
-        String name = "Mock Soup";
-        List<RawIngredientData> ingredients = getDummyIngredients(); // Use helper here!
-
-        Recipe expectedRecipe = new Recipe(1, name, new ArrayList<>(), "...", 10, 2, new ArrayList<>(), false);
-        when(mockCreateUseCase.execute(any(Recipe.class), anyList())).thenReturn(expectedRecipe);
-
-        // ACT
-        Recipe result = manager.createRecipeWithTags(name, ingredients, "Cook", "10", "2", new ArrayList<>());
-
-        // ASSERT
-        assertNotNull(result);
-        verify(mockCreateUseCase).execute(any(Recipe.class), anyList());
-    }
-
-    @Test
-    public void testCreateRecipe_TransformsIngredients() {
-        // Arrange
-        List<RawIngredientData> raw = getDummyIngredients();
-
-        // Act
-        manager.createRecipeWithTags("Soup", raw, "Cook", "10", "2", new ArrayList<>());
-
-        // Assert/Verify
-        // This proves the manager called the mapper service to transform DTOs into Domain Models
-        verify(mockRecipeServices).mapToDomainIngredients(raw);
+            // Verify use case execution with the constructed mock
+            assertEquals(1, mocked.constructed().size());
+            verify(mockCreateUseCase).execute(eq(mocked.constructed().get(0)), anyList());
+        }
     }
 
     @Test
     public void testToggleFavorite_DelegatesToService() {
-        // ACT
         manager.toggleFavorite(50);
-
-        // ASSERT: Verify that manager talked to the right service
         verify(mockFavoriteServices).toggleFavorite(50);
+    }
+
+    @Test
+    public void testGetFilteredResults_CoordinatesUseCase() {
+        List<Integer> tagIds = Arrays.asList(1, 2);
+        manager.getFilteredResults("Chicken", tagIds, true);
+        verify(mockFilteredUseCase).execute("Chicken", tagIds, true);
+    }
+
+    @Test
+    public void testDeleteRecipe_DelegatesToService() {
+        manager.deleteRecipe(10);
+        verify(mockRecipeServices).deleteRecipe(10);
+    }
+
+    @Test
+    public void testGetRecipeById_DelegatesToService() {
+        manager.getRecipeById(5);
+        verify(mockRecipeServices).getRecipeById(5);
+    }
+
+    @Test
+    public void testGetAllRecipes_DelegatesToService() {
+        // 1. ARRANGE: Create a unique reference
+        List<Recipe> expectedList = new ArrayList<>();
+        when(mockRecipeServices.getAllRecipes()).thenReturn(expectedList);
+
+        // 2. ACT
+        List<Recipe> result = manager.getAllRecipes();
+
+        // 3. ASSERT: Logic Check
+        verify(mockRecipeServices).getAllRecipes();
+
+        assertSame(expectedList, result);
+    }
+
+    @Test
+    public void testUpdateRecipe_CoordinatesServices() {
+        List<RawIngredientData> rawData = getDummyIngredients();
+        List<Integer> tagIds = Arrays.asList(1, 2);
+
+        // Act
+        manager.updateRecipeWithTags(101, "New Name", rawData, "Steps", "20", "2", tagIds);
+
+        // Assert: Verify orchestration logic
+        verify(mockRecipeServices).mapToDomainIngredients(rawData);
+        verify(mockUpdateUseCase).execute(eq(101), eq("New Name"), anyList(), eq("Steps"), eq(20), eq(2), eq(tagIds));
+    }
+
+    @Test
+    public void testGetTagIdsFromNames_DelegatesToService() {
+        List<String> names = Arrays.asList("Vegan", "Gluten-Free");
+        manager.getTagIdsFromNames(names);
+        verify(mockTagServices).getIdsFromNames(names);
+    }
+
+    @Test
+    public void testGetAvailableTags_DelegatesToService() {
+        manager.getAvailableTags();
+        verify(mockTagServices).getAllTags();
+    }
+
+    // --- 2. INPUT VALIDATION & PARSING LOGIC (Edge Cases) ---
+
+    @Test
+    public void testCreateRecipe_BoundaryZero_IsAccepted() {
+        try (MockedConstruction<Recipe> mocked = mockConstruction(Recipe.class)) {
+            manager.createRecipeWithTags("Water", getDummyIngredients(), "Step 1", "0", "0", new ArrayList<>());
+
+            // Verify the Recipe mock was created and passed to the use case
+            assertEquals(1, mocked.constructed().size());
+            verify(mockCreateUseCase).execute(eq(mocked.constructed().get(0)), anyList());
+        }
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateRecipe_NonNumericPrepTime_ThrowsException() {
-        // ACT: Pass "abc" as prepTime
         manager.createRecipeWithTags("Cake", getDummyIngredients(), "Bake", "abc", "4", new ArrayList<>());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testCreateRecipe_NegativeServings_ThrowsException() {
-        // If your parseSafeInt doesn't check for negatives, you can add that check in manager
         manager.createRecipeWithTags("Smoothie", getDummyIngredients(), "Blend", "5", "-2", new ArrayList<>());
     }
 
-    @Test(expected = com.example.cookbook.exceptions.RecipeNotFoundException.class)
-    public void testUpdateRecipe_NonExistentId_ThrowsException() {
-        // ARRANGE: Program the mock to throw an exception
-        when(mockUpdateUseCase.execute(eq(999), anyString(), anyList(), anyString(), anyInt(), anyInt(), anyList()))
-                .thenThrow(new com.example.cookbook.exceptions.RecipeNotFoundException("Recipe not found."));
+    @Test(expected = IllegalArgumentException.class)
+    public void testCreateRecipe_NegativePrepTime_ThrowsException() {
+        manager.createRecipeWithTags("Soup", getDummyIngredients(), "...", "-10", "4", new ArrayList<>());
+    }
 
-        // ACT
+    @Test(expected = RecipeNotFoundException.class)
+    public void testUpdateRecipe_UseCaseThrowsException_Propagates() {
+        when(mockUpdateUseCase.execute(anyInt(), anyString(), anyList(), anyString(), anyInt(), anyInt(), anyList()))
+                .thenThrow(new RecipeNotFoundException("Not found"));
+
         manager.updateRecipeWithTags(999, "Fake", getDummyIngredients(), "...", "10", "4", new ArrayList<>());
+    }
+
+    // --- 3. TAG MANAGEMENT DELEGATION ---
+
+    @Test
+    public void testCreateNewTag_DelegatesToService() {
+        manager.createNewTag("Keto");
+        verify(mockTagServices).createTag("Keto");
+    }
+
+    @Test
+    public void testDeleteTag_DelegatesToService() {
+        manager.deleteTag(1);
+        verify(mockTagServices).deleteTag(1);
     }
 }
