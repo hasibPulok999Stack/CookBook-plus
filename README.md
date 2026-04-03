@@ -16,6 +16,7 @@ For more detailed information about the project, please refer to:
 - [Feature Documentation](Docs/Feature-document.md) - Complete feature list and development roadmap
 - [Work Agreement](Docs/work-agreement.pdf) - Team responsibilities and commitments
 - [Architecture Document](Docs/architecture-document.md) - System architecture and design decisions
+- [Retrospective](Docs/RETROSPECTIVE.md) - Team retrospective across all three iterations
 - [Coding standards](https://google.github.io/styleguide/javaguide.html) - Java coding style guide used for this project
 
 ---
