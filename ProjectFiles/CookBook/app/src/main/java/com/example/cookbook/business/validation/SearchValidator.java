@@ -19,7 +19,11 @@ public final class SearchValidator {
      */
     private static void validate(String query) {
 
-        if (query != null && query.trim().length() > BusinessRuleConstants.MAX_SEARCH_LENGTH) {
+        if (query == null) {
+            throw new IllegalArgumentException(BusinessExceptionStrings.SEARCH_QUERY_NULL);
+        }
+
+        if (query.trim().length() > BusinessRuleConstants.MAX_SEARCH_LENGTH) {
             throw new IllegalArgumentException(String.format(
                     BusinessExceptionStrings.SEARCH_TERM_TOO_LONG,
                     BusinessRuleConstants.MAX_SEARCH_LENGTH));

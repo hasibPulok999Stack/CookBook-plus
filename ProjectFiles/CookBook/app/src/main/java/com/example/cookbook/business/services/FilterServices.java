@@ -1,10 +1,8 @@
 package com.example.cookbook.business.services;
 
-import com.example.cookbook.business.constants.BusinessExceptionStrings;
 import com.example.cookbook.business.validation.FilterValidator;
 import com.example.cookbook.models.Recipe;
 import com.example.cookbook.models.RecipeTag;
-import com.example.cookbook.persistence.interfaces.RecipeDataAccess;
 
 import java.util.List;
 import java.util.Set;
@@ -15,13 +13,8 @@ import java.util.stream.Collectors;
  */
 public class FilterServices {
 
-    private final RecipeDataAccess recipeDataAccess;
-
-    public FilterServices(RecipeDataAccess recipeDataAccess) {
-        if (recipeDataAccess == null) {
-            throw new IllegalArgumentException(BusinessExceptionStrings.NULL_DATA_ACCESS);
-        }
-        this.recipeDataAccess = recipeDataAccess;
+    public FilterServices() {
+        //No dependency needed since we only filter provided lists
     }
 
     public List<Recipe> getRecipesByTagIds(List<Recipe> recipes, List<Integer> tagIds) {

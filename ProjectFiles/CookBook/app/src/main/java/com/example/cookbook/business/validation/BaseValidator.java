@@ -1,13 +1,15 @@
 package com.example.cookbook.business.validation;
 
-public final class  BaseValidator {
+import com.example.cookbook.business.constants.BusinessExceptionStrings;
+
+public final class BaseValidator {
 
     private BaseValidator() {
         // Utility class
     }
     public static void validateId(int id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID must be a positive integer.");
+            throw new IllegalArgumentException(BusinessExceptionStrings.INVALID_ID);
         }
     }
 }

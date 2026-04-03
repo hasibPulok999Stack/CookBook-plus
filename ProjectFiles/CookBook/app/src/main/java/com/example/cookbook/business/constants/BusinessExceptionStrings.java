@@ -12,8 +12,9 @@ public final class BusinessExceptionStrings {
     // --- General ---
     public static final String NULL_DATA_ACCESS             = "Data access object cannot be null.";
     public static final String NULL_RECIPE                  = "Recipe cannot be null.";
-    public static final String INVALID_ID                   = "ID must be greater than 0.";
+    public static final String INVALID_ID                   = "ID must be a positive integer.";
     public static final String INVALID_INTEGER_FORMAT       = "%s must be a valid number.";
+    public static final String RECIPE_NOT_FOUND_ID          = "Recipe not found with ID: %d";
 
     // --- Recipe ---
     public static final String EMPTY_NAME                   = "Recipe name cannot be empty.";
@@ -33,22 +34,19 @@ public final class BusinessExceptionStrings {
     public static final String INVALID_INGREDIENT_QUANTITY  = "All ingredient quantities must be greater than 0.";
     public static final String INVALID_QUANTITY_FORMAT      = "Invalid quantity for: %s. Please enter a valid number.";
     public static final String DUPLICATE_INGREDIENT         = "Multiple ingredients found with the name: '%s'. Please combine them.";
-    public static final String NULL_UNIT                    = "Ingredient unit must be specified.";
     public static final String INCONSISTENT_SERVINGS        = "A recipe with many ingredients should likely serve more than one person.";
 
     // --- Tags ---
-    public static final String NULL_TAG                     = "Tag cannot be null.";
     public static final String EMPTY_TAG_NAME               = "Tag name cannot be empty.";
     public static final String TAG_NAME_TOO_LONG            = "Tag name must not exceed 30 characters.";
     public static final String TAG_NAME_INVALID_FORMAT      = "Tag name must contain at least one letter.";
     public static final String DUPLICATE_TAG_NAME           = "A tag with this name already exists.";
-    public static final String INVALID_TAG_ID               = "Tag ID must be greater than 0.";
     public static final String TOO_MANY_TAGS                = "A recipe cannot have more than 10 tags.";
     public static final String TAG_LIMIT_REACHED            = "The system cannot have more than 50 tags.";
     public static final String INCONSISTENT_QUICK_MEAL      = "Recipes tagged as 'Quick Meal' must be 30 minutes or less.";
 
     // --- Search & Filter ---
-    public static final String SEARCH_NAME_NULL_OR_EMPTY    = "Search term cannot be null or empty.";
+    public static final String SEARCH_QUERY_NULL            = "Search term cannot be null";
     public static final String SEARCH_TERM_TOO_LONG         = "Search term must not exceed %d characters.";
     public static final String NULL_TAG_LIST                = "Tag list cannot be null.";
     public static final String MAX_TAGS_EXCEEDED            = "Cannot filter by more than %d tags at once.";
