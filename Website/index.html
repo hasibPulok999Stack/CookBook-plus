@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookBook+</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo" style="display: flex; align-items: center; gap: 15px;">
+            <img src="assets/logo.svg" alt="CookBook+ Logo" style="height: 44px; width: auto;">
+            <span style="font-size: 1.6rem; letter-spacing: -0.05em;">CookBook+</span>
+        </div>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#demo">Demonstration</a></li>
+            <li><a href="#postmortem">Postmortem</a></li>
+        </ul>
+    </nav>
+
+    <header id="overview">
+        <div style="margin-bottom: 30px;">
+            <img src="assets/logo.svg" alt="CookBook+ Logo" style="height: 140px; width: auto;">
+        </div>
+        <h1>CookBook+</h1>
+        <p class="tagline">Personalized Recipe Management.</p>
+    </header>
+
+    <section>
+        <div class="section-container">
+            <span class="grader-label">1. Project Overview</span>
+            <h2>Our Vision</h2>
+            
+            <div class="content-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 80px;">
+                <div>
+                    <h3>Vision Statement</h3>
+                    <p>CookBook+ is a high-performance virtual cookbook designed to bridge the gap between static paper recipes and cluttered cooking websites. Our system provides a centralized hub where every recipe is easily accessible, editable, and searchable through a robust tagging and favoriting ecosystem.</p>
+                </div>
+                <div>
+                    <h3>Intended Users</h3>
+                    <p>Built for home cooks and students living in shared environments who require a structured way to manage individual recipe libraries. We value efficiency and intuitive organization over generic, social cooking platforms.</p>
+                </div>
+            </div>
+
+            <span class="grader-label">Core Capabilities</span>
+            <h2>Major Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <strong>Recipe Lifecycle</strong>
+                    <p>Complete Create, Read, Update, and Delete capabilities for recipe data.</p>
+                </div>
+                <div class="feature-card">
+                    <strong>Intelligent Search</strong>
+                    <p>Real-time lookup using full or partial name matching algorithms.</p>
+                </div>
+                <div class="feature-card">
+                    <strong>Tag Management</strong>
+                    <p>Global system to create, delete, and apply custom tags to recipes.</p>
+                </div>
+                <div class="feature-card">
+                    <strong>Favorites Ecosystem</strong>
+                    <p>Dedicated persistence for favorite recipes with independent search scoping.</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 100px;">
+                <span class="grader-label">Team & Effort</span>
+                <h2>Contributions & Skills</h2>
+                <div class="team-grid">
+                    <div class="member">
+                        <h4>Hasib Pulok</h4>
+                        <p><strong>Role:</strong> Backend & System Architect</p>
+                        <p>Architected complex relational Domain Models (Ingredients, Units, RecipeTags) and engineered the SQLite persistence layer. Implemented the Facade Pattern for unified business orchestration and a Layered Exception Strategy(DataAccess, BusinessRule, and InvalidInput exceptions) to ensure robust error propagation and system-wide fault tolerance.</p>
+                        <p>Skills: Relational Data Modeling, Facade Pattern, SQLite Management, Layered Exception Handling, JUnit/Mockito.</p>
+                    </div>
+                    <div class="member">
+                        <h4>Igor</h4>
+                        <p><strong>Role:</strong></p>
+                        <p></p>
+                        <p>Skills:</p>
+                    </div>
+                    <div class="member">
+                        <h4>Binal</h4>
+                        <p><strong>Role:</strong></p>
+                        <p></p>
+                        <p>Skills:</p>
+                    </div>
+                    <div class="member">
+                        <h4>Yash</h4>
+                        <p><strong>Role:</strong> Lead Technical Documentarian</p>
+                        <p>Responsible for the complete project documentation, including the technical specification manuals and system requirement reports. Ensured all architectural decisions and project milestones were accurately recorded and formatted according to the course standards.</p>
+                        <p>Skills:Technical Writing, Documentation Management, Requirement Specification.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <section id="demo" class="dark-section">
+            <div class="section-container">
+                <span class="grader-label" style="color: rgba(255,255,255,0.7);">2. Product Walkthrough</span>
+                <h2>Demonstration</h2>
+                <div class="video-container">
+                    <video controls>
+                        <source src="assets/cookbook_demo.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div style="text-align: left; max-width: 800px; margin: 40px auto 0;">
+                    <p style="color: white;">This demonstration highlights the core user flows: creating a recipe, assigning multiple tags, and utilizing the "scoped search" to find specific favorites among a large collection.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="postmortem">
+            <div class="section-container">
+                <span class="grader-label">3. Postmortem</span>
+                <h2>Reflection on Development</h2>
+                
+                <div class="reflection-item mandatory">
+                    <h3>Iteration 2 Retrospective Improvement</h3>
+                    <p><strong>What Changed:</strong></p>
+                    <p><strong>Was the improvement successful?</strong></p>
+                    <p><strong>Evidence of Success:</strong></p>
+                </div>
+
+                <div class="architecture-block" style="margin-top: 80px;">
+                    <span class="grader-label">Technical Infrastructure</span>
+                    <h2>Overall Architecture</h2>
+                    <div class="architecture-container">
+                        <img src="assets/architecture.png" alt="CookBook+ System Architecture Diagram" class="architecture-diagram">
+                        <div class="architecture-text">
+                            <h3>Architectural Pattern: Domain-Driven Layering</h3>
+                            <p>Our system follows a strictly decoupled <strong>Layered Architecture</strong>. We utilize <strong>Data Transfer Objects (DTOs)</strong> to ensure that internal Domain Models are never exposed directly to the Presentation layer, maintaining strict boundary integrity and preventing "leaky abstractions."</p>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
+                                <div>
+                                    <h4 style="color: var(--brand-green); margin-bottom: 10px; font-size: 1.1rem;">Core System Layers</h4>
+                                    <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+                                        <li style="margin-bottom: 12px;"><strong>Presentation Layer:</strong> Activities and ViewModels that interact solely with DTOs.</li>
+                                        <li style="margin-bottom: 12px;"><strong>Application Layer:</strong> The "system wiring" that orchestrates data flow, maps Domain Models to DTOs, and manages transaction boundaries.</li>
+                                        <li style="margin-bottom: 12px;"><strong>Model (Domain) Layer:</strong> Pure Java objects representing Recipes and Tags containing core business rules.</li>
+                                        <li style="margin-bottom: 12px;"><strong>Persistence Layer:</strong> Manages SQLite and Stubs for data integrity.</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 style="color: var(--brand-green); margin-bottom: 10px; font-size: 1.1rem;">Technical Safety Measures</h4>
+                                    <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
+                                        <li style="margin-bottom: 12px;"><strong>Data Transfer Objects:</strong> Specialized carriers used to capture raw UI input (Strings) before they are validated and converted into Domain Models.</li>
+                                        <li style="margin-bottom: 12px;"><strong>Typed Exceptions:</strong> Custom exceptions (e.g., <i>RecipeNotFoundException</i>) ensure the system fails gracefully and provides specific feedback.</li>
+                                        <li style="margin-bottom: 12px;"><strong>Interface Decoupling:</strong> All layers communicate through interfaces to facilitate Mockito-based Unit Testing.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="postmortem-grid" style="margin-top: 80px;">
+                    <div>
+                        <h3>What Went Well</h3>
+                        <p></p>
+                    </div>
+                    <div>
+                        <h3>What Went Wrong</h3>
+                        <p></p>
+                    </div>
+                    <div>
+                        <h3>Design Smells & Debt</h3>
+                        <p></p>
+                    </div>
+                    <div>
+                        <h3>Lessons Learned</h3>
+                        <p></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>CookBook+ Project &bull; 2026 &bull; Comp-3350 &bull; University of Manitoba </p>
+    </footer>
+</body>
+</html>
