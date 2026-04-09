@@ -83,9 +83,9 @@
                     </div>
                     <div class="member">
                         <h4>Binal</h4>
-                        <p><strong>Role:</strong></p>
-                        <p></p>
-                        <p>Skills:</p>
+                        <p><strong>Role:</strong> Backend & System Architect</p>
+                        <p>Architected the core business logic and integrated the backend services with the persistence layer. Implemented efficient data access patterns and ensured the system's scalability and maintainability. Led the initial development efforts and coordinated with team members to ensure seamless integration of all components.</p>
+                        <p>Skills: Backend Development, System Architecture, Data Access Patterns, Scalability. </p>
                     </div>
                     <div class="member">
                         <h4>Yash</h4>
@@ -120,10 +120,14 @@
                 <h2>Reflection on Development</h2>
                 
                 <div class="reflection-item mandatory">
-                    <h3>Iteration 2 Retrospective Improvement</h3>
-                    <p><strong>What Changed:</strong></p>
-                    <p><strong>Was the improvement successful?</strong></p>
-                    <p><strong>Evidence of Success:</strong></p>
+                    <h3>How did the project change from your initial vision or stories, or did it work out as predicted?</h3>
+                    <p>Our original vision described a social recipe platform with user accounts, shared fridges, and ingredient-based recipe suggestions a product meaningfully broader than what we delivered. Over the three iterations, scope narrowed to a focused personal recipe manager with CRUD, search, favorites, and tag-based filtering, which is a solid application but a significant subset of what we originally planned. Features like user accounts and fridge tracking were planned as Iteration 3 deliverables but were quietly dropped when time ran out, never formally cut from scope in a deliberate way. In hindsight, the original vision was written without any real sense of what a team of four could build in three sprints on an unfamiliar platform, and a more grounded vision statement from the start would have produced a smaller gap between what we described and what we shipped.</p>
+                    <h3>What did you learn about team or large project development? What will you start doing, keep doing, or stop doing next time?</h3>
+                    <p>The biggest lesson was that estimation under optimism is not estimation, it is wishful thinking, and the cost of that shows up in features that slip repeatedly and a team that is always catching up rather than building. We will start planning from actual measured velocity rather than from how fast we hope things will go, and we will start treating testing as part of completing a feature rather than a separate phase that follows it. We will keep the DevTask-linked branching strategy, because having every change tied to a task kept the work organized and the history traceable even when things were hectic. We will stop carrying features over from one sprint to the next without explicitly diagnosing why they slipped, a feature that misses two sprints in a row is a signal that something structural is wrong, not just that we need more time.</p>
+                    <h3>What would you do differently, if you had the chance to start over?</h3>
+                    <p>We would spend the first session of the project drawing the architecture before writing a single line of code agreeing on what the layers are, which direction dependencies flow, and what belongs in the business layer because the refactoring we did in Iteration 3 to restore proper layering was expensive and entirely avoidable. We would seed a working stub database from day one so the app could be run and interacted with immediately, rather than spending the early iterations unable to exercise the system visually. We would cut scope from the vision statement aggressively and early, explicitly dropping user accounts and fridge tracking after Iteration 1 rather than carrying them forward as perpetual future work that added noise to every planning meeting. Most importantly, we would require a test to exist before any feature was counted as done, enforcing that rule from the very first iteration rather than treating it as an aspiration we intended to reach later.</p>
+                    <h3>Discuss the area you identified for improvement after your Iteration 2 retrospective, how did it go?</h3>
+                    <p>After Iteration 2, we identified that we were treating testing and documentation as afterthoughts things to add once features were finished which meant they were consistently rushed or incomplete by submission time. Going into Iteration 3, we committed to three concrete changes: scope only what is genuinely feasible, write tests alongside code rather than after it, and finish early enough to actually review the work before submitting it. The results were measurable our test suite grew from roughly two test classes to over eighteen unit test files and six integration test files, Edit Recipe was finally delivered after slipping through two consecutive iterations, and zero features slipped out of Iteration 3. The improvement was real and the team felt it: for the first time in the project, the final days were spent reviewing and polishing rather than scrambling to finish.</p>
                 </div>
 
                 <div class="architecture-block" style="margin-top: 80px;">
@@ -158,24 +162,7 @@
                     </div>
                 </div>
 
-                <div class="postmortem-grid" style="margin-top: 80px;">
-                    <div>
-                        <h3>What Went Well</h3>
-                        <p></p>
-                    </div>
-                    <div>
-                        <h3>What Went Wrong</h3>
-                        <p></p>
-                    </div>
-                    <div>
-                        <h3>Design Smells & Debt</h3>
-                        <p></p>
-                    </div>
-                    <div>
-                        <h3>Lessons Learned</h3>
-                        <p></p>
-                    </div>
-                </div>
+                
             </div>
         </section>
     </main>
