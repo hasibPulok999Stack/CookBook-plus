@@ -33,15 +33,37 @@
             <span class="grader-label">1. Project Overview</span>
             <h2>Our Vision</h2>
             
-            <div class="content-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 80px;">
-                <div>
-                    <h3>Vision Statement</h3>
-                    <p>CookBook+ is a high-performance virtual cookbook designed to bridge the gap between static paper recipes and cluttered cooking websites. Our system provides a centralized hub where every recipe is easily accessible, editable, and searchable through a robust tagging and favoriting ecosystem.</p>
+            <div class="vision-content" style="margin-bottom: 40px;">
+                <h3 style="color: #2d6a4f; font-size: 1.5rem; line-height: 1.4; margin-bottom: 30px; font-weight: 800;">
+                    CookBook+ is an intuitive digital sanctuary for the modern home cook, designed to transform a scattered collection of recipes into a structured, searchable, and ever-evolving culinary library.
+                </h3>
+                
+                <div style="color: #333; line-height: 1.8; font-size: 1.05rem;">
+                    <p style="margin-bottom: 25px;">
+                        For many home cooks, the kitchen experience is hindered by the limitations of physical media. Traditional cookbooks are rigid and unchangeable, while handwritten notebooks often become a disorganized mess of stained pages. CookBook+ serves as the digital alternative, providing a centralized space where recipes and ingredients are not just stored, but actively managed. It is designed for everyone, from the student navigating their first kitchen to the experienced home chef, who finds themselves frustrated by the manual effort required to find, edit, or categorize their favorite meals.
+                    </p>
+                    
+                    <p style="margin-bottom: 25px;">
+                        The core value of CookBook+ lies in its flexibility and speed. By allowing users to instantly add, edit, or delete recipes, the application ensures that a culinary collection grows and improves alongside the cook. With robust tagging and name based search functionality, the product eliminates the friction of manual searching, allowing users to find the perfect meal for any occasion in seconds. Unlike generic cooking websites that overwhelm with ads and irrelevant suggestions, CookBook+ focuses entirely on the user’s personal palate, offering a space saving, high capacity solution that turns a smartphone or tablet into a comprehensive, personalized kitchen archive.
+                    </p>
+
+                    <p style="margin-bottom: 25px;">
+                        Ultimately, CookBook+ is about building kitchen confidence through organization. It empowers users who may feel they lack deep culinary knowledge by keeping their successful experiments and favorite combinations at their fingertips. By removing the logistical hurdles of recipe management, CookBook+ allows the user to spend less time digging through papers and more time enjoying the craft of cooking.
+                    </p>
                 </div>
-                <div>
-                    <h3>Intended Users</h3>
-                    <p>Built for home cooks and students living in shared environments who require a structured way to manage individual recipe libraries. We value efficiency and intuitive organization over generic, social cooking platforms.</p>
-                </div>
+            </div>
+
+            <div style="background: #f0f9f4; padding: 30px; border-radius: 12px; border-left: 6px solid #2d6a4f; margin-bottom: 60px;">
+                <h3 style="margin-top: 0; color: #2d6a4f; font-size: 1.2rem;">Project Success Criteria</h3>
+                <p style="margin-bottom: 0; font-style: italic; color: #444;">
+                    The CookBook+ project will be considered successful if, after several weeks of implementation, <strong>70% of surveyed users</strong> report a preference for using the application as their primary kitchen reference over traditional paper cookbooks or fragmented cooking websites, specifically citing improved ease of search and recipe customization as the deciding factors.
+                </p>
+            </div>
+
+            <div style="margin-bottom: 80px;">
+                <span class="grader-label">Audience</span>
+                <h3>Intended Users</h3>
+                <p style="max-width: 800px; line-height: 1.6;">CookBook+ is designed for home cooks and students who require a structured, digital method for managing personal recipe libraries. It is specifically tailored for those who value efficiency, customization, and a clutter-free environment over generic social cooking platforms.</p>
             </div>
 
             <span class="grader-label">Core Capabilities</span>
@@ -72,26 +94,26 @@
                     <div class="member">
                         <h4>Hasib Pulok</h4>
                         <p><strong>Role:</strong> Backend & System Architect</p>
-                        <p>Architected complex relational Domain Models (Ingredients, Units, RecipeTags) and engineered the SQLite persistence layer. Implemented the Facade Pattern for unified business orchestration and a Layered Exception Strategy(DataAccess, BusinessRule, and InvalidInput exceptions) to ensure robust error propagation and system-wide fault tolerance.</p>
-                        <p>Skills: Relational Data Modeling, Facade Pattern, SQLite Management, Layered Exception Handling, JUnit/Mockito.</p>
+                        <p>Architected complex relational Domain Models (Ingredients, Units, RecipeTags) and engineered the SQLite persistence layer. Implemented the Facade Pattern for unified business orchestration and a Layered Exception Strategy ensure robust error propagation.</p>
+                        <p>Skills: Relational Data Modeling, Facade Pattern, SQLite Management, Layered Exception Handling.</p>
                     </div>
                     <div class="member">
                         <h4>Igor</h4>
                         <p><strong>Role:</strong> Frontend & UI Implementation</p>
-                        <p>Responsible for frontend part of the project. Implemented user interface following visual designs created by the team. Ensured user interface is functioning correctly and reflects all functionality. Responsible for the presentation layer and how it connects and interacts with other layers. Programmed UI tests using Espresso library. Created a demonstration video.</p>
+                        <p>Responsible for the Android user interface following visual designs created by the team. Ensured the presentation layer interacts correctly with business logic. Programmed UI tests using Espresso.</p>
                         <p>Skills: Frontend, UI for Android apps, Presentation layer, Espresso UI testing.</p>
                     </div>
                     <div class="member">
                         <h4>Binal</h4>
                         <p><strong>Role:</strong> Backend & System Architect</p>
-                        <p>Architected the core business logic and integrated the backend services with the persistence layer. Implemented efficient data access patterns and ensured the system's scalability and maintainability. Led the initial development efforts and coordinated with team members to ensure seamless integration of all components.</p>
-                        <p>Skills: Backend Development, System Architecture, Data Access Patterns, Scalability. </p>
+                        <p>Architected core business logic and integrated backend services with the persistence layer. Implemented efficient data access patterns and ensured system scalability and maintainability.</p>
+                        <p>Skills: Backend Development, System Architecture, Data Access Patterns, Scalability.</p>
                     </div>
                     <div class="member">
                         <h4>Yash</h4>
                         <p><strong>Role:</strong> Lead Technical Documentarian</p>
-                        <p>Responsible for the complete project documentation, including the technical specification manuals and system requirement reports. Ensured all architectural decisions and project milestones were accurately recorded and formatted according to the course standards.</p>
-                        <p>Skills:Technical Writing, Documentation Management, Requirement Specification.</p>
+                        <p>Responsible for the complete project documentation, including technical specification manuals and system requirement reports. Ensured architectural decisions were accurately recorded.</p>
+                        <p>Skills: Technical Writing, Documentation Management, Requirement Specification.</p>
                     </div>
                 </div>
             </div>
@@ -120,14 +142,17 @@
                 <h2>Reflection on Development</h2>
                 
                 <div class="reflection-item mandatory">
-                    <h3>How did the project change from your initial vision or stories, or did it work out as predicted?</h3>
-                    <p>Our original vision described a social recipe platform with user accounts, shared fridges, and ingredient-based recipe suggestions a product meaningfully broader than what we delivered. Over the three iterations, scope narrowed to a focused personal recipe manager with CRUD, search, favorites, and tag-based filtering, which is a solid application but a significant subset of what we originally planned. Features like user accounts and fridge tracking were planned as Iteration 3 deliverables but were quietly dropped when time ran out, never formally cut from scope in a deliberate way. In hindsight, the original vision was written without any real sense of what a team of four could build in three sprints on an unfamiliar platform, and a more grounded vision statement from the start would have produced a smaller gap between what we described and what we shipped.</p>
-                    <h3>What did you learn about team or large project development? What will you start doing, keep doing, or stop doing next time?</h3>
-                    <p>The biggest lesson was that estimation under optimism is not estimation, it is wishful thinking, and the cost of that shows up in features that slip repeatedly and a team that is always catching up rather than building. We will start planning from actual measured velocity rather than from how fast we hope things will go, and we will start treating testing as part of completing a feature rather than a separate phase that follows it. We will keep the DevTask-linked branching strategy, because having every change tied to a task kept the work organized and the history traceable even when things were hectic. We will stop carrying features over from one sprint to the next without explicitly diagnosing why they slipped, a feature that misses two sprints in a row is a signal that something structural is wrong, not just that we need more time.</p>
-                    <h3>What would you do differently, if you had the chance to start over?</h3>
-                    <p>We would spend the first session of the project drawing the architecture before writing a single line of code agreeing on what the layers are, which direction dependencies flow, and what belongs in the business layer because the refactoring we did in Iteration 3 to restore proper layering was expensive and entirely avoidable. We would seed a working stub database from day one so the app could be run and interacted with immediately, rather than spending the early iterations unable to exercise the system visually. We would cut scope from the vision statement aggressively and early, explicitly dropping user accounts and fridge tracking after Iteration 1 rather than carrying them forward as perpetual future work that added noise to every planning meeting. Most importantly, we would require a test to exist before any feature was counted as done, enforcing that rule from the very first iteration rather than treating it as an aspiration we intended to reach later.</p>
-                    <h3>Discuss the area you identified for improvement after your Iteration 2 retrospective, how did it go?</h3>
-                    <p>After Iteration 2, we identified that we were treating testing and documentation as afterthoughts things to add once features were finished which meant they were consistently rushed or incomplete by submission time. Going into Iteration 3, we committed to three concrete changes: scope only what is genuinely feasible, write tests alongside code rather than after it, and finish early enough to actually review the work before submitting it. The results were measurable our test suite grew from roughly two test classes to over eighteen unit test files and six integration test files, Edit Recipe was finally delivered after slipping through two consecutive iterations, and zero features slipped out of Iteration 3. The improvement was real and the team felt it: for the first time in the project, the final days were spent reviewing and polishing rather than scrambling to finish.</p>
+                    <h3>How did the project change from your initial vision?</h3>
+                    <p>Our original vision included complex features like user accounts and shared "fridge tracking." Over three iterations, we realized the complexity of these features outweighed our available timeframe. We shifted focus to a high-quality, stable personal recipe manager. This taught us the importance of aggressive scope management and prioritizing core stability over expansive feature sets.</p>
+                    
+                    <h3>What did you learn about team development?</h3>
+                    <p>The biggest lesson was that estimation is often optimistic. We learned to plan from actual measured velocity. We found that keeping DevTask-linked branching was vital for organization, and we will stop carrying over features without diagnosing why they slipped in previous sprints.</p>
+                    
+                    <h3>What would you do differently?</h3>
+                    <p>We would draw the architecture entirely before writing code to prevent the expensive refactoring we faced in Iteration 3. We would also seed a working stub database from day one to allow for immediate UI testing rather than waiting for the backend to be fully realized.</p>
+                    
+                    <h3>Iteration 2 Retrospective Improvement</h3>
+                    <p>After Iteration 2, we moved testing and documentation from "afterthoughts" to "requirements for completion." In Iteration 3, our test suite grew significantly (18+ unit tests), and we finally delivered features that had previously slipped. The result was a much more polished final submission.</p>
                 </div>
 
                 <div class="architecture-block" style="margin-top: 80px;">
@@ -137,32 +162,10 @@
                         <img src="assets/architecture.png" alt="CookBook+ System Architecture Diagram" class="architecture-diagram">
                         <div class="architecture-text">
                             <h3>Architectural Pattern: Domain-Driven Layering</h3>
-                            <p>Our system follows a strictly decoupled <strong>Layered Architecture</strong>. We utilize <strong>Data Transfer Objects (DTOs)</strong> to ensure that internal Domain Models are never exposed directly to the Presentation layer, maintaining strict boundary integrity and preventing "leaky abstractions."</p>
-                            
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px;">
-                                <div>
-                                    <h4 style="color: var(--brand-green); margin-bottom: 10px; font-size: 1.1rem;">Core System Layers</h4>
-                                    <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
-                                        <li style="margin-bottom: 12px;"><strong>Presentation Layer:</strong> Activities and ViewModels that interact solely with DTOs.</li>
-                                        <li style="margin-bottom: 12px;"><strong>Application Layer:</strong> The "system wiring" that orchestrates data flow, maps Domain Models to DTOs, and manages transaction boundaries.</li>
-                                        <li style="margin-bottom: 12px;"><strong>Model (Domain) Layer:</strong> Pure Java objects representing Recipes and Tags containing core business rules.</li>
-                                        <li style="margin-bottom: 12px;"><strong>Persistence Layer:</strong> Manages SQLite and Stubs for data integrity.</li>
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h4 style="color: var(--brand-green); margin-bottom: 10px; font-size: 1.1rem;">Technical Safety Measures</h4>
-                                    <ul style="list-style: none; padding: 0; font-size: 0.9rem;">
-                                        <li style="margin-bottom: 12px;"><strong>Data Transfer Objects:</strong> Specialized carriers used to capture raw UI input (Strings) before they are validated and converted into Domain Models.</li>
-                                        <li style="margin-bottom: 12px;"><strong>Typed Exceptions:</strong> Custom exceptions (e.g., <i>RecipeNotFoundException</i>) ensure the system fails gracefully and provides specific feedback.</li>
-                                        <li style="margin-bottom: 12px;"><strong>Interface Decoupling:</strong> All layers communicate through interfaces to facilitate Mockito-based Unit Testing.</li>
-                                    </ul>
-                                </div>
-                            </div>
+                            <p>Our system follows a strictly decoupled Layered Architecture. We utilize Data Transfer Objects (DTOs) to ensure that internal Domain Models are never exposed directly to the Presentation layer, preventing "leaky abstractions."</p>
                         </div>
                     </div>
                 </div>
-
-                
             </div>
         </section>
     </main>
